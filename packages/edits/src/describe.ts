@@ -55,6 +55,10 @@ export function describeOp(doc: SiteDoc, op: EditOp): string {
     case 'move_page': return `Moved the ${page?.title ?? ''} page in the menu`.replace('  ', ' ')
     case 'set_style':
       // Only the photo grade changed (design D4): say that, not "new look".
+      // Only the motion changed (design D5).
+      if (op.style.preset === doc.style.preset && op.style.motion !== doc.style.motion && (op.style.photoGrade ?? 'made') === (doc.style.photoGrade ?? 'made')) {
+        return `Set site motion to ${({ off: 'Still', subtle: 'Gentle', full: 'Lively' } as const)[op.style.motion]}`
+      }
       if (op.style.preset === doc.style.preset && (op.style.photoGrade ?? 'made') !== (doc.style.photoGrade ?? 'made')) {
         return op.style.photoGrade === 'all' ? 'Gave your own photos the look’s color treatment' : 'Showed your own photos as they are'
       }

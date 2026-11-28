@@ -129,16 +129,7 @@
 /* No motion: the duplicate row is hidden and the phrases wrap as a plain list. */
 .ys-ticker-row[aria-hidden='true'] { display: none; }
 .ys-ticker-track, .ys-ticker-row { flex-wrap: wrap; width: auto; justify-content: center; }
-@supports (animation-timeline: auto) or (animation-name: none) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ys-site:not([data-motion='off']) .ys-ticker-track { flex-wrap: nowrap; width: max-content; animation: ys-ticker 38s linear infinite; }
-    .ys-site:not([data-motion='off']) .ys-ticker-row { flex-wrap: nowrap; }
-    .ys-site:not([data-motion='off']) .ys-ticker-row[aria-hidden='true'] { display: flex; }
-    .ys-site:not([data-motion='off']) .ys-ticker:hover .ys-ticker-track,
-    .ys-site:not([data-motion='off']) .ys-ticker:focus-within .ys-ticker-track { animation-play-state: paused; }
-  }
-}
-@keyframes ys-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* The ticker moves only on full motion: motion.css (D5). */
 
 /* ---------------------------------------------------------------- stats */
 .ys-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }

@@ -55,6 +55,9 @@ export type RenderContext = {
 }
 
 /** Whether empty sections and their "add this" hints are shown: only while editing a draft. */
+/** Design D5: the motion a page runs ('off' in the editor canvas, so nothing moves while editing). */
+export const siteMotion = (ctx: RenderContext): 'off' | 'subtle' | 'full' => (ctx.editing ? 'off' : ctx.doc.style.motion)
+
 export const showEmpty = (ctx: RenderContext) => ctx.mode === 'draft' && ctx.editing === true
 
 export const PLACEHOLDER_RE = /\[\[([^\]]{1,200})\]\]/g

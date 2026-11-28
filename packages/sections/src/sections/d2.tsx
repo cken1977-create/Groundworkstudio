@@ -15,7 +15,7 @@ const two = (n: number) => String(n + 1).padStart(2, '0')
 function SectionHead({ ctx, s, first, heading, fallback }: { ctx: RenderContext; s: { id: string }; first: boolean; heading?: string; fallback: string }) {
   void ctx
   return heading
-    ? <div className="ys-section-head"><Heading first={first} id={`${s.id}-h`}><HeadTxt>{heading}</HeadTxt></Heading></div>
+    ? <div className="ys-section-head"><Heading ctx={ctx} first={first} id={`${s.id}-h`}><HeadTxt>{heading}</HeadTxt></Heading></div>
     : <span id={`${s.id}-h`} className="ys-sr">{fallback}</span>
 }
 
@@ -31,7 +31,7 @@ export function EditorialSplitHero({ ctx, s, first }: P<'hero'>) {
         <div className="ys-hero-copy ys-ed-copy">
           <span className="ys-ed-number" aria-hidden="true">01</span>
           {p.eyebrow ? <p className="ys-eyebrow"><Txt>{p.eyebrow}</Txt></p> : null}
-          <Heading first={first} id={`${s.id}-h`} className="ys-display"><HeadTxt>{p.headline}</HeadTxt></Heading>
+          <Heading ctx={ctx} first={first} id={`${s.id}-h`} className="ys-display"><HeadTxt>{p.headline}</HeadTxt></Heading>
           {p.subhead ? <p className="ys-lead"><Txt>{p.subhead}</Txt></p> : null}
           {p.primaryCta || p.secondaryCta ? (
             <div className="ys-actions">
@@ -55,7 +55,7 @@ export function CollageHero({ ctx, s, first }: P<'hero'>) {
       <div className="ys-wrap ys-collage-grid">
         <div className="ys-hero-copy">
           {p.eyebrow ? <p className="ys-eyebrow"><Txt>{p.eyebrow}</Txt></p> : null}
-          <Heading first={first} id={`${s.id}-h`} className="ys-display"><HeadTxt>{p.headline}</HeadTxt></Heading>
+          <Heading ctx={ctx} first={first} id={`${s.id}-h`} className="ys-display"><HeadTxt>{p.headline}</HeadTxt></Heading>
           {p.subhead ? <p className="ys-lead"><Txt>{p.subhead}</Txt></p> : null}
           {p.primaryCta || p.secondaryCta ? (
             <div className="ys-actions">
@@ -93,7 +93,7 @@ export function ChaptersAbout({ ctx, s, first }: P<'about'>) {
   return (
     <section className={cls(s, img ? 'has-img' : 'no-img')} id={s.id} aria-labelledby={`${s.id}-h`}>
       <div className="ys-wrap">
-        <div className="ys-section-head"><Heading first={first} id={`${s.id}-h`}><HeadTxt>{s.props.heading}</HeadTxt></Heading></div>
+        <div className="ys-section-head"><Heading ctx={ctx} first={first} id={`${s.id}-h`}><HeadTxt>{s.props.heading}</HeadTxt></Heading></div>
         {chapters.length ? (
           <ol className="ys-chapters">
             {chapters.map((c, i) => (
@@ -127,7 +127,7 @@ export function EditorialMenu({ ctx, s, first }: P<'menu'>) {
     <section className={cls(s)} id={s.id} aria-labelledby={`${s.id}-h`}>
       <div className="ys-wrap">
         <div className="ys-section-head">
-          <Heading first={first} id={`${s.id}-h`}><HeadTxt>{s.props.heading}</HeadTxt></Heading>
+          <Heading ctx={ctx} first={first} id={`${s.id}-h`}><HeadTxt>{s.props.heading}</HeadTxt></Heading>
           {s.props.intro ? <p className="ys-lead"><Txt>{s.props.intro}</Txt></p> : null}
         </div>
         {cats.length ? cats.map((cat, ci) => {
@@ -250,7 +250,7 @@ export function ImageCtaBand({ ctx, s, first }: P<'cta_band'>) {
       {img ? <div className="ys-cta-media"><Img ctx={ctx} image={img} className="ys-cover" sizes="100vw" /></div> : null}
       <div className="ys-cta-scrim" aria-hidden="true" />
       <div className="ys-wrap ys-cta-image-inner">
-        <Heading first={first} id={`${s.id}-h`} className="ys-display ys-cta-headline"><HeadTxt>{s.props.headline}</HeadTxt></Heading>
+        <Heading ctx={ctx} first={first} id={`${s.id}-h`} className="ys-display ys-cta-headline"><HeadTxt>{s.props.headline}</HeadTxt></Heading>
         {s.props.body ? <p className="ys-lead"><Txt>{s.props.body}</Txt></p> : null}
         <Link ctx={ctx} to={s.props.cta.target} className="ys-btn ys-btn-primary">{s.props.cta.label}</Link>
       </div>

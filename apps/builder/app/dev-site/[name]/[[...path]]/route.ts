@@ -14,7 +14,8 @@ import { headlineFor } from '@/lib/site/headline-cache'
  * Test mode only (BUILDER_TEST_MODE=1, refused on Vercel): the design-quality harness. Renders any
  * design fixture (`<kit>-rich`, `<kit>-sparse`), v1 fixture or v2 fixture (`v2-<name>`) with the same
  * standalone renderer as published sites, so the gallery, axe and Lighthouse see exactly what a
- * visitor gets (no framework JavaScript). `?mode=draft` renders the draft's visitor preview.
+ * visitor gets (no framework JavaScript). `?mode=draft` renders the draft's visitor preview;
+ * `?motion=off|subtle|full` renders the fixture with that motion setting (design D5 tests).
  * Anywhere else this is a plain 404.
  */
 export const dynamic = 'force-dynamic'
@@ -37,7 +38,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
   const { name, path } = await params
   const raw = fixtureByName(name)
   if (!raw) return notFound()
-  const { doc } = loadSiteDoc(structuredClone(raw))
+  const { doc: stored } = loadSiteDoc(structuredClone(raw))
+  const asked = new URL(request.url).searchParams.get('motion')
+  const motion = (['off', 'subtle', 'full'] as const).find((m) => m === asked)
+  const doc = motion ? { ...stored, style: { ...stored.style, motion } } : stored
   const page = doc.pages.find((p) => p.slug === (path ?? []).join('/'))
   if (!page) return notFound()
   const mode = new URL(request.url).searchParams.get('mode') === 'draft' ? 'draft' : 'live'

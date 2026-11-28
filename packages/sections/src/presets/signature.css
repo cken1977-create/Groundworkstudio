@@ -111,19 +111,7 @@
 .ys-site[data-preset='signature'] .ys-nav-narrow > summary { border: 1px solid var(--ys-line-strong); font-weight: 500; }
 .ys-site[data-preset='signature'] .ys-nav-narrow[open] > nav { background: var(--ys-surface-1); border-bottom: 1px solid var(--ys-line); box-shadow: var(--ys-shadow-3); }
 .ys-site[data-preset='signature'] .ys-header-cta { min-height: 44px; padding: 0 20px; box-shadow: none; }
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ys-site[data-preset='signature']:not([data-motion='off']) .ys-header {
-      animation: ys-sig-header linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 96px;
-    }
-  }
-}
-@keyframes ys-sig-header {
-  from { background-color: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  to { background-color: color-mix(in srgb, var(--ys-surface-0) 72%, transparent); border-bottom-color: var(--ys-line); }
-}
+/* The header turns glass as the page scrolls: motion.css (D5). */
 
 /* ---------------------------------------------------------------- hero (split, minimal, fullbleed) */
 .ys-site[data-preset='signature'] .ys-hero { background: transparent; }
@@ -223,20 +211,7 @@
 .ys-site[data-preset='signature'][data-radius='none'] { --ys-radius: 0px; --ys-radius-sm: 0px; }
 .ys-site[data-preset='signature'][data-radius='soft'] { --ys-radius: 10px; --ys-radius-sm: 6px; }
 
-/* ---------------------------------------------------------------- motion (CSS only, progressive) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ys-site[data-preset='signature']:is([data-motion='subtle'], [data-motion='full']) main .ys-s:not(:first-child) :is(.ys-section-head, .ys-hero-copy, .ys-cta-inner, .ys-about-grid) {
-      animation: ys-sig-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-  }
-}
-@keyframes ys-sig-rise {
-  from { opacity: 0.001; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
-}
+/* Motion lives in motion.css (D5), shared by every look. */
 
 /* ================================================================ wider sites */
 @container site (min-width: 900px) {

@@ -71,3 +71,39 @@ export function PhotoGrade() {
     </section>
   )
 }
+
+/** Owner labels for the three motion settings (design D5). */
+export const MOTION_CHOICES = [
+  { value: 'off', label: 'Still', hint: 'Nothing moves.' },
+  { value: 'subtle', label: 'Gentle', hint: 'Sections fade in as visitors scroll.' },
+  { value: 'full', label: 'Lively', hint: 'Fades, rising sections, headlines word by word, a moving ticker.' },
+] as const
+
+/**
+ * Design D5: how the site moves as visitors scroll. Classic sites stay still until the owner picks
+ * Gentle or Lively here. Visitors who ask their device for less motion always get a still site.
+ */
+export function MotionChoice() {
+  const { doc, change } = useEditor()
+  const [error, setError] = useState<string | null>(null)
+  const pick = (motion: Style['motion']) => {
+    if (motion === doc.style.motion) return
+    const label = MOTION_CHOICES.find((m) => m.value === motion)!.label
+    setError(change([{ op: 'set_style', style: { ...doc.style, motion } }], `Set site motion to ${label}`))
+  }
+  return (
+    <fieldset className="rounded-2xl border border-paper/15 p-4" data-motion-choice={doc.style.motion}>
+      <legend className="px-1 font-semibold text-paper">Motion</legend>
+      <div className="mt-1 space-y-1">
+        {MOTION_CHOICES.map((m) => (
+          <label key={m.value} className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-paper/85">
+            <input type="radio" name="site-motion" className="mt-1 size-5 accent-[#C9A14A]" checked={doc.style.motion === m.value} onChange={() => pick(m.value)} />
+            <span><span className="font-semibold text-paper">{m.label}</span> {m.hint}</span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-paper/70">Visitors who ask their device for less motion always see a still site.</p>
+      {error && <p role="alert" className={panel.error}>{error}</p>}
+    </fieldset>
+  )
+}

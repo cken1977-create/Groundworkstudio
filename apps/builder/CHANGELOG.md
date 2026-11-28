@@ -1,6 +1,16 @@
 # Changelog: Yakini Builder
 
 
+## D5: motion (2026-11-28, branch `feat/design-d5-motion`)
+
+- Sites move as visitors scroll, with CSS only (still no JavaScript): sections fade in (Gentle), or
+  fade and rise with headlines word by word, photo wipes, a settling hero and a moving ticker
+  (Lively). The header turns glass after a short scroll; pages cross-fade. The first screen is always
+  shown whole; visitors who ask for less motion get a still page.
+- Editor: a "Motion" control (Still, Gentle, Lively). Classic sites stay still unless the owner
+  picks Gentle or Lively.
+- The published stylesheet is now minified (smaller first paint).
+
 ## D4: imagery engine (2026-11-28, branch `feat/design-d4-imagery`)
 
 - New drafts never show empty photo places: library photos first, then photos made for the business

@@ -7,7 +7,7 @@
  *   public/_site-assets/site.css         the stylesheet (first-party, same origin)
  *   public/_site-assets/fonts/*.woff2     the fonts it points at
  *   public/_site-assets/manifest.json     { css, fonts: per-pair download sizes }
- * Runs before `build`, `dev` and the browser tests. Output is generated, never committed.
+ * Runs before `build`, `dev` and the browser tests. Output is generated (minified), never committed.
  *
  * Font budget (decision 2026-11-27): self-hosted woff2, subset, at most 100 KB per published site.
  * The Latin file of each font (the one an English page downloads) is subset here: only the weight
@@ -120,6 +120,11 @@ let css = noSwap(inline(join(sections, 'fonts.css'))) + '\n' + inline(join(secti
 // Smaller download: drop comments and blank lines (rules are untouched).
 css = css.replace(/,\s*\/\*woff\*\/\s*format\('woff'\)/g, '')
 css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n+/g, '\n').trim() + '\n'
+if (/url\(\s*['"]?https?:/i.test(css)) throw new Error('site.css must not load anything from another site (R2)')
+// Minified (design D5): the stylesheet blocks the first paint, so every byte counts. No browser
+// target is given, so esbuild only removes whitespace and comments and shortens values; it never
+// rewrites modern CSS (color-mix, @property, scroll-driven animations) for older browsers.
+css = require('esbuild').transformSync(css, { loader: 'css', minify: true }).code
 if (/url\(\s*['"]?https?:/i.test(css)) throw new Error('site.css must not load anything from another site (R2)')
 writeFileSync(join(OUT, 'site.css'), css)
 
