@@ -582,7 +582,7 @@
     "surface": "light",
     "fontPair": "poster",
     "radius": "none",
-    "motion": "subtle"
+    "motion": "full"
   },
   "integrations": {
     "bookingEnabled": false,

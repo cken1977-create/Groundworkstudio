@@ -746,7 +746,7 @@
     "surface": "light",
     "fontPair": "craft",
     "radius": "soft",
-    "motion": "subtle"
+    "motion": "full"
   },
   "integrations": {
     "bookingEnabled": false,

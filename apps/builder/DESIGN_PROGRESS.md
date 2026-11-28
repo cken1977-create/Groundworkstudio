@@ -456,10 +456,14 @@ Published pages still ship no JavaScript (budget tests unchanged and passing). A
 3. *Classic stays as it is.* Classic pages carry no `data-motion` (exact pre-D5 markup) until the
    owner picks Gentle or Lively in the editor's new Motion control.
 
-**Lighthouse (phone, throttled, 3 runs, medians):** food truck 1.60, landlord 1.67, oilfield 1.59,
-service 0.92, tree-lawn 1.97, trucking 1.59, training school 1.74, restaurant 1.92, nonprofit
-1.90, real estate 1.89. Performance 0.99-1.00, accessibility, best practices, SEO 1, CLS ≤ 0.002.
-Tree-lawn (checked first) is unchanged from main (1.96-1.97) and is still the tightest kit.
+**Defaults (Clarence 2026-11-28):** new drafts start on Lively (full) for every kit; existing sites
+keep their stored motion, including when the owner tries the new look (`lookToTry`). Gentle is
+fades only; the ticker moves on Lively only.
+
+**Lighthouse (phone, throttled, 3 runs, medians), fixtures on Lively:** food truck 1.59, landlord
+1.67, oilfield 1.59, service 0.92, tree-lawn 1.97, trucking 1.59, training school 1.74, restaurant
+1.91, nonprofit 1.89, real estate 1.90. Performance 0.99-1.00, accessibility, best practices, SEO 1,
+CLS 0. Tree-lawn (checked first) is unchanged from main (1.96-1.98) and is still the tightest kit.
 
 **Evidence:** unit (sections 182, builder 261, edits 36, kits 245): motion CSS is only behind the
 two checks and only on opted-in pages; keyframes animate only opacity, transforms, clip-path and the
@@ -469,7 +473,7 @@ fixture pages; reduced motion and JavaScript off show everything; reveals and he
 hover = focus; no layout shift while scrolling; classic has no animations. Scrolling videos of each
 look at 1440 (full motion, plus a classic site opted in): design job artifact `motion-videos`.
 
-**Found, not caused by D5:** tree-lawn at 390 has an intermittent load-time shift (0.035, about
+**Found, not caused by D5 (own PR next):** tree-lawn at 390 has an intermittent load-time shift (0.035, about
 1 load in 4, with motion off too): the hero headline sometimes lays out once in the stand-in font,
 then rewraps to three lines in the inline headline font. Lighthouse does not see it (CLS 0). See
 OPEN_QUESTIONS D5-3.

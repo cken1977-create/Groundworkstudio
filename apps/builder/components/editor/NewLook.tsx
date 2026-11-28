@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import type { Style } from '@yakini/site-schema'
-import { lookFor } from '@yakini/kits'
+import { lookFor, lookToTry } from '@yakini/kits'
 import { panel, useEditor } from './context'
 
 /**
@@ -36,8 +36,8 @@ export function NewLook() {
       <p className="mt-1 text-sm text-paper/85">The new look for your kind of business, with its own type. Your colors, logo and words stay exactly as they are, and you can undo it in one click.</p>
       <button type="button" className={`${panel.btn} mt-3`} onClick={() => {
         const was = doc.style
-        // The owner's photo-grade choice travels with them to the new look.
-        const err = change([{ op: 'set_style', style: doc.style.photoGrade ? { ...offered, photoGrade: doc.style.photoGrade } : offered }], 'Switched to the new look')
+        // The owner's motion and photo-color choices travel with them to the new look.
+        const err = change([{ op: 'set_style', style: lookToTry(doc.style, doc.kitId) }], 'Switched to the new look')
         setError(err)
         if (!err) setBefore(was)
       }}>Preview the new look</button>

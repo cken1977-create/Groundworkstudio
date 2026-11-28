@@ -7,8 +7,8 @@
   fade and rise with headlines word by word, photo wipes, a settling hero and a moving ticker
   (Lively). The header turns glass after a short scroll; pages cross-fade. The first screen is always
   shown whole; visitors who ask for less motion get a still page.
-- Editor: a "Motion" control (Still, Gentle, Lively). Classic sites stay still unless the owner
-  picks Gentle or Lively.
+- Editor: a "Motion" control (Still, Gentle, Lively). New drafts start on Lively; existing sites
+  keep their setting. Classic sites stay still unless the owner picks Gentle or Lively.
 - The published stylesheet is now minified (smaller first paint).
 
 ## D4: imagery engine (2026-11-28, branch `feat/design-d4-imagery`)
