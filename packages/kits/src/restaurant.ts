@@ -92,7 +92,7 @@ function template(ctx: TemplateContext): SiteDocContent {
           section('cta_band', 'events-cta', 'outline', {
             headline: 'Planning a celebration?',
             body: 'Our space works for birthdays, rehearsal dinners and team nights.',
-            cta: { label: 'Private events', target: { kind: 'page', pageId: 'events' } },
+            cta: { label: 'Plan a private event', target: { kind: 'page', pageId: 'events' } },
           }),
           footer(),
         ],
@@ -142,6 +142,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             items: [
               { q: 'How many guests can you host?', a: paragraphs('[[Add your largest party size.]]') },
               { q: 'Can you work with dietary needs?', a: paragraphs('Tell us about allergies and preferences when you send your request, and the kitchen will plan for them.') },
+              { q: 'How do I book a private event?', a: paragraphs('Send the date, the time and how many guests with the form on this page, and we’ll get back to you to plan it.') },
             ],
           }),
           footer(),

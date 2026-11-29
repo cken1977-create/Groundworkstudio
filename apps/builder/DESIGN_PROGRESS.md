@@ -497,3 +497,47 @@ Evidence: unit (real-face counts: 3, 2 and 1 lines on tree-lawn and training sch
 service; no hold on other looks; wrapping rules), browser `tests/e2e/headline-hold.spec.ts` at 390
 and 412 (drawn lines = hold, no empty band, no layout shift over four fresh loads each). Lighthouse
 unchanged: every kit under 2.0 s (tree-lawn 1.97).
+
+## D6: copy with a voice, and the publish design check (branch `feat/design-d6-copy-check`, 2026-11-29)
+
+Built on the measured headline hold (PR 149). Decisions (Clarence 2026-11-29): kit and library
+photos pass the hero check; owner and imported photos need 1600 px. Lighthouse + axe run from
+GitHub Actions, switched off until two secrets exist. No section rewrite in D6. New drafts start
+empty owner-only sections hidden.
+
+**Copy (new drafts only; existing sites and owner-edited text are never rewritten)**
+- Generate prompt `gen-1.1`: a copywriting brief on top of every earlier rule.
+- `packages/ai/src/copy-style.ts` checks the same rules in code (Home headline 3-8 words, one
+  accent, not the name alone; banned filler; buttons start with a verb and say where they go). A
+  breach is sent back for a retry; if only style problems remain after every retry, just those
+  fields take the kit's copy and the fallback is logged to Sentry (kinds and places, never the
+  words).
+- Kits: two filler lines and 16 button labels fixed, five bare "Send" form buttons named, generic
+  FAQ answers true for any business of each kind, food-truck "How catering works" steps. No
+  prices, hours, reviews, awards or years anywhere in starter copy.
+- Golden tests: 120 drafts (6 sparse + 6 rich per kit) through the real pipeline: no filler,
+  headline rules, buttons, no stack words, no invented prices/hours/years/awards/ratings, no
+  owner-fill text shown to visitors, no reviews. The test-mode model is unreachable in production
+  (test-mode-guard.test.ts).
+
+**Publish design check** (`lib/publish/checks.ts`)
+- Blocking: no [[ ]] text anywhere; hero photo at least 1600 px (kit/library pass) or the
+  typographic hero; nothing empty left showing; drawn text passes AA (blocks only, never changes a
+  color); photos described.
+- Warnings (never block): fewer than 6 photos, a menu page with no photos, no reviews. The publish
+  page says they can wait.
+- Grandfathering (Clarence, 2026-11-29): a site whose first published version is older than
+  `DESIGN_CHECK_SINCE` (2026-11-30 00:00 UTC; an optional setting of the same name overrides it)
+  gets "empty section showing" as a warning. Sites never published, or first published later, are
+  blocked. Every other blocking item stays blocking for everyone.
+- New drafts start every empty section hidden; filling one in the editor shows it, and undo hides
+  it again.
+
+**Operator-only Lighthouse + axe** (off until `OPS_QUALITY_DISPATCH_TOKEN` and
+`OPS_QUALITY_CALLBACK_SECRET` exist). See `lib/server/quality-run.ts` and
+`.github/workflows/ops-quality.yml`.
+
+**Evidence:** unit builder 311, sections 182, kits 247, edits 36, ai 36, site-schema 41; database
+D6 checks pass; Lighthouse (phone, throttled, 3 runs, medians) every kit under 2.0 s: food truck
+1.60, landlord 1.67, oilfield 1.59, service 0.92, tree-lawn 1.96, trucking 1.60, training school
+1.75, restaurant 1.91, nonprofit 1.91, real estate 1.90; accessibility, best practices, SEO 1.

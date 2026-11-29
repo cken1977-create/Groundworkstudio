@@ -65,7 +65,7 @@
               }
             },
             "secondaryCta": {
-              "label": "Our services",
+              "label": "See our services",
               "target": {
                 "kind": "page",
                 "pageId": "services"

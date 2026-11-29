@@ -87,7 +87,7 @@ function template(ctx: TemplateContext): SiteDocContent {
               { q: 'What do I need to move in?', a: paragraphs('[[List what you ask for, like the first month’s rent, a deposit and a signed lease.]]') },
             ],
           }),
-          formSection('rental-inquiry', name, { heading: 'Ask about a rental', intro: 'Tell us which home you’re interested in and when you’d like to move.', formKey: 'rental', fields: ['name', 'email', 'phone', 'service', 'message'], submitLabel: 'Send' }),
+          formSection('rental-inquiry', name, { heading: 'Ask about a rental', intro: 'Tell us which home you’re interested in and when you’d like to move.', formKey: 'rental', fields: ['name', 'email', 'phone', 'service', 'message'], submitLabel: 'Send my question' }),
           footer(),
         ],
       },
@@ -107,7 +107,7 @@ function template(ctx: TemplateContext): SiteDocContent {
           formSection('maintenance', name, { heading: 'Request a repair', intro: 'Tell us your unit and what’s wrong. We’ll reply with when someone can come.', formKey: 'maintenance', fields: ['name', 'phone', 'email', 'service', 'message'], submitLabel: 'Send request' }),
           section('faq', 'resident-faq', 'accordion', {
             heading: 'Resident questions',
-            items: [{ q: 'What counts as an emergency?', a: paragraphs('No heat in winter, no water, a major leak, or a door that won’t lock. Call us right away for these.') }],
+            items: [{ q: 'What counts as an emergency?', a: paragraphs('No heat in winter, no water, a major leak, or a door that won’t lock. Call us right away for these.') }, { q: 'How do I request a repair?', a: paragraphs('Use the repair form on this page and describe the problem. For an emergency, call us right away.') }],
           }),
           footer(),
         ],

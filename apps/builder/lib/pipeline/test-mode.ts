@@ -62,7 +62,9 @@ function between(text: string, start: string, end: string): string {
 
 /**
  * A stand-in model: returns the kit template it was given, with the subhead and menu filled from
- * the site text. Deterministic, so tests and screenshots are stable.
+ * the site text (or, with no website, the owner's description). Deterministic, so tests and
+ * screenshots are stable. Test mode only: getRuntime() never hands it out on Vercel
+ * (tests/unit/test-mode-guard.test.ts).
  */
 export const mockGenerateChat: GenerateChat = async (opts) => {
   if (opts.tools?.[0]?.function.name === 'choose_kit') {
@@ -77,8 +79,12 @@ export const mockGenerateChat: GenerateChat = async (opts) => {
   const content = JSON.parse(templateJson) as {
     pages: { id: string; sections: { type: string; props: Record<string, unknown> }[] }[]
   }
+  // D6: like a model following the brief, it uses the owner's own words when there is no website.
+  let description = ''
+  try { description = String((JSON.parse(between(user, 'BUSINESS_FACTS (trusted, from the owner or our form): ', '\n<UNTRUSTED')) as { description?: string }).description ?? '') } catch { /* none */ }
   const lines = site.split('\n').map((l) => l.trim()).filter(Boolean)
-  const sentence = lines.find((l) => !l.startsWith('#') && !l.includes(':') && !l.startsWith('-') && l.length > 30)
+  const ownWords = description.split(/(?<=[.!?])\s+/).map((x) => x.trim()).find((x) => x.length > 20)
+  const sentence = lines.find((l) => !l.startsWith('#') && !l.includes(':') && !l.startsWith('-') && l.length > 30) ?? ownWords
   const items = lines.filter((l) => l.startsWith('- ') && /\$\d/.test(l)).slice(0, 8).map((l) => {
     const m = /^- (.+?)\s+(\$\d+(?:\.\d{2})?)\s*(.*)$/.exec(l)
     return m ? { name: m[1].slice(0, 80), price: m[2], ...(m[3] ? { description: m[3].slice(0, 240) } : {}) } : null

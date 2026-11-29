@@ -6,6 +6,8 @@ import { currentUser } from '@/lib/server/auth'
 import { operatorOf } from '@/lib/server/ops'
 import { getRuntime } from '@/lib/server/runtime'
 import { signinPath } from '@/lib/server/signin'
+import { Quality } from '@/components/ops-quality'
+import { qualityConfig } from '@/lib/server/quality-run'
 
 /**
  * Review queue (spec 14.8 #6): the version waiting for a look, next to the source site and the
@@ -29,6 +31,7 @@ export default async function Reviews({ searchParams }: Props) {
   const o = await operatorOf(rt)
   if (!o) { if (!(await currentUser())) redirect(signinPath('/ops/reviews')); notFound() }
   const reviews = await rt.store.listReviews('pending')
+  const enabled = qualityConfig() !== null
   return (
     <OpsShell title="Reviews">
       <Result code={one(q.result)} />
@@ -53,6 +56,7 @@ export default async function Reviews({ searchParams }: Props) {
                   <dd className="flex items-center gap-2">{colors.map((c) => <span key={c} title={c} className="inline-block h-5 w-5 rounded-full border border-paper/30" style={{ background: c }} />)}<span className="text-paper/70">{colors.join(' ')}</span></dd>
                 </dl>
                 <p className="mt-3"><a href={`/p/${r.siteId}?v=${r.versionId}`} target="_blank" rel="noopener" className="text-gold underline underline-offset-4">Open this version</a></p>
+                <Quality reviewId={r.id} q={r.quality} enabled={enabled} />
                 <div className="mt-4 flex flex-wrap items-end gap-3">
                   <form method="post" action={`/api/ops/reviews/${r.id}`} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="decision" value="approve" />
@@ -72,3 +76,4 @@ export default async function Reviews({ searchParams }: Props) {
     </OpsShell>
   )
 }
+

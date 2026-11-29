@@ -29,7 +29,7 @@ async function live(host: string) { return (await rt()).store.siteForHost(host) 
 describe('pre-publish checklist (11.1)', () => {
   const allowed = new Set((kitDefinition('food-truck')!.sampleImages ?? []).map((i) => i.assetId))
   it('a filled-in kit draft passes every blocking item', () => {
-    const items = docChecks(filledDoc(), { allowedAssetIds: allowed })
+    const items = docChecks(filledDoc(), { allowedAssetIds: allowed, sampleIds: allowed })
     expect(items.filter((i) => i.blocking && !i.ok)).toEqual([])
   })
   it('blocks leftover “fill this in” spots, broken internal links, banned wording, foreign photos and too many pages', () => {

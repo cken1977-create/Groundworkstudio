@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { kitDefinition, type KitDefinition } from '@yakini/kits'
+import { liveSectionEmpty } from '@yakini/sections/empty'
 import { isEditablePath, INSPECTORS } from '@yakini/sections/inspectors'
 import { pageAssetIds, structureProblems } from './guard'
 import {
@@ -346,6 +347,20 @@ export function applyOps(doc: SiteDoc, ops: readonly unknown[], ctx: EditContext
     } catch (e) {
       if (e instanceof EditError) return { ok: false, error: e.message, opIndex: i }
       return { ok: false, error: e instanceof Error ? e.message : 'That change could not be made.', opIndex: i }
+    }
+  }
+  // D6: a section that started hidden because it was empty shows itself once the owner fills it.
+  // Undo hides it again. An explicit hide/show in the same change always wins.
+  if (!opts.internal) {
+    const explicit = new Set(applied.filter((o) => o.op === 'set_section_hidden').map((o) => `${(o as { pageId: string }).pageId}/${(o as { sectionId: string }).sectionId}`))
+    for (const page of work.pages) for (const s of page.sections) {
+      const key = `${page.id}/${s.id}`
+      if (!s.hidden || !changed.has(key) || explicit.has(key)) continue
+      const was = doc.pages.find((p) => p.id === page.id)?.sections.find((x) => x.id === s.id)
+      if (!was?.hidden || !liveSectionEmpty(doc, { ...was, hidden: false } as Section)) continue
+      if (liveSectionEmpty(work, { ...s, hidden: false } as Section)) continue
+      s.hidden = false
+      inverse.unshift({ op: 'set_section_hidden', pageId: page.id, sectionId: s.id, hidden: true })
     }
   }
   if (JSON.stringify(work.brand) !== JSON.stringify(doc.brand)) return { ok: false, error: 'Brand colors and logo are changed in Brand settings.', opIndex: null }

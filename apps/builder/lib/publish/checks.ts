@@ -1,7 +1,7 @@
 import { lintCopy } from '@yakini/ai'
 import { hasPlaceholder } from '@yakini/sections'
 import { TEMPLATE_PLAN_MAX_PAGES, type SiteDoc } from '@yakini/site-schema'
-import { contrastRatio, AA, liveSectionEmpty } from '@yakini/sections'
+import { contrastRatio, AA, AA_LARGE, liveSectionEmpty, readableInk, surfaceTheme } from '@yakini/sections'
 import { formsOf } from './forms'
 
 /**
@@ -15,8 +15,11 @@ export const MAX_EXTERNAL_URLS = 20
 export type CheckId =
   | 'schema_valid' | 'no_placeholders' | 'contact_info' | 'images_ok' | 'links_ok' | 'copy_lint' | 'forms_wired'
   | 'doc_size' | 'ownership' | 'not_taken_down' | 'plan_active'
+  // D6 design check (blocking)
+  | 'hero_image' | 'sections_filled' | 'contrast'
   // warnings
-  | 'contrast' | 'hours' | 'seo_description' | 'risk_check' | 'empty_targets'
+  | 'color_fallback' | 'hours' | 'seo_description' | 'risk_check' | 'empty_targets'
+  | 'few_images' | 'menu_photos' | 'testimonials'
 
 export type CheckItem = { id: CheckId; ok: boolean; blocking: boolean; label: string; detail?: string }
 
@@ -32,7 +35,13 @@ const LABELS: Record<CheckId, string> = {
   ownership: 'You confirmed this is your business',
   not_taken_down: 'Your site is available',
   plan_active: 'Your plan is active',
-  contrast: 'Text is easy to read on your colors',
+  hero_image: 'Your top photo is sharp on big screens',
+  sections_filled: 'Every section on your pages has something in it',
+  contrast: 'All text is easy to read',
+  color_fallback: 'Text is easy to read on your colors',
+  few_images: 'Your site has enough photos',
+  menu_photos: 'Your menu has photos nearby',
+  testimonials: 'Your site shows what customers say',
   hours: 'Your hours are listed',
   seo_description: 'Your site has a search description',
   risk_check: 'Safety check',
@@ -132,7 +141,88 @@ function imagesWithoutAlt(doc: SiteDoc): number {
   return n
 }
 
-export type DocCheckContext = { allowedAssetIds: ReadonlySet<string>; maxPages?: number }
+/** D6: what the hero check needs to know about the site's own photos (from the asset rows). */
+export type AssetInfo = { width: number; library: boolean }
+export type DocCheckContext = {
+  allowedAssetIds: ReadonlySet<string>
+  maxPages?: number
+  /** Kit sample photos (always pass the hero check, like library photos). */
+  sampleIds?: ReadonlySet<string>
+  /** The site's own photos: width and whether it is a kit library copy. */
+  assets?: ReadonlyMap<string, AssetInfo>
+  /**
+   * D6 grandfathering (Clarence 2026-11-29): a site first published before the D6 design check
+   * went live gets "empty section showing" as a warning; it blocks for every other site.
+   */
+  grandfathered?: boolean
+}
+
+/** When the D6 design check went live: sites first published before this are grandfathered. */
+export const DESIGN_CHECK_SINCE = new Date('2026-11-30T00:00:00Z')
+
+/** D6: hero photos must be at least this wide (kit and library photos pass). */
+export const HERO_MIN_WIDTH = 1600
+const HERO_SHOWS_IMAGE = new Set(['split', 'fullbleed', 'cinematic', 'editorial-split', 'collage'])
+
+/** Visible heroes that show a photo too small for big screens (owner or imported photos under 1600 px). */
+export function smallHeroPhotos(doc: SiteDoc, ctx: DocCheckContext): string[] {
+  const out: string[] = []
+  for (const p of doc.pages) for (const s of p.sections) {
+    if (s.type !== 'hero' || s.hidden || !HERO_SHOWS_IMAGE.has(s.variant)) continue
+    const img = (s.props as { image?: { assetId: string } }).image
+    if (!img) continue // no photo: the typographic hero
+    if (ctx.sampleIds?.has(img.assetId)) continue
+    const a = ctx.assets?.get(img.assetId)
+    if (a?.library) continue
+    if (!a || a.width < HERO_MIN_WIDTH) out.push(p.title)
+  }
+  return out
+}
+
+/** Visible sections with nothing in them (the renderer would leave them out). */
+export function emptyVisibleSections(doc: SiteDoc): { page: string; type: string }[] {
+  const out: { page: string; type: string }[] = []
+  for (const p of doc.pages) for (const s of p.sections) if (!s.hidden && s.type !== 'today' && liveSectionEmpty(doc, s)) out.push({ page: p.title, type: s.type })
+  return out
+}
+
+/**
+ * Text colors the page actually draws, checked against WCAG AA (4.5:1 text, 3:1 display). Never
+ * changes a color: when a pair fails the owner picks a different shade.
+ */
+export function contrastFailures(doc: SiteDoc): string[] {
+  const out: string[] = []
+  const c = doc.brand.colors
+  const pair = (name: string, fg: string, bg: string, min: number) => { if (contrastRatio(fg, bg) < min) out.push(name) }
+  for (const r of ['primary', 'secondary', 'accent'] as const) pair(`text on your ${r} color`, readableInk(c[r]), c[r], AA)
+  if (doc.style.preset === 'classic') {
+    pair('body text', '#16130F', '#FFFFFF', AA)
+  } else {
+    const t = surfaceTheme(doc.brand, doc.style.surface)
+    for (const step of t.steps.slice(0, 3)) {
+      pair('body text', t.ink, step, AA)
+      pair('quiet text', t.muted, step, AA)
+      for (const r of ['primary', 'secondary', 'accent'] as const) { pair(`${r} text`, t.text[r], step, AA); pair(`${r} headings`, t.display[r], step, AA_LARGE) }
+    }
+  }
+  return [...new Set(out)]
+}
+
+/** How many photos a visitor sees on the site (visible sections only). */
+export function photoCount(doc: SiteDoc): number {
+  let n = 0
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return }
+    if (!v || typeof v !== 'object') return
+    const o = v as Record<string, unknown>
+    if (typeof o.assetId === 'string' && typeof o.alt === 'string') n++
+    for (const x of Object.values(o)) walk(x)
+  }
+  for (const p of doc.pages) for (const s of p.sections) if (!s.hidden) walk(s.props)
+  return n
+}
+export const MIN_SITE_PHOTOS = 6
+
 
 /** Items 2-8 of 11.1 plus the warnings, from the doc alone. */
 export function docChecks(doc: SiteDoc, ctx: DocCheckContext): CheckItem[] {
@@ -147,6 +237,14 @@ export function docChecks(doc: SiteDoc, ctx: DocCheckContext): CheckItem[] {
   const hasForm = formsOf(doc).length > 0
   const contact = Boolean(b.name.trim()) && Boolean(b.phone || b.email || hasForm)
   items.push(item('contact_info', contact, true, contact ? undefined : 'Add a phone number, an email or a contact form.'))
+
+  // D6 design check (blocking): sharp hero photo, no empty sections, readable text.
+  const small = smallHeroPhotos(doc, ctx)
+  items.push(item('hero_image', small.length === 0, true, small.length ? `The top photo on ${small.slice(0, 3).join(', ')} is smaller than ${HERO_MIN_WIDTH} pixels wide. Upload a bigger photo, or switch that top banner to the text-only style.` : undefined))
+  const unfilled = emptyVisibleSections(doc)
+  items.push(item('sections_filled', unfilled.length === 0, !ctx.grandfathered, unfilled.length ? `${unfilled.length} section${unfilled.length === 1 ? ' has' : 's have'} nothing in it yet (${unfilled.slice(0, 3).map((e) => `${e.type.replace('_', ' ')} on ${e.page}`).join(', ')}). Fill it in or hide it.` : undefined))
+  const unreadable = contrastFailures(doc)
+  items.push(item('contrast', unreadable.length === 0, true, unreadable.length ? `Some text is hard to read: ${unreadable.slice(0, 3).join(', ')}. Pick a darker or lighter shade in your colors.` : undefined))
 
   const noAlt = imagesWithoutAlt(doc)
   const foreign = assetIdsIn(doc).filter((id) => !ctx.allowedAssetIds.has(id)).length
@@ -177,11 +275,19 @@ export function docChecks(doc: SiteDoc, ctx: DocCheckContext): CheckItem[] {
   // Warnings (never block): contrast falls back to black/white ink, hours, SEO description.
   const { primary, secondary, accent } = doc.brand.colors
   const lowContrast = [primary, secondary, accent].some((c) => Math.max(contrastRatio(c, '#ffffff'), contrastRatio(c, '#000000')) < AA)
-  items.push(item('contrast', !lowContrast, false, lowContrast ? 'One of your colors is hard to read text on, so we use black or white text there. Your colors stay as they are.' : undefined))
+  items.push(item('color_fallback', !lowContrast, false, lowContrast ? 'One of your colors is hard to read text on, so we use black or white text there. Your colors stay as they are.' : undefined))
   items.push(item('hours', Boolean(b.hours?.length), false, b.hours?.length ? undefined : 'Add your hours so visitors know when you’re open.'))
   const empty = emptyLinkTargets(doc)
   items.push(item('empty_targets', empty.length === 0, false, empty.length ? `A button goes to your ${empty.join(', ')} section, which has nothing in it yet, so it opens the page instead. Fill it in when you can.` : undefined))
   items.push(item('seo_description', Boolean(doc.seo.description?.trim()), false, doc.seo.description?.trim() ? undefined : 'Add a short description for search results.'))
+  // D6 warnings: the owner can publish anyway.
+  const photos = photoCount(doc)
+  items.push(item('few_images', photos >= MIN_SITE_PHOTOS, false, photos >= MIN_SITE_PHOTOS ? undefined : `Your site shows ${photos} photo${photos === 1 ? '' : 's'}. Sites with ${MIN_SITE_PHOTOS} or more feel more complete.`))
+  const menuPages = doc.pages.filter((p) => p.sections.some((s) => s.type === 'menu' && !s.hidden && !liveSectionEmpty(doc, s)))
+  const bareMenus = menuPages.filter((p) => photoCount({ ...doc, pages: [p] }) === 0)
+  items.push(item('menu_photos', bareMenus.length === 0, false, bareMenus.length ? `Your ${bareMenus[0].title} page has no photos. A few photos of your food help people choose.` : undefined))
+  const hasReviews = doc.pages.some((p) => p.sections.some((s) => s.type === 'testimonials' && !s.hidden && !liveSectionEmpty(doc, s)))
+  items.push(item('testimonials', hasReviews, false, hasReviews ? undefined : 'Add a few words from real customers when you have them.'))
   return items
 }
 

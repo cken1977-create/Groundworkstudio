@@ -164,3 +164,19 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
    Lighthouse's 412-wide phone: the stand-in painted three lines and the inline face then
    collapsed to two (CLS 0.037, all three runs on the merge). The phone hero now holds a 5.6em
    line and three lines of height, so both faces wrap the same and the buttons cannot move.
+
+## D6 open
+
+1. **Switching on Lighthouse + axe for reviews.** Two secrets, three places (names only):
+   - Vercel (builder project, Production): `OPS_QUALITY_DISPATCH_TOKEN`, a fine-grained GitHub
+     token: resource owner `cken1977-create`, repository access "Only select repositories" →
+     `yakinistudio`, permissions: **Actions: Read and write** only (everything else "No access").
+     GitHub can't narrow a token to one workflow; the studio only ever calls the `ops-quality.yml`
+     dispatch endpoint with it.
+   - Vercel (same project): `OPS_QUALITY_CALLBACK_SECRET`, a random value of 32+ characters.
+   - GitHub (yakinistudio → Settings → Secrets and variables → Actions):
+     `OPS_QUALITY_CALLBACK_SECRET`, the same value.
+   Until both Vercel values exist the review card says "not run" and nothing blocks.
+2. **Migration** `20261129000100_builder_review_quality.sql` (run before turning the check on;
+   the app reads the new review columns as optional until then).
+

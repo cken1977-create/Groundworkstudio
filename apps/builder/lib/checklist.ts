@@ -7,6 +7,8 @@
 export type ChecklistItemId =
   | 'plan_active' | 'agreement_signed' | 'copy_lint' | 'links_ok' | 'images_alt' | 'contrast'
   | 'forms_wired' | 'risk_check' | 'domain_capacity' | 'image_licenses' | 'not_taken_down'
+  // Design D6 (the server's checks live in lib/publish/checks.ts)
+  | 'no_placeholders' | 'hero_image' | 'sections_filled' | 'few_images' | 'menu_photos' | 'testimonials'
 
 export type ChecklistItem = { id: ChecklistItemId; blocking: boolean; label: string; when?: 'custom_domain' | 'export' }
 
@@ -19,8 +21,15 @@ export const PUBLISH_CHECKLIST: readonly ChecklistItem[] = [
   { id: 'links_ok', blocking: true, label: 'Every link works' },
   { id: 'forms_wired', blocking: true, label: 'Your forms are connected' },
   { id: 'risk_check', blocking: true, label: 'Safety check passed' },
-  { id: 'images_alt', blocking: false, label: 'Every photo has a description' },
-  { id: 'contrast', blocking: false, label: 'Text is easy to read on your colors' },
+  { id: 'no_placeholders', blocking: true, label: 'Every “fill this in” spot is filled in' },
+  { id: 'hero_image', blocking: true, label: 'Your top photo is sharp on big screens' },
+  { id: 'sections_filled', blocking: true, label: 'Every section on your pages has something in it' },
+  { id: 'images_alt', blocking: true, label: 'Every photo has a description' },
+  { id: 'contrast', blocking: true, label: 'All text is easy to read' },
+  // Warnings (D6): shown with "Publish anyway", never stop a publish.
+  { id: 'few_images', blocking: false, label: 'Your site has enough photos' },
+  { id: 'menu_photos', blocking: false, label: 'Your menu has photos nearby' },
+  { id: 'testimonials', blocking: false, label: 'Your site shows what customers say' },
   { id: 'image_licenses', blocking: true, label: 'Every photo is cleared for use', when: 'export' },
 ]
 

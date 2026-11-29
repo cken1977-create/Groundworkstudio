@@ -69,12 +69,12 @@ function template(ctx: TemplateContext): SiteDocContent {
             stops: [],
           }),
           section('cta_band', 'menu-cta', 'solid', {
-            headline: 'Hungry yet?',
+            headline: 'Come find the truck',
             body: 'See everything we make, from the favorites to the specials.',
             cta: { label: 'See the menu', target: { kind: 'page', pageId: 'menu' } },
           }),
           section('gallery', 'home-photos', 'grid', { heading: 'A closer look', images: (ctx.gallery ?? []).slice(0, 6) }, (ctx.gallery ?? []).length < 3),
-          section('testimonials', 'reviews', 'cards', { heading: 'What people say', items: [] }),
+          section('testimonials', 'reviews', 'cards', { heading: 'Why people come back', items: [] }),
           footer(),
         ],
       },
@@ -135,6 +135,14 @@ function template(ctx: TemplateContext): SiteDocContent {
               { title: 'Custom menu', body: 'Pick the dishes your guests will love.', icon: 'star' },
             ],
           }),
+          section('services', 'catering-steps', 'list', {
+            heading: 'How catering works',
+            items: [
+              { title: '1. Tell us about your event', body: 'Send the date, the place and about how many guests.' },
+              { title: '2. Plan the menu together', body: 'We’ll reply to talk through dishes and timing.' },
+              { title: '3. We cook and serve', body: 'The truck arrives, sets up and serves your guests.' },
+            ],
+          }),
           section('catering_request', 'catering-form', 'simple', {
             heading: 'Tell us about your event',
             intro: 'We will reply with availability and a quote.',
@@ -148,6 +156,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             items: [
               { q: 'How far ahead should I book?', a: paragraphs('[[Say how much notice you need, like two weeks for most events.]]') },
               { q: 'Is there a minimum?', a: paragraphs('[[Add your minimum guest count or order, or remove this question.]]') },
+              { q: 'What do you need from us on the day?', a: paragraphs('A level spot for the truck near your guests and a clear way in and out. We’ll go over the details with you before the event.') },
             ],
           }),
           footer(),

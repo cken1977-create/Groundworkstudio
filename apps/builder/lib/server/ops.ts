@@ -28,6 +28,9 @@ export const OPS_RESULTS = {
   paypal_missing: 'PayPal settings are missing in Vercel. See the list above.',
   paypal_failed: 'PayPal refused the request. Check the PayPal settings and try again.',
   offer_saved: 'Founding offer saved.',
+  quality_started: 'Lighthouse and axe started on this version’s preview. Results appear here in a few minutes.',
+  quality_off: 'Lighthouse and axe are switched off until both settings are added (see the pull request notes).',
+  quality_busy: 'A check is already running for this version.',
 } as const
 export type OpsResult = keyof typeof OPS_RESULTS
 

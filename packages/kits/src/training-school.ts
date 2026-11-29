@@ -33,18 +33,18 @@ function template(ctx: TemplateContext): SiteDocContent {
     kitId: 'training-school',
     locale: 'en-US',
     business: { name, ...(ctx.phone ? { phone: ctx.phone } : {}), ...(ctx.email ? { email: ctx.email } : {}) },
-    nav: { items: PAGES.map((p) => ({ label: p.navLabel, pageId: p.id })), cta: { label: 'Enroll', target: enroll } },
+    nav: { items: PAGES.map((p) => ({ label: p.navLabel, pageId: p.id })), cta: { label: 'Enroll in a program', target: enroll } },
     pages: [
       {
         id: 'home', slug: '', title: 'Home',
         sections: [
-          header('bar', ctx, 'Enroll'),
+          header('bar', ctx, 'Enroll in a program'),
           section('hero', 'hero', 'split', {
             eyebrow: trimTo(`Training${inCity(ctx)}`, 60),
             headline: HOME_HEADLINE,
             subhead: '[[Say what students learn and where it leads, like "Hands-on welding training that gets you job-ready in 12 weeks."]]',
             ...(hero ? { image: hero } : {}),
-            primaryCta: { label: 'Enroll', target: enroll },
+            primaryCta: { label: 'Enroll in a program', target: enroll },
             secondaryCta: { label: 'See programs', target: { kind: 'page', pageId: 'programs' } },
           }),
           section('today', 'today', 'banner', { heading: 'Today', emptyBehavior: 'hide' }),
@@ -61,7 +61,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             body: paragraphs('[[Write two or three sentences about your instructors, your hands-on training and how you help students after they finish.]]'),
             ...(imageOr(ctx, sample('welding')) ? { image: imageOr(ctx, sample('welding')) } : {}),
           }),
-          section('cta_band', 'enroll-cta', 'solid', { headline: 'Ready to start?', body: 'Ask about the next class and how to enroll.', cta: { label: 'Enroll', target: enroll } }),
+          section('cta_band', 'enroll-cta', 'solid', { headline: 'Ready to start?', body: 'Ask about the next class and how to enroll.', cta: { label: 'Enroll in a program', target: enroll } }),
           section('gallery', 'home-photos', 'grid', { heading: 'A closer look', images: (ctx.gallery ?? []).slice(0, 6) }, (ctx.gallery ?? []).length < 3),
           section('testimonials', 'grads', 'cards', { heading: 'What graduates say', items: [] }),
           footer(),
@@ -70,7 +70,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'programs', slug: 'programs', title: 'Programs',
         sections: [
-          header('bar', ctx, 'Enroll'),
+          header('bar', ctx, 'Enroll in a program'),
           section('services', 'programs', 'list', {
             heading: 'Programs',
             intro: '[[A line on who your programs are for and what students need to start.]]',
@@ -84,25 +84,26 @@ function template(ctx: TemplateContext): SiteDocContent {
             items: [
               { q: 'Do I need experience?', a: paragraphs('[[Say what students need before they start.]]') },
               { q: 'How do I pay for training?', a: paragraphs('[[Explain payment plans or funding you accept. Don’t promise approval.]]') },
+              { q: 'How do I enroll?', a: paragraphs('Send the enrollment form with the program you want. We’ll contact you about start dates and next steps.') },
             ],
           }),
-          section('cta_band', 'programs-cta', 'outline', { headline: 'Questions about a program?', body: 'We’ll walk you through it.', cta: { label: 'Enroll', target: enroll } }),
+          section('cta_band', 'programs-cta', 'outline', { headline: 'Questions about a program?', body: 'We’ll walk you through it.', cta: { label: 'Enroll in a program', target: enroll } }),
           footer(),
         ],
       },
       {
         id: 'schedule', slug: 'schedule', title: 'Class schedule',
         sections: [
-          header('bar', ctx, 'Enroll'),
+          header('bar', ctx, 'Enroll in a program'),
           section('schedule', 'classes', 'week', { heading: 'Class times', intro: '[[Add your regular class days and times, and when the next class starts.]]', stops: [] }),
-          section('cta_band', 'schedule-cta', 'solid', { headline: 'Save your seat', cta: { label: 'Enroll', target: enroll } }),
+          section('cta_band', 'schedule-cta', 'solid', { headline: 'Save your seat', cta: { label: 'Enroll in a program', target: enroll } }),
           footer(),
         ],
       },
       {
         id: 'about', slug: 'about', title: 'About',
         sections: [
-          header('bar', ctx, 'Enroll'),
+          header('bar', ctx, 'Enroll in a program'),
           section('about', 'story', 'right-image', {
             heading: 'About the school',
             body: paragraphs('[[Tell your story: when you started, who you train, and any approvals or accreditations you really hold.]]'),
@@ -116,13 +117,13 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'enroll', slug: 'enroll', title: 'Enroll',
         sections: [
-          header('bar', ctx, 'Enroll'),
+          header('bar', ctx, 'Enroll in a program'),
           section('hero', 'enroll-hero', 'minimal', { eyebrow: 'Enroll', headline: 'Start your training', subhead: 'Tell us which program you want. We’ll reply with next steps and start dates.' }),
           section('faq', 'enroll-faq', 'accordion', {
             heading: 'Enrolling',
             items: [{ q: 'What happens after I send this?', a: paragraphs('We’ll contact you about the program, start dates and what to bring on day one.') }],
           }),
-          formSection('enroll-form', name, { heading: 'Enroll or ask a question', formKey: 'enroll', fields: ['name', 'email', 'phone', 'service', 'message'], submitLabel: 'Send' }, 'with-details'),
+          formSection('enroll-form', name, { heading: 'Enroll or ask a question', formKey: 'enroll', fields: ['name', 'email', 'phone', 'service', 'message'], submitLabel: 'Send my request' }, 'with-details'),
           section('hours_location', 'campus', 'split', { heading: 'Campus hours and location' }),
           footer(),
         ],

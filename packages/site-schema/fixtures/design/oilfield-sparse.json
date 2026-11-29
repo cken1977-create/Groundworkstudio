@@ -74,7 +74,7 @@
               }
             },
             "secondaryCta": {
-              "label": "Our services",
+              "label": "See our services",
               "target": {
                 "kind": "page",
                 "pageId": "services"
@@ -374,6 +374,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "How do I request a crew?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Send the service request form with the location, the work and your timing. We’ll contact you to plan the job."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -416,7 +429,7 @@
               "alt": "Service pickups and a tank truck on a dusty lease road"
             },
             "primaryCta": {
-              "label": "Apply",
+              "label": "Apply to join the crew",
               "target": {
                 "kind": "section",
                 "pageId": "careers",
@@ -462,7 +475,7 @@
               "service",
               "message"
             ],
-            "submitLabel": "Send",
+            "submitLabel": "Send my application",
             "consentText": "By sending this form you agree that Permian Well Services may contact you about your request. Your details are never sold."
           }
         },

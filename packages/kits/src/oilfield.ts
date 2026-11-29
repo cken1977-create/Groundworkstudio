@@ -45,7 +45,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             subhead: '[[Say what you do and where, like "Well servicing and roustabout crews across the Permian Basin, around the clock."]]',
             ...(hero ? { image: hero } : {}),
             primaryCta: { label: 'Request service', target: request },
-            secondaryCta: { label: 'Our services', target: { kind: 'page', pageId: 'services' } },
+            secondaryCta: { label: 'See our services', target: { kind: 'page', pageId: 'services' } },
           }),
           section('today', 'today', 'banner', { heading: 'Today', emptyBehavior: 'hide' }),
           section('services', 'services-summary', 'cards', {
@@ -102,7 +102,7 @@ function template(ctx: TemplateContext): SiteDocContent {
               { title: '[[Compliance]]', body: '[[Registrations or networks you belong to, or remove this.]]', icon: 'heart' },
             ],
           }),
-          section('faq', 'safety-faq', 'accordion', { heading: 'Safety questions', items: [{ q: 'Can we see your safety paperwork?', a: paragraphs('Yes. Ask us and we’ll send what your company needs.') }] }),
+          section('faq', 'safety-faq', 'accordion', { heading: 'Safety questions', items: [{ q: 'Can we see your safety paperwork?', a: paragraphs('Yes. Ask us and we’ll send what your company needs.') }, { q: 'How do I request a crew?', a: paragraphs('Send the service request form with the location, the work and your timing. We’ll contact you to plan the job.') }] }),
           footer(),
         ],
       },
@@ -113,7 +113,7 @@ function template(ctx: TemplateContext): SiteDocContent {
           section('hero', 'careers-hero', 'split', {
             eyebrow: 'Careers', headline: 'Join our crew', subhead: '[[Say what positions you hire for and what a rotation or schedule looks like.]]',
             ...(imageOr(ctx, sample('lease-road')) ? { image: imageOr(ctx, sample('lease-road')) } : {}),
-            primaryCta: { label: 'Apply', target: { kind: 'section', pageId: 'careers', sectionId: 'apply-form' } },
+            primaryCta: { label: 'Apply to join the crew', target: { kind: 'section', pageId: 'careers', sectionId: 'apply-form' } },
           }),
           section('services', 'positions', 'list', {
             heading: 'Open positions',
@@ -122,7 +122,7 @@ function template(ctx: TemplateContext): SiteDocContent {
               { title: '[[Position]]', body: '[[What the job is and what you need to apply.]]', icon: 'users' },
             ],
           }),
-          formSection('apply-form', name, { heading: 'Apply', intro: 'Tell us the job you want and your experience. We’ll call you back.', formKey: 'apply', fields: ['name', 'phone', 'email', 'service', 'message'], submitLabel: 'Send' }),
+          formSection('apply-form', name, { heading: 'Apply', intro: 'Tell us the job you want and your experience. We’ll call you back.', formKey: 'apply', fields: ['name', 'phone', 'email', 'service', 'message'], submitLabel: 'Send my application' }),
           footer(),
         ],
       },

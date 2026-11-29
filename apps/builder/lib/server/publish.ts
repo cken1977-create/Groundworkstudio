@@ -5,7 +5,7 @@ import { safeFetch, SafeFetchError } from '@yakini/brand/safe-fetch'
 import { kitDefinition } from '@yakini/kits'
 import { loadSiteDoc, SiteDocError, type SiteDoc } from '@yakini/site-schema'
 import { domainCapacity, domainLimitFromEnv } from '@/lib/domain-limit'
-import { docChecks, externalUrls, item, MAX_EXTERNAL_URLS, visibleText, blockingFailures, type CheckItem } from '@/lib/publish/checks'
+import { DESIGN_CHECK_SINCE, docChecks, externalUrls, item, MAX_EXTERNAL_URLS, visibleText, blockingFailures, type CheckItem } from '@/lib/publish/checks'
 import { formsOf } from '@/lib/publish/forms'
 import { hostnameFor, slugError } from '@/lib/publish/slug'
 import { warmHeadline } from '@/lib/site/headline-cache'
@@ -71,7 +71,16 @@ export async function loadDraft(site: EditorSite): Promise<{ doc: SiteDoc } | { 
 export async function runChecklist(rt: Runtime, m: Manager, doc: SiteDoc): Promise<CheckItem[]> {
   const own = await rt.store.tenantAssetIds(m.site.tenantId)
   const samples = kitDefinition(doc.kitId)?.sampleImages?.map((s) => s.assetId) ?? []
-  const items = docChecks(doc, { allowedAssetIds: new Set([...own, ...samples]) })
+  // D6: the hero check needs each own photo's width and whether it is a kit library copy.
+  const heroIds = doc.pages.flatMap((p) => p.sections.filter((s) => s.type === 'hero').map((s) => (s.props as { image?: { assetId: string } }).image?.assetId)).filter((x): x is string => !!x && own.includes(x))
+  const meta = heroIds.length ? await rt.store.assetMeta(m.site.tenantId, heroIds) : {}
+  const assets = new Map(Object.entries(meta).map(([id, a]) => [id, { width: a.width, library: Boolean(a.library) }]))
+  // D6 grandfathering: sites first published before the design check went live (an optional
+  // DESIGN_CHECK_SINCE setting overrides the date) get "empty section showing" as a warning.
+  const since = serverEnv('DESIGN_CHECK_SINCE') ? new Date(serverEnv('DESIGN_CHECK_SINCE')!) : DESIGN_CHECK_SINCE
+  const firstPublished = (await rt.store.publishedVersions(m.site.siteId)).reduce<Date | null>((min, v) => (!min || v.createdAt < min ? v.createdAt : min), null)
+  const grandfathered = Boolean(firstPublished && !Number.isNaN(since.getTime()) && firstPublished < since)
+  const items = docChecks(doc, { allowedAssetIds: new Set([...own, ...samples]), sampleIds: new Set(samples), assets, grandfathered })
 
   const urls = externalUrls(doc).filter((u) => u.startsWith('https://')).slice(0, MAX_EXTERNAL_URLS)
   // Outside links are fetched by our server, so how often is capped per site (fails closed).

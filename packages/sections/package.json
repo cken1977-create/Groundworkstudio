@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
     "./fonts.css": "./src/fonts.css",
-    "./inspectors": "./src/inspectors.ts"
+    "./inspectors": "./src/inspectors.ts",
+    "./empty": "./src/empty.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
