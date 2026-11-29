@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { FONT_STACKS } from '@yakini/sections'
 import type { SiteDoc } from '@yakini/site-schema'
 import FONT_FILES from './font-files.json'
+import { headlineHoldCss } from './headline-hold'
 
 /**
  * The site's own headline typeface, sent with the page (font follow-up to PR 140). Published pages
@@ -100,8 +101,10 @@ export async function headlineFont(doc: SiteDoc): Promise<HeadlineFont | null> {
   const weight = stack.displayWeight
   const faces: string[] = []
   let bytes = 0
+  const cuts: { normal?: Buffer; italic?: Buffer } = {}
   const face = async (key: string, style: 'normal' | 'italic', w: number) => {
     const b64 = await cut(fileOf(key), text, w)
+    cuts[style] = Buffer.from(b64, 'base64')
     bytes += Math.ceil((b64.length * 3) / 4)
     faces.push(`@font-face{font-family:'YS Headline';font-style:${style};font-weight:1 1000;font-display:block;src:url(data:font/woff2;base64,${b64}) format('woff2');unicode-range:${range(text)}}`)
   }
@@ -117,5 +120,8 @@ export async function headlineFont(doc: SiteDoc): Promise<HeadlineFont | null> {
     `.ys-site[data-preset='classic'] :is(${CLASSIC_HEADLINES.join(',')}){${family}}`,
     files.some((f) => f.endsWith('-italic')) ? `.ys-site[data-font='${pair}'] .ys-accent{${family}}` : '',
   ].filter(Boolean)
-  return { css: faces.join('') + rules.join(''), bytes, displayOnly: DISPLAY_ONLY[pair] ?? [] }
+  // Clean look: hold each phone hero headline at the lines it really takes (no gap, no shift).
+  let hold = ''
+  try { hold = await headlineHoldCss(doc, { normal: cuts.normal!, ...(cuts.italic ? { italic: cuts.italic } : {}) }, parseFloat(stack.displayTracking) || 0) } catch { hold = '' }
+  return { css: faces.join('') + rules.join('') + hold, bytes, displayOnly: DISPLAY_ONLY[pair] ?? [] }
 }

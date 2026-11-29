@@ -40,15 +40,17 @@
 /* Phone widths, including Lighthouse's 412. A clean headline can sit a pixel from a line
    break: the cinematic hero's stand-in paints three lines and the inline face then collapses
    to two (the buttons jump, CLS 0.037), and the smaller hero can do the reverse. The line is
-   held just inside the wrap, and the box is held at that line count, so a late face cannot
-   move anything under it. Desktop keeps its own measure. */
+   held just inside the wrap, and the box is held at the line count the headline really takes
+   (--ys-hold, measured with the site's own headline face when the page is made), so a late
+   face cannot move anything under it and a short headline leaves no empty band. Without a
+   measurement there is no hold. Desktop keeps its own measure. */
 @container site (max-width: 899px) {
   .ys-site[data-preset='clean'] .ys-hero:not(.ys-v-cinematic) .ys-display {
     max-width: 9em;
-    min-height: 2lh;
+    min-height: calc(var(--ys-hold, 0) * 1lh);
   }
   .ys-site[data-preset='clean'] .ys-hero.ys-v-cinematic .ys-cine-headline {
     max-width: min(12ch, 5.6em);
-    min-height: 3lh;
+    min-height: calc(var(--ys-hold, 0) * 1lh);
   }
 }

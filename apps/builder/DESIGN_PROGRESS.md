@@ -479,3 +479,21 @@ face (two lines) and misses the stand-in by a fraction of a pixel (three lines).
 the hero are what moves. On a phone the clean hero line is now at most 5.6em and the box is held
 at three lines, so the two faces wrap the same and nothing below can move.
 `tests/e2e/headline-shift.spec.ts` checks 390 and 412.
+
+## Clean phone headline: measured hold (follow-up to PRs 147 and 148, 2026-11-29)
+
+PR 148 held the clean look's phone headline box at a fixed 3 lines (cinematic hero) or 2 (other
+heroes), which left an empty band under short headlines: 50-52 px under a two-line headline and
+106-110 px under a one-line headline on the cinematic hero at 390/412, 32 px on the service hero.
+
+The box is now held at the lines the headline really takes (`--ys-hold`). When the site's inline
+headline face is cut (once per published version), each clean hero headline is shaped with that
+same face (harfbuzz, already installed with the font subsetter) and wrapped at the phone measure
+from clean.css (`min(12ch, 5.6em)` / `9em`, in units of the headline size, so the result does not
+depend on the screen width). The width caps from PR 148 stay, so a late face still cannot rewrap.
+No measurement (no inline face, e.g. editor previews) means no hold.
+
+Evidence: unit (real-face counts: 3, 2 and 1 lines on tree-lawn and training school, 2 and 1 on
+service; no hold on other looks; wrapping rules), browser `tests/e2e/headline-hold.spec.ts` at 390
+and 412 (drawn lines = hold, no empty band, no layout shift over four fresh loads each). Lighthouse
+unchanged: every kit under 2.0 s (tree-lawn 1.97).
