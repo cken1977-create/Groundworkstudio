@@ -1,6 +1,12 @@
 # Changelog: Yakini Builder
 
 
+## Clean phone headline fits its text (2026-11-29, branch `feat/headline-hold`)
+
+- On phones, the clean look's hero headline box is exactly as tall as the headline (one, two or
+  three lines), measured with the site's own headline font. No empty band under short headlines,
+  and still no movement while the page loads.
+
 ## D5: motion (2026-11-28, branch `feat/design-d5-motion`)
 
 - Sites move as visitors scroll, with CSS only (still no JavaScript): sections fade in (Gentle), or

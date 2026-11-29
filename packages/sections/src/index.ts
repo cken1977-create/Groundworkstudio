@@ -5,7 +5,7 @@
  */
 export { SiteView, jsonLdFor, metaFor, homeSlogan } from './SiteView'
 export {
-  PLACEHOLDER_RE, hasPlaceholder, resolveLink, liveSectionEmpty, time12, timeRange, formatPhone,
+  PLACEHOLDER_RE, hasPlaceholder, resolveLink, liveSectionEmpty, time12, timeRange, formatPhone, glueShortWords,
   type RenderContext, type RenderMode, type ResolvedImage, type TodayUpdate,
 } from './context'
 export { themeFor, surfaceTheme, onSurfaceInk, mixHex, contrastRatio, readableInk, luminance, FONT_STACKS, AA, AA_LARGE, INK, PAGE_BG, type ThemeReport, type SurfaceTheme } from './theme'
