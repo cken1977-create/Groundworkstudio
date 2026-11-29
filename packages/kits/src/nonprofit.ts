@@ -43,7 +43,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             subhead: '[[State your mission in one sentence, like "Making sure no family in our county goes hungry."]]',
             ...(hero ? { image: hero } : {}),
             primaryCta: { label: 'Get involved', target: involved },
-            secondaryCta: { label: 'Our programs', target: { kind: 'page', pageId: 'programs' } },
+            secondaryCta: { label: 'See our programs', target: { kind: 'page', pageId: 'programs' } },
           }),
           section('today', 'today', 'banner', { heading: 'Today', emptyBehavior: 'hide' }),
           section('about', 'mission', 'text-only', { heading: 'Our mission', body: paragraphs('[[Write two or three sentences on who you serve, the need you meet, and the change you’re working toward.]]') }),
@@ -76,7 +76,7 @@ function template(ctx: TemplateContext): SiteDocContent {
           section('schedule', 'schedule', 'list', { heading: 'When we meet', intro: '[[Add regular days and times, like a weekly food pantry or meeting.]]', stops: [] }),
           section('faq', 'faq', 'accordion', {
             heading: 'Questions',
-            items: [{ q: 'Who can get help?', a: paragraphs('[[Explain who is eligible and what to bring, in plain words.]]') }],
+            items: [{ q: 'Who can get help?', a: paragraphs('[[Explain who is eligible and what to bring, in plain words.]]') }, { q: 'How can I help?', a: paragraphs('Volunteer with us, or share our programs with someone who could use them. The Get involved page shows how to start.') }],
           }),
           footer(),
         ],
@@ -88,7 +88,7 @@ function template(ctx: TemplateContext): SiteDocContent {
           section('hero', 'involved-hero', 'split', {
             eyebrow: 'Get involved', headline: 'Lend a hand', subhead: 'There’s a place for everyone, whatever time you have.',
             ...(imageOr(ctx, sample('food-boxes')) ? { image: imageOr(ctx, sample('food-boxes')) } : {}),
-            primaryCta: { label: 'Volunteer', target: volunteer },
+            primaryCta: { label: 'Volunteer with us', target: volunteer },
           }),
           section('services', 'ways', 'cards', {
             heading: 'Ways to help',

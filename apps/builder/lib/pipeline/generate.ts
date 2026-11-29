@@ -1,10 +1,11 @@
 import {
   AiError, GENERATE_MAX_RETRIES, GENERATE_MAX_TOKENS, GENERATE_TEMPERATURE, GENERATE_TIMEOUT_MS, GEN_PROMPT_VERSION,
-  generateSystemPrompt, generateUserMessage, retryMessages, submitSiteTool,
+  generateSystemPrompt, generateUserMessage, retryMessages, styleIssues, submitSiteTool,
   type ChatMessage, type ChatOptions, type ChatResult, type GenerateInput,
 } from '@yakini/ai'
 import { checkAgainstKit, kitRules, type KitDefinition, type TemplateContext } from '@yakini/kits'
 import { siteDocContentJsonSchema, validateContent, type SiteDocContent } from '@yakini/site-schema'
+import { applyStyleFallback, type StyleFallback } from './copy-fallback'
 import { copyIssues, sanitizeContent, type SanitizeContext, type SanitizeReport } from './sanitize'
 
 /** What the pipeline needs from the AI layer. `null` means the call was not made (spend cap, not configured). */
@@ -24,6 +25,8 @@ export type GenerateResult = {
   promptVersion: string
   /** Last validation issues, kept for logs only (never shown to the prospect). */
   lastIssues: string[]
+  /** D6: fields whose copy broke a style rule after every retry and fell back to the kit's copy (for logs). */
+  styleFallbacks?: StyleFallback[]
 }
 
 const SERVER_KEYS = new Set(['brand', 'integrations', 'schemaVersion', 'style'])
@@ -61,6 +64,14 @@ export async function generateContent(args: {
     model: null, promptVersion: GEN_PROMPT_VERSION, lastIssues: [],
   }
   const finish = (r: GenerateResult) => ({ ...r, latencyMs: now() - started })
+  let styled: { content: SiteDocContent; issues: ReturnType<typeof styleIssues> } | null = null
+  /** Server clean-up, then a final schema check (clean-up never makes content invalid, but check rather than trust it). */
+  const accept = (content0: SiteDocContent, styleFallbacks: StyleFallback[]): GenerateResult | null => {
+    const { content, report } = sanitizeContent(content0, { ...args.sanitize, kit: args.kit })
+    const again = validateContent(content)
+    if (!again.ok) { result.lastIssues = again.issues; return null }
+    return finish({ ...result, outcome: 'ok', content: again.content, report, lastIssues: [], ...(styleFallbacks.length ? { styleFallbacks } : {}) })
+  }
 
   for (let attempt = 0; attempt <= GENERATE_MAX_RETRIES; attempt++) {
     const left = args.deadline - now()
@@ -100,14 +111,27 @@ export async function generateContent(args: {
     let issues: string[] = v.ok ? [] : v.issues
     if (v.ok) issues = [...checkAgainstKit(v.content, args.kit), ...copyIssues(v.content)]
     if (v.ok && issues.length === 0) {
-      const { content, report } = sanitizeContent(v.content, { ...args.sanitize, kit: args.kit })
-      // Clean-up never makes content invalid, but check rather than trust it.
-      const again = validateContent(content)
-      if (again.ok) return finish({ ...result, outcome: 'ok', content: again.content, report, lastIssues: [] })
-      issues = again.issues
+      // D6 copy style: a breach goes back for a retry; the last good-but-unstyled draft is kept as a fallback.
+      const style = styleIssues(v.content)
+      if (style.length === 0) {
+        const done = accept(v.content, [])
+        if (done) return done
+        issues = result.lastIssues
+      } else {
+        styled = { content: v.content, issues: style }
+        issues = [...new Set(style.map((i) => i.message))].slice(0, 20)
+      }
     }
     result.lastIssues = issues
     messages.push(...retryMessages(call, issues))
+  }
+  // Out of retries: a draft whose only problems were style keeps its words, with those fields taken from the kit.
+  if (styled) {
+    const fixed = applyStyleFallback(styled.content, styled.issues, kitTemplate as SiteDocContent)
+    if (styleIssues(fixed.content).length === 0) {
+      const done = accept(fixed.content, fixed.fallbacks)
+      if (done) return done
+    }
   }
   return finish({ ...result, outcome: 'invalid' })
 }

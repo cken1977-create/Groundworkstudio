@@ -74,7 +74,7 @@
       }
     ],
     "cta": {
-      "label": "Free estimate",
+      "label": "Get a free estimate",
       "target": {
         "kind": "section",
         "pageId": "estimate",
@@ -95,7 +95,7 @@
           "hidden": false,
           "props": {
             "showPhone": true,
-            "ctaLabel": "Free estimate"
+            "ctaLabel": "Get a free estimate"
           }
         },
         {
@@ -120,7 +120,7 @@
               }
             },
             "secondaryCta": {
-              "label": "Our services",
+              "label": "See our services",
               "target": {
                 "kind": "page",
                 "pageId": "services"
@@ -333,7 +333,7 @@
           "hidden": false,
           "props": {
             "showPhone": true,
-            "ctaLabel": "Free estimate"
+            "ctaLabel": "Get a free estimate"
           }
         },
         {
@@ -401,6 +401,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "How do I get a price?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Request an estimate with what you need done. We’ll look at the job and give you a clear price before any work starts."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -448,7 +461,7 @@
           "hidden": false,
           "props": {
             "showPhone": true,
-            "ctaLabel": "Free estimate"
+            "ctaLabel": "Get a free estimate"
           }
         },
         {
@@ -560,7 +573,7 @@
           "hidden": false,
           "props": {
             "showPhone": true,
-            "ctaLabel": "Free estimate"
+            "ctaLabel": "Get a free estimate"
           }
         },
         {
@@ -630,7 +643,7 @@
           "hidden": false,
           "props": {
             "showPhone": true,
-            "ctaLabel": "Free estimate"
+            "ctaLabel": "Get a free estimate"
           }
         },
         {

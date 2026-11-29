@@ -28,7 +28,7 @@
       }
     ],
     "cta": {
-      "label": "Let’s talk",
+      "label": "Talk with us",
       "target": {
         "kind": "section",
         "pageId": "about",
@@ -49,7 +49,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Let’s talk"
+            "ctaLabel": "Talk with us"
           }
         },
         {
@@ -73,7 +73,7 @@
               }
             },
             "secondaryCta": {
-              "label": "What’s my home worth?",
+              "label": "Get my home value",
               "target": {
                 "kind": "section",
                 "pageId": "sell",
@@ -205,7 +205,7 @@
             "headline": "Thinking about selling?",
             "body": "Ask for a free, no-pressure home value review.",
             "cta": {
-              "label": "What’s my home worth?",
+              "label": "Get my home value",
               "target": {
                 "kind": "section",
                 "pageId": "sell",
@@ -235,7 +235,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Let’s talk"
+            "ctaLabel": "Talk with us"
           }
         },
         {
@@ -279,7 +279,7 @@
             "headline": "Want to see one?",
             "body": "Ask for a showing and I’ll set it up.",
             "cta": {
-              "label": "Let’s talk",
+              "label": "Talk with us",
               "target": {
                 "kind": "section",
                 "pageId": "about",
@@ -309,7 +309,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Let’s talk"
+            "ctaLabel": "Talk with us"
           }
         },
         {
@@ -386,6 +386,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "How do we get started?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Send a message with the area, the kind of home and your timing. We’ll set up a time to talk through your search."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -405,7 +418,7 @@
               "phone",
               "message"
             ],
-            "submitLabel": "Send",
+            "submitLabel": "Send my search",
             "consentText": "By sending this form you agree that Mesa Ridge Realty may contact you about your request. Your details are never sold."
           }
         },
@@ -430,7 +443,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Let’s talk"
+            "ctaLabel": "Talk with us"
           }
         },
         {
@@ -447,7 +460,7 @@
               "alt": "A staged primary bedroom with a large window and mountain view"
             },
             "primaryCta": {
-              "label": "What’s my home worth?",
+              "label": "Get my home value",
               "target": {
                 "kind": "section",
                 "pageId": "sell",
@@ -507,6 +520,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "Do I need to fix everything before listing?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Not always. We’ll walk through the home together and talk about which updates are worth it."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -551,7 +577,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Let’s talk"
+            "ctaLabel": "Talk with us"
           }
         },
         {

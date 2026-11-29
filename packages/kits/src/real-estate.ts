@@ -35,19 +35,19 @@ function template(ctx: TemplateContext): SiteDocContent {
     kitId: 'real-estate',
     locale: 'en-US',
     business: { name, ...(ctx.phone ? { phone: ctx.phone } : {}), ...(ctx.email ? { email: ctx.email } : {}) },
-    nav: { items: PAGES.map((p) => ({ label: p.navLabel, pageId: p.id })), cta: { label: 'Let’s talk', target: talk } },
+    nav: { items: PAGES.map((p) => ({ label: p.navLabel, pageId: p.id })), cta: { label: 'Talk with us', target: talk } },
     pages: [
       {
         id: 'home', slug: '', title: 'Home',
         sections: [
-          header('bar', ctx, 'Let’s talk'),
+          header('bar', ctx, 'Talk with us'),
           section('hero', 'hero', 'fullbleed', {
             eyebrow: trimTo(`Real estate${inCity(ctx)}`, 60),
             headline: HOME_HEADLINE,
             subhead: '[[Say who you help and where, like "Helping families buy and sell homes on the west side."]]',
             ...(hero ? { image: hero } : {}),
             primaryCta: { label: 'See listings', target: { kind: 'page', pageId: 'listings' } },
-            secondaryCta: { label: 'What’s my home worth?', target: value },
+            secondaryCta: { label: 'Get my home value', target: value },
           }),
           section('today', 'today', 'banner', { heading: 'Today', emptyBehavior: 'hide' }),
           section('about', 'intro', 'text-only', { heading: 'Your move, handled', body: paragraphs('[[Write two or three sentences about how you work with buyers and sellers and the areas you know best.]]') }),
@@ -59,7 +59,7 @@ function template(ctx: TemplateContext): SiteDocContent {
               { title: '[[Another service]]', body: '[[Like first-time buyers, relocation, land or investment property.]]', icon: 'map-pin' },
             ],
           }),
-          section('cta_band', 'value-cta', 'solid', { headline: 'Thinking about selling?', body: 'Ask for a free, no-pressure home value review.', cta: { label: 'What’s my home worth?', target: value } }),
+          section('cta_band', 'value-cta', 'solid', { headline: 'Thinking about selling?', body: 'Ask for a free, no-pressure home value review.', cta: { label: 'Get my home value', target: value } }),
           section('gallery', 'home-photos', 'grid', { heading: 'A closer look', images: (ctx.gallery ?? []).slice(0, 6) }, (ctx.gallery ?? []).length < 3),
           section('testimonials', 'reviews', 'cards', { heading: 'What clients say', items: [] }),
           footer(),
@@ -68,7 +68,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'listings', slug: 'listings', title: 'Listings',
         sections: [
-          header('bar', ctx, 'Let’s talk'),
+          header('bar', ctx, 'Talk with us'),
           section('services', 'listings', 'cards', {
             heading: 'Featured listings',
             intro: '[[Add your current listings: address or area, beds and baths, and one line about each home. Remove any that have sold.]]',
@@ -78,14 +78,14 @@ function template(ctx: TemplateContext): SiteDocContent {
             ],
           }),
           section('gallery', 'photos', 'grid', { heading: 'Homes we’ve helped with', images: gallery }, gallery.length === 0),
-          section('cta_band', 'tour-cta', 'outline', { headline: 'Want to see one?', body: 'Ask for a showing and I’ll set it up.', cta: { label: 'Let’s talk', target: talk } }),
+          section('cta_band', 'tour-cta', 'outline', { headline: 'Want to see one?', body: 'Ask for a showing and I’ll set it up.', cta: { label: 'Talk with us', target: talk } }),
           footer(),
         ],
       },
       {
         id: 'buy', slug: 'buy', title: 'Buying',
         sections: [
-          header('bar', ctx, 'Let’s talk'),
+          header('bar', ctx, 'Talk with us'),
           section('hero', 'buy-hero', 'split', {
             eyebrow: 'Buying', headline: 'Find the right home', subhead: 'From the first showing to the keys in your hand.',
             ...(imageOr(ctx, sample('home-tour')) ? { image: imageOr(ctx, sample('home-tour')) } : {}),
@@ -100,19 +100,19 @@ function template(ctx: TemplateContext): SiteDocContent {
               { title: 'Close', body: 'Inspections, appraisal and paperwork, handled step by step.', icon: 'star' },
             ],
           }),
-          section('faq', 'buy-faq', 'accordion', { heading: 'Buyer questions', items: [{ q: 'Does it cost me to work with you as a buyer?', a: paragraphs('[[Explain how your buyer side is paid, in plain words.]]') }] }),
-          formSection('buyer-form', name, { heading: 'Start my search', intro: 'Tell me where you want to live and what you need.', formKey: 'buyer', fields: ['name', 'email', 'phone', 'message'], submitLabel: 'Send' }),
+          section('faq', 'buy-faq', 'accordion', { heading: 'Buyer questions', items: [{ q: 'Does it cost me to work with you as a buyer?', a: paragraphs('[[Explain how your buyer side is paid, in plain words.]]') }, { q: 'How do we get started?', a: paragraphs('Send a message with the area, the kind of home and your timing. We’ll set up a time to talk through your search.') }] }),
+          formSection('buyer-form', name, { heading: 'Start my search', intro: 'Tell me where you want to live and what you need.', formKey: 'buyer', fields: ['name', 'email', 'phone', 'message'], submitLabel: 'Send my search' }),
           footer(),
         ],
       },
       {
         id: 'sell', slug: 'sell', title: 'Selling',
         sections: [
-          header('bar', ctx, 'Let’s talk'),
+          header('bar', ctx, 'Talk with us'),
           section('hero', 'sell-hero', 'split', {
             eyebrow: 'Selling', headline: 'Sell with confidence', subhead: 'Clear pricing, great photos and steady updates until closing.',
             ...(imageOr(ctx, sample('staged-bedroom')) ? { image: imageOr(ctx, sample('staged-bedroom')) } : {}),
-            primaryCta: { label: 'What’s my home worth?', target: value },
+            primaryCta: { label: 'Get my home value', target: value },
           }),
           section('services', 'sell-steps', 'list', {
             heading: 'How selling works',
@@ -123,7 +123,7 @@ function template(ctx: TemplateContext): SiteDocContent {
               { title: 'Negotiate and close', body: 'Review offers together and handle every step to closing.', icon: 'calendar' },
             ],
           }),
-          section('faq', 'sell-faq', 'accordion', { heading: 'Seller questions', items: [{ q: 'How long will it take to sell?', a: paragraphs('It depends on price, condition and the market. We’ll look at recent sales near you together.') }] }),
+          section('faq', 'sell-faq', 'accordion', { heading: 'Seller questions', items: [{ q: 'How long will it take to sell?', a: paragraphs('It depends on price, condition and the market. We’ll look at recent sales near you together.') }, { q: 'Do I need to fix everything before listing?', a: paragraphs('Not always. We’ll walk through the home together and talk about which updates are worth it.') }] }),
           formSection('home-value', name, { heading: 'What’s my home worth?', intro: 'Share your address and a little about the home. I’ll send a value review.', formKey: 'home-value', fields: ['name', 'email', 'phone', 'message'], submitLabel: 'Request my review' }),
           footer(),
         ],
@@ -131,7 +131,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'about', slug: 'about', title: 'About',
         sections: [
-          header('bar', ctx, 'Let’s talk'),
+          header('bar', ctx, 'Talk with us'),
           section('about', 'story', 'right-image', {
             heading: 'About me',
             body: paragraphs('[[Tell your story: how long you’ve been in real estate, the neighborhoods you know, and why clients come back.]]'),

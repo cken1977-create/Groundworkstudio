@@ -118,7 +118,7 @@
               }
             },
             "secondaryCta": {
-              "label": "Our programs",
+              "label": "See our programs",
               "target": {
                 "kind": "page",
                 "pageId": "programs"
@@ -411,6 +411,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "How can I help?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Volunteer with us, or share our programs with someone who could use them. The Get involved page shows how to start."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -453,7 +466,7 @@
               "alt": "Volunteers packing fresh produce and canned food into boxes"
             },
             "primaryCta": {
-              "label": "Volunteer",
+              "label": "Volunteer with us",
               "target": {
                 "kind": "section",
                 "pageId": "involved",

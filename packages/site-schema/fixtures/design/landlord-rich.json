@@ -465,7 +465,7 @@
               "service",
               "message"
             ],
-            "submitLabel": "Send",
+            "submitLabel": "Send my question",
             "consentText": "By sending this form you agree that Northgate Homes may contact you about your request. Your details are never sold."
           }
         },
@@ -578,6 +578,19 @@
                     "children": [
                       {
                         "text": "No heat in winter, no water, a major leak, or a door that won’t lock. Call us right away for these."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "How do I request a repair?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Use the repair form on this page and describe the problem. For an emergency, call us right away."
                       }
                     ]
                   }

@@ -555,6 +555,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "How do I apply?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Send the application form on this page. We’ll review it and contact you about next steps."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -574,7 +587,7 @@
               "email",
               "message"
             ],
-            "submitLabel": "Send",
+            "submitLabel": "Send my application",
             "consentText": "By sending this form you agree that Red Mesa Freight may contact you about your request. Your details are never sold."
           }
         },

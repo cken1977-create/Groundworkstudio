@@ -101,7 +101,10 @@
             "items": [
               "Truck at your event",
               "Drop-off trays",
-              "Custom menu"
+              "Custom menu",
+              "1. Tell us about your event",
+              "2. Plan the menu together",
+              "3. We cook and serve"
             ]
           }
         },
@@ -142,7 +145,7 @@
           "variant": "big-quote",
           "hidden": false,
           "props": {
-            "heading": "What people say",
+            "heading": "Why people come back",
             "items": []
           }
         },
@@ -162,7 +165,7 @@
           "variant": "image",
           "hidden": false,
           "props": {
-            "headline": "Hungry yet?",
+            "headline": "Come find the truck",
             "body": "See everything we make, from the favorites to the specials.",
             "cta": {
               "label": "See the menu",
@@ -410,6 +413,29 @@
           }
         },
         {
+          "id": "catering-steps",
+          "type": "services",
+          "variant": "list",
+          "hidden": false,
+          "props": {
+            "heading": "How catering works",
+            "items": [
+              {
+                "title": "1. Tell us about your event",
+                "body": "Send the date, the place and about how many guests."
+              },
+              {
+                "title": "2. Plan the menu together",
+                "body": "We’ll reply to talk through dishes and timing."
+              },
+              {
+                "title": "3. We cook and serve",
+                "body": "The truck arrives, sets up and serves your guests."
+              }
+            ]
+          }
+        },
+        {
           "id": "catering-form",
           "type": "catering_request",
           "variant": "simple",
@@ -459,6 +485,19 @@
                     "children": [
                       {
                         "text": "[[Add your minimum guest count or order, or remove this question.]]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "What do you need from us on the day?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "A level spot for the truck near your guests and a clear way in and out. We’ll go over the details with you before the event."
                       }
                     ]
                   }

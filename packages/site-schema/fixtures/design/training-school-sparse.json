@@ -28,7 +28,7 @@
       }
     ],
     "cta": {
-      "label": "Enroll",
+      "label": "Enroll in a program",
       "target": {
         "kind": "section",
         "pageId": "enroll",
@@ -49,7 +49,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Enroll"
+            "ctaLabel": "Enroll in a program"
           }
         },
         {
@@ -66,7 +66,7 @@
               "alt": "Adult students at desks watching an instructor at the whiteboard"
             },
             "primaryCta": {
-              "label": "Enroll",
+              "label": "Enroll in a program",
               "target": {
                 "kind": "section",
                 "pageId": "enroll",
@@ -190,7 +190,7 @@
             "headline": "Ready to start?",
             "body": "Ask about the next class and how to enroll.",
             "cta": {
-              "label": "Enroll",
+              "label": "Enroll in a program",
               "target": {
                 "kind": "section",
                 "pageId": "enroll",
@@ -224,7 +224,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Enroll"
+            "ctaLabel": "Enroll in a program"
           }
         },
         {
@@ -282,6 +282,19 @@
                     ]
                   }
                 ]
+              },
+              {
+                "q": "How do I enroll?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Send the enrollment form with the program you want. We’ll contact you about start dates and next steps."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -295,7 +308,7 @@
             "headline": "Questions about a program?",
             "body": "We’ll walk you through it.",
             "cta": {
-              "label": "Enroll",
+              "label": "Enroll in a program",
               "target": {
                 "kind": "section",
                 "pageId": "enroll",
@@ -329,7 +342,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Enroll"
+            "ctaLabel": "Enroll in a program"
           }
         },
         {
@@ -351,7 +364,7 @@
           "props": {
             "headline": "Save your seat",
             "cta": {
-              "label": "Enroll",
+              "label": "Enroll in a program",
               "target": {
                 "kind": "section",
                 "pageId": "enroll",
@@ -381,7 +394,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Enroll"
+            "ctaLabel": "Enroll in a program"
           }
         },
         {
@@ -448,7 +461,7 @@
           "hidden": false,
           "props": {
             "showPhone": false,
-            "ctaLabel": "Enroll"
+            "ctaLabel": "Enroll in a program"
           }
         },
         {
@@ -505,7 +518,7 @@
               "service",
               "message"
             ],
-            "submitLabel": "Send",
+            "submitLabel": "Send my request",
             "consentText": "By sending this form you agree that Southwest Trade Academy may contact you about your request. Your details are never sold."
           }
         },

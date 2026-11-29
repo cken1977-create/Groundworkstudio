@@ -1,4 +1,5 @@
 import 'server-only'
+import * as Sentry from '@sentry/nextjs'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { blockedCategoryFor, blockedFromEnv, BLOCKED_MESSAGE } from '@yakini/abuse'
 import { readSite, type SiteReading } from '@yakini/brand/read-site'
@@ -178,6 +179,11 @@ export async function createDraft(
       deadline,
       ...(req.industry ? { industry: req.industry } : {}),
     })
+  }
+
+  // D6: log (kinds and places only, never the words) when copy fell back to the kit's for style.
+  if (gen?.styleFallbacks?.length) {
+    Sentry.captureMessage('copy style fallback', { level: 'info', tags: { area: 'copy-style', kit: kit.id }, extra: { count: gen.styleFallbacks.length, fields: gen.styleFallbacks.map((f) => `${f.kind}: ${f.where}`).slice(0, 20) } })
   }
 
   progress('finishing')

@@ -63,7 +63,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             subhead: '[[Say what you do and who you do it for in one sentence.]]',
             ...(hero ? { image: hero } : {}),
             primaryCta: { label: 'Get in touch', target: contact },
-            secondaryCta: { label: 'Our services', target: servicesPage },
+            secondaryCta: { label: 'See our services', target: servicesPage },
           }),
           section('today', 'today', 'banner', { heading: 'Today', emptyBehavior: 'hide' }),
           section('about', 'intro', 'text-only', {

@@ -38,19 +38,19 @@ function template(ctx: TemplateContext): SiteDocContent {
     kitId: 'tree-lawn',
     locale: 'en-US',
     business: { name, ...(ctx.phone ? { phone: ctx.phone } : {}), ...(ctx.email ? { email: ctx.email } : {}) },
-    nav: { items: PAGES.map((p) => ({ label: p.navLabel, pageId: p.id })), cta: { label: 'Free estimate', target: estimate } },
+    nav: { items: PAGES.map((p) => ({ label: p.navLabel, pageId: p.id })), cta: { label: 'Get a free estimate', target: estimate } },
     pages: [
       {
         id: 'home', slug: '', title: 'Home',
         sections: [
-          header('bar', ctx, 'Free estimate'),
+          header('bar', ctx, 'Get a free estimate'),
           section('hero', 'hero', 'fullbleed', {
             eyebrow: trimTo(`Tree and lawn care${inCity(ctx)}`, 60),
             headline: HOME_HEADLINE,
             subhead: '[[Say what you do in one sentence, like "Safe tree removal, trimming and weekly mowing, done right the first time."]]',
             ...(hero ? { image: hero } : {}),
             primaryCta: { label: 'Get a free estimate', target: estimate },
-            secondaryCta: { label: 'Our services', target: { kind: 'page', pageId: 'services' } },
+            secondaryCta: { label: 'See our services', target: { kind: 'page', pageId: 'services' } },
           }),
           section('today', 'today', 'banner', { heading: 'Today', emptyBehavior: 'hide' }),
           section('services', 'services-summary', 'cards', {
@@ -75,7 +75,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'services', slug: 'services', title: 'Services',
         sections: [
-          header('bar', ctx, 'Free estimate'),
+          header('bar', ctx, 'Get a free estimate'),
           section('services', 'services', 'list', {
             heading: 'Services',
             intro: '[[Add a line about your area and season, like "Serving the east side, March through November."]]',
@@ -91,6 +91,7 @@ function template(ctx: TemplateContext): SiteDocContent {
             items: [
               { q: 'Are you insured?', a: paragraphs('[[Say what insurance or licenses you carry.]]') },
               { q: 'Do you clean up after the job?', a: paragraphs('[[Say how you clean up: hauling branches, raking, blowing off drives.]]') },
+              { q: 'How do I get a price?', a: paragraphs('Request an estimate with what you need done. We’ll look at the job and give you a clear price before any work starts.') },
             ],
           }),
           section('cta_band', 'services-cta', 'outline', { headline: 'Not sure what you need?', body: 'We’ll look and give you a clear price before any work starts.', cta: { label: 'Get a free estimate', target: estimate } }),
@@ -100,7 +101,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'work', slug: 'our-work', title: 'Our work',
         sections: [
-          header('bar', ctx, 'Free estimate'),
+          header('bar', ctx, 'Get a free estimate'),
           section('gallery', 'gallery', 'grid', { heading: 'Recent work', images: work }),
           section('testimonials', 'stories', 'single', { heading: 'From our customers', items: [] }),
           section('cta_band', 'work-cta', 'solid', { headline: 'Want your yard to look like this?', cta: { label: 'Get a free estimate', target: estimate } }),
@@ -110,7 +111,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'about', slug: 'about', title: 'About',
         sections: [
-          header('bar', ctx, 'Free estimate'),
+          header('bar', ctx, 'Get a free estimate'),
           section('about', 'story', 'right-image', {
             heading: 'About us',
             body: paragraphs('[[Tell your story: how you started, how long you’ve served the area and what you care about.]]'),
@@ -123,7 +124,7 @@ function template(ctx: TemplateContext): SiteDocContent {
       {
         id: 'estimate', slug: 'estimate', title: 'Free estimate',
         sections: [
-          header('bar', ctx, 'Free estimate'),
+          header('bar', ctx, 'Get a free estimate'),
           formSection('estimate-form', name, { heading: 'Get a free estimate', intro: 'Tell us what you need and the address. We’ll reply to set up a time to look.', formKey: 'estimate', fields: ['name', 'phone', 'email', 'service', 'message'], submitLabel: 'Request estimate' }, 'with-details'),
           section('hours_location', 'area', 'split', { heading: 'Hours and service area' }),
           footer(),
