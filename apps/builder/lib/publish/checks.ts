@@ -150,7 +150,15 @@ export type DocCheckContext = {
   sampleIds?: ReadonlySet<string>
   /** The site's own photos: width and whether it is a kit library copy. */
   assets?: ReadonlyMap<string, AssetInfo>
+  /**
+   * D6 grandfathering (Clarence 2026-11-29): a site first published before the D6 design check
+   * went live gets "empty section showing" as a warning; it blocks for every other site.
+   */
+  grandfathered?: boolean
 }
+
+/** When the D6 design check went live: sites first published before this are grandfathered. */
+export const DESIGN_CHECK_SINCE = new Date('2026-11-30T00:00:00Z')
 
 /** D6: hero photos must be at least this wide (kit and library photos pass). */
 export const HERO_MIN_WIDTH = 1600
@@ -234,7 +242,7 @@ export function docChecks(doc: SiteDoc, ctx: DocCheckContext): CheckItem[] {
   const small = smallHeroPhotos(doc, ctx)
   items.push(item('hero_image', small.length === 0, true, small.length ? `The top photo on ${small.slice(0, 3).join(', ')} is smaller than ${HERO_MIN_WIDTH} pixels wide. Upload a bigger photo, or switch that top banner to the text-only style.` : undefined))
   const unfilled = emptyVisibleSections(doc)
-  items.push(item('sections_filled', unfilled.length === 0, true, unfilled.length ? `${unfilled.length} section${unfilled.length === 1 ? ' has' : 's have'} nothing in it yet (${unfilled.slice(0, 3).map((e) => `${e.type.replace('_', ' ')} on ${e.page}`).join(', ')}). Fill it in or hide it.` : undefined))
+  items.push(item('sections_filled', unfilled.length === 0, !ctx.grandfathered, unfilled.length ? `${unfilled.length} section${unfilled.length === 1 ? ' has' : 's have'} nothing in it yet (${unfilled.slice(0, 3).map((e) => `${e.type.replace('_', ' ')} on ${e.page}`).join(', ')}). Fill it in or hide it.` : undefined))
   const unreadable = contrastFailures(doc)
   items.push(item('contrast', unreadable.length === 0, true, unreadable.length ? `Some text is hard to read: ${unreadable.slice(0, 3).join(', ')}. Pick a darker or lighter shade in your colors.` : undefined))
 

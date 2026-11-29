@@ -112,6 +112,49 @@ describe('publishing (acceptance)', () => {
     expect(r.status).toBe(422)
     expect(r.body.items!.find((i) => i.id === 'sections_filled')!.ok).toBe(false)
   })
+  describe('grandfathering: sites published before D6 went live', () => {
+    const showEmptyReviews = (d: SiteDoc) => { d.pages.flatMap((p) => p.sections).find((x) => x.type === 'testimonials')!.hidden = false }
+    it('a site first published before the cutoff gets "empty section showing" as a warning and still publishes', async () => {
+      const s = await readySite()
+      expect((await publish(s.siteId)).status).toBe(200) // its first publish, under the old rules
+      vi.stubEnv('DESIGN_CHECK_SINCE', new Date(Date.now() + 60_000).toISOString()) // D6 goes live after that
+      try {
+        await saveDoc(s, showEmptyReviews)
+        const r = await publish(s.siteId)
+        expect(r.status).toBe(200)
+        expect(r.body.status).toBe('live') // the empty section showing was only a warning
+      } finally { vi.stubEnv('DESIGN_CHECK_SINCE', '') }
+    })
+    it('a site that has never been published is still blocked, whatever the cutoff', async () => {
+      vi.stubEnv('DESIGN_CHECK_SINCE', new Date(Date.now() + 60_000).toISOString())
+      try {
+        const s = await readySite()
+        await saveDoc(s, showEmptyReviews)
+        const r = await publish(s.siteId)
+        expect(r.status).toBe(422)
+        expect(r.body.items!.find((i) => i.id === 'sections_filled')).toMatchObject({ ok: false, blocking: true })
+      } finally { vi.stubEnv('DESIGN_CHECK_SINCE', '') }
+    })
+    it('a site first published after the cutoff is blocked like any new site', async () => {
+      vi.stubEnv('DESIGN_CHECK_SINCE', new Date(Date.now() - 60_000).toISOString())
+      try {
+        const s = await readySite()
+        expect((await publish(s.siteId)).status).toBe(200)
+        await saveDoc(s, showEmptyReviews)
+        const r = await publish(s.siteId)
+        expect(r.status).toBe(422)
+        expect(r.body.items!.find((i) => i.id === 'sections_filled')).toMatchObject({ ok: false, blocking: true })
+      } finally { vi.stubEnv('DESIGN_CHECK_SINCE', '') }
+    })
+    it('the check itself: grandfathered makes it a warning, nothing else changes', () => {
+      const d = filledDoc(); showEmptyReviews(d)
+      const ctx = { allowedAssetIds: new Set([...samples, OWN]), sampleIds: samples }
+      expect(check(d, 'sections_filled', { ...ctx, grandfathered: true })).toMatchObject({ ok: false, blocking: false })
+      expect(check(d, 'sections_filled', ctx)).toMatchObject({ ok: false, blocking: true })
+      d.business.tagline = '[[Add your tagline]]'
+      expect(check(d, 'no_placeholders', { ...ctx, grandfathered: true })).toMatchObject({ ok: false, blocking: true })
+    })
+  })
   it('with only warnings left, the site publishes', async () => {
     const s = await readySite()
     const r = await publish(s.siteId)

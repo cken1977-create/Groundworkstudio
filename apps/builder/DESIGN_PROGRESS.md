@@ -526,6 +526,10 @@ empty owner-only sections hidden.
   color); photos described.
 - Warnings (never block): fewer than 6 photos, a menu page with no photos, no reviews. The publish
   page says they can wait.
+- Grandfathering (Clarence, 2026-11-29): a site whose first published version is older than
+  `DESIGN_CHECK_SINCE` (2026-11-30 00:00 UTC; an optional setting of the same name overrides it)
+  gets "empty section showing" as a warning. Sites never published, or first published later, are
+  blocked. Every other blocking item stays blocking for everyone.
 - New drafts start every empty section hidden; filling one in the editor shows it, and undo hides
   it again.
 

@@ -7,7 +7,8 @@
   and more true-for-any-business answers. Existing sites keep their words.
 - Before publishing, the site is checked: no "fill this in" text, a sharp top photo (or the
   text-only top banner), nothing empty showing, readable text, described photos. Suggestions
-  (more photos, menu photos, reviews) never stop a publish.
+  (more photos, menu photos, reviews) never stop a publish. Sites already published before this
+  change only get a suggestion for an empty section showing; it never stops their next publish.
 - New drafts keep empty sections (reviews, numbers, weekly stops...) hidden until they're filled.
 - Yakini's review team can run Lighthouse and accessibility checks on a site waiting for review
   (switched off until it is set up).
