@@ -1,6 +1,18 @@
 # Changelog: Yakini Builder
 
 
+## D6: copy with a voice, and the publish design check (2026-11-29, branch `feat/design-d6-copy-check`)
+
+- New drafts read better: specific headlines, buttons that say where they go, no stock filler,
+  and more true-for-any-business answers. Existing sites keep their words.
+- Before publishing, the site is checked: no "fill this in" text, a sharp top photo (or the
+  text-only top banner), nothing empty showing, readable text, described photos. Suggestions
+  (more photos, menu photos, reviews) never stop a publish.
+- New drafts keep empty sections (reviews, numbers, weekly stops...) hidden until they're filled.
+- Yakini's review team can run Lighthouse and accessibility checks on a site waiting for review
+  (switched off until it is set up).
+- Database (repo only, not applied): `20261129000100_builder_review_quality.sql`.
+
 ## Clean phone headline fits its text (2026-11-29, branch `feat/headline-hold`)
 
 - On phones, the clean look's hero headline box is exactly as tall as the headline (one, two or
