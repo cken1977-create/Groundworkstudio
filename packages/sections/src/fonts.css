@@ -148,7 +148,11 @@
    by that ratio. Bands sit on the weights the looks actually use (560 paper, 650 clean, 400 body). */
 @font-face { font-family: 'Inter Tight Fallback'; font-weight: 1 549; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo'); size-adjust: 96.4%; ascent-override: 100.6%; descent-override: 24.9%; line-gap-override: 0.0%; }
 @font-face { font-family: 'Inter Tight Fallback'; font-weight: 550 649; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Arimo Bold'); size-adjust: 93.0%; ascent-override: 104.3%; descent-override: 25.8%; line-gap-override: 0.0%; }
-@font-face { font-family: 'Inter Tight Fallback'; font-weight: 650 749; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Arimo Bold'); size-adjust: 94.7%; ascent-override: 102.4%; descent-override: 25.3%; line-gap-override: 0.0%; }
+/* 650 is the clean headline weight. At 94.7% the tree-lawn hero ("Healthy trees, tidy yards.")
+   fit on two lines in a 334px phone measure and rewrapped to three when the inline face arrived.
+   97.6% matches that face's width, so the line count is the same before it loads. Ascent and
+   descent are scaled with the size so the line box does not grow. */
+@font-face { font-family: 'Inter Tight Fallback'; font-weight: 650 749; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Arimo Bold'); size-adjust: 97.6%; ascent-override: 99.4%; descent-override: 24.6%; line-gap-override: 0.0%; }
 @font-face { font-family: 'Inter Tight Fallback'; font-weight: 750 1000; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Arimo Bold'); size-adjust: 97.6%; ascent-override: 99.4%; descent-override: 24.6%; line-gap-override: 0.0%; }
 @font-face { font-family: 'Inter Tight Fallback DV'; font-weight: 1 549; src: local('DejaVu Sans'); size-adjust: 84.8%; ascent-override: 114.4%; descent-override: 28.3%; line-gap-override: 0.0%; }
 @font-face { font-family: 'Inter Tight Fallback DV'; font-weight: 550 649; src: local('DejaVu Sans Bold'); size-adjust: 77.8%; ascent-override: 124.7%; descent-override: 30.9%; line-gap-override: 0.0%; }
