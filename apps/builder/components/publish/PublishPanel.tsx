@@ -170,6 +170,7 @@ export function PublishPanel(p: PublishPanelProps) {
             {busy ? 'Publishing…' : live ? 'Publish changes' : 'Publish'}
           </button>
           {blocking.length ? <p className="mt-2 text-sm text-paper/80">Fix the items marked ✕ in the editor, then come back.</p> : null}
+          {!blocking.length && checks.some((c) => !c.ok && !c.blocking) ? <p className="mt-2 text-sm text-paper/80" data-testid="warnings-note">The items marked ! are suggestions. You can publish now and come back to them anytime.</p> : null}
         </section>
       ) : <p className="text-paper/85">Only the owner can publish this site.</p>}
 

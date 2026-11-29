@@ -48,7 +48,7 @@ describe('publish checklist: plan gate is blocking (v1.1)', () => {
     expect(canPublish(allOk.filter((x) => x.id !== 'agreement_signed'), { customDomain: true }).blockedBy).toEqual(['agreement_signed'])
   })
   it('non-blocking items never stop a publish', () => {
-    const r = canPublish(allOk.map((x) => (x.id === 'contrast' ? { ...x, ok: false } : x)), { customDomain: false })
+    const r = canPublish(allOk.map((x) => (['few_images', 'menu_photos', 'testimonials'].includes(x.id) ? { ...x, ok: false } : x)), { customDomain: false })
     expect(r.ok).toBe(true)
   })
 })

@@ -71,7 +71,11 @@ export async function loadDraft(site: EditorSite): Promise<{ doc: SiteDoc } | { 
 export async function runChecklist(rt: Runtime, m: Manager, doc: SiteDoc): Promise<CheckItem[]> {
   const own = await rt.store.tenantAssetIds(m.site.tenantId)
   const samples = kitDefinition(doc.kitId)?.sampleImages?.map((s) => s.assetId) ?? []
-  const items = docChecks(doc, { allowedAssetIds: new Set([...own, ...samples]) })
+  // D6: the hero check needs each own photo's width and whether it is a kit library copy.
+  const heroIds = doc.pages.flatMap((p) => p.sections.filter((s) => s.type === 'hero').map((s) => (s.props as { image?: { assetId: string } }).image?.assetId)).filter((x): x is string => !!x && own.includes(x))
+  const meta = heroIds.length ? await rt.store.assetMeta(m.site.tenantId, heroIds) : {}
+  const assets = new Map(Object.entries(meta).map(([id, a]) => [id, { width: a.width, library: Boolean(a.library) }]))
+  const items = docChecks(doc, { allowedAssetIds: new Set([...own, ...samples]), sampleIds: new Set(samples), assets })
 
   const urls = externalUrls(doc).filter((u) => u.startsWith('https://')).slice(0, MAX_EXTERNAL_URLS)
   // Outside links are fetched by our server, so how often is capped per site (fails closed).

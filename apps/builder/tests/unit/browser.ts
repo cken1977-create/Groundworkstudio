@@ -1,3 +1,4 @@
+import { hideEmptySections } from '@/lib/draft/hide-empty'
 import { randomUUID } from 'node:crypto'
 import { brandFor, buildKitDraft, kitDefinition } from '@yakini/kits'
 import { loadSiteDoc, type SiteDoc } from '@yakini/site-schema'
@@ -41,7 +42,8 @@ export function kitDoc(extra: { phone?: string } = {}): SiteDoc {
   const kit = kitDefinition('food-truck')!
   const doc = loadSiteDoc(buildKitDraft(kit, { name: 'Mesa Street Tacos', city: 'El Paso' }, brandFor(kit, { colors: { primary: '#9A3412', secondary: '#15130F', accent: '#F59E0B' } }))).doc
   if (extra.phone) doc.business.phone = extra.phone
-  return doc
+  // As /start leaves it (D6): empty sections start hidden.
+  return hideEmptySections(doc)
 }
 
 /** An anonymous draft held by this browser (its cookie is in the jar), as /start leaves it. */

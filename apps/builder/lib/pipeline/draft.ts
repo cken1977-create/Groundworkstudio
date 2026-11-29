@@ -1,5 +1,6 @@
 import 'server-only'
 import * as Sentry from '@sentry/nextjs'
+import { hideEmptySections } from '@/lib/draft/hide-empty'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { blockedCategoryFor, blockedFromEnv, BLOCKED_MESSAGE } from '@yakini/abuse'
 import { readSite, type SiteReading } from '@yakini/brand/read-site'
@@ -209,6 +210,10 @@ export async function createDraft(
     const withHero = validateNewDoc(heroWith(doc, { assetId: bestPhoto.id, alt: bestPhoto.alt }))
     if (withHero.ok) doc = withHero.doc
   }
+
+  // D6: owner-only sections with nothing in them yet (reviews, numbers, weekly stops...) start hidden;
+  // the finish strip still points at them, and filling one shows it again.
+  doc = hideEmptySections(doc)
 
   // 6. Store the anonymous draft. Only a hash of the access token is kept.
   const json = JSON.stringify(doc)
