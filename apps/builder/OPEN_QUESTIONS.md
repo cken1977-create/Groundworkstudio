@@ -154,3 +154,12 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
 3. **Kit library.** Once images are on, run `scripts/generate-kit-library.ts --kit=<id> --yes`
    (or `--all`) by hand. Until then the kit sample photos are the library.
 
+## D5 (motion) — resolved 2026-11-28
+
+1. **Default motion.** New drafts start on Lively (full). Existing sites keep their stored setting
+   (trying the new look keeps it too); owners can pick Gentle or Still.
+2. **Gentle = fades only; the ticker moves on Lively only.**
+3. **Videos** are a CI artifact (`motion-videos`).
+4. **Tree-lawn headline rewrap at 390** (found in D5, not caused by it): to be fixed in its own PR
+   after D5 (reserve the headline's line box or size-match the fallback), with a layout-shift test
+   at 390.

@@ -124,18 +124,28 @@ export function brandFor(kit: KitDefinition, b: DraftBrand, source: 'extracted' 
  * Food truck is poster. Tree and lawn is clean. The rest follow section 6. Real estate is not
  * named there; it starts on editorial (see OPEN_QUESTIONS.md). Existing sites are not rewritten
  * to this: they stay as stored and can preview it from "Try the new look".
+ * Motion: new drafts start on Lively ('full', Clarence 2026-11-28, D5); owners can pick Gentle or Still.
  */
 export const KIT_LOOKS: Record<string, Style> = {
-  'food-truck': { preset: 'poster', surface: 'light', fontPair: 'poster', radius: 'none', motion: 'subtle' },
-  trucking: { preset: 'poster', surface: 'light', fontPair: 'poster', radius: 'none', motion: 'subtle' },
-  oilfield: { preset: 'poster', surface: 'light', fontPair: 'poster', radius: 'none', motion: 'subtle' },
-  restaurant: { preset: 'signature', surface: 'dark', fontPair: 'signature', radius: 'round', motion: 'subtle' },
-  nonprofit: { preset: 'signature', surface: 'dark', fontPair: 'signature', radius: 'round', motion: 'subtle' },
-  landlord: { preset: 'craft', surface: 'light', fontPair: 'craft', radius: 'soft', motion: 'subtle' },
-  'real-estate': { preset: 'editorial', surface: 'light', fontPair: 'paper', radius: 'none', motion: 'subtle' },
-  'tree-lawn': { preset: 'clean', surface: 'light', fontPair: 'clean', radius: 'soft', motion: 'subtle' },
-  'training-school': { preset: 'clean', surface: 'light', fontPair: 'clean', radius: 'soft', motion: 'subtle' },
-  service: { preset: 'clean', surface: 'light', fontPair: 'clean', radius: 'soft', motion: 'subtle' },
+  'food-truck': { preset: 'poster', surface: 'light', fontPair: 'poster', radius: 'none', motion: 'full' },
+  trucking: { preset: 'poster', surface: 'light', fontPair: 'poster', radius: 'none', motion: 'full' },
+  oilfield: { preset: 'poster', surface: 'light', fontPair: 'poster', radius: 'none', motion: 'full' },
+  restaurant: { preset: 'signature', surface: 'dark', fontPair: 'signature', radius: 'round', motion: 'full' },
+  nonprofit: { preset: 'signature', surface: 'dark', fontPair: 'signature', radius: 'round', motion: 'full' },
+  landlord: { preset: 'craft', surface: 'light', fontPair: 'craft', radius: 'soft', motion: 'full' },
+  'real-estate': { preset: 'editorial', surface: 'light', fontPair: 'paper', radius: 'none', motion: 'full' },
+  'tree-lawn': { preset: 'clean', surface: 'light', fontPair: 'clean', radius: 'soft', motion: 'full' },
+  'training-school': { preset: 'clean', surface: 'light', fontPair: 'clean', radius: 'soft', motion: 'full' },
+  service: { preset: 'clean', surface: 'light', fontPair: 'clean', radius: 'soft', motion: 'full' },
+}
+
+/**
+ * The style an existing site gets when its owner tries the new look: the kit's look, but the
+ * owner's own motion and photo-color choices stay as they are (existing sites keep their setting).
+ */
+export function lookToTry(current: Style, kitId: string): Style {
+  const offered = lookFor(kitId)
+  return { ...offered, motion: current.motion, ...(current.photoGrade ? { photoGrade: current.photoGrade } : {}) }
 }
 
 /** The look offered to a new draft, and to an existing site that asks to try the new look. */

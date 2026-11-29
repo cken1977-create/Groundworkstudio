@@ -71,3 +71,15 @@ describe('font preloads (no swap, no layout shift)', () => {
     }
   })
 })
+
+describe('page transitions (design D5)', () => {
+  it('only pages with motion on opt in to the cross-fade, behind reduced-motion and support checks; still no script', async () => {
+    const { VIEW_TRANSITIONS } = await import('@/lib/site/html')
+    for (const f of fixtures) for (const motion of ['off', 'subtle', 'full'] as const) {
+      const doc = { ...f.doc, style: { ...f.doc.style, motion } }
+      const html = renderPublished({ ...base, doc, pageId: doc.pages[0].id, thanks: null })
+      expect(html.includes(VIEW_TRANSITIONS), `${f.name} ${motion}`).toBe(motion !== 'off')
+      expect(scripts(html)).toEqual(['<script type="application/ld+json">'])
+    }
+  })
+})

@@ -552,7 +552,7 @@
     "surface": "light",
     "fontPair": "clean",
     "radius": "soft",
-    "motion": "subtle"
+    "motion": "full"
   },
   "integrations": {
     "bookingEnabled": false,

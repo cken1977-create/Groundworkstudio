@@ -756,7 +756,7 @@
     "surface": "dark",
     "fontPair": "signature",
     "radius": "round",
-    "motion": "subtle"
+    "motion": "full"
   },
   "integrations": {
     "bookingEnabled": false,

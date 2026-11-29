@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import type { Style } from '@yakini/site-schema'
-import { lookFor } from '@yakini/kits'
+import { lookFor, lookToTry } from '@yakini/kits'
 import { panel, useEditor } from './context'
 
 /**
@@ -36,8 +36,8 @@ export function NewLook() {
       <p className="mt-1 text-sm text-paper/85">The new look for your kind of business, with its own type. Your colors, logo and words stay exactly as they are, and you can undo it in one click.</p>
       <button type="button" className={`${panel.btn} mt-3`} onClick={() => {
         const was = doc.style
-        // The owner's photo-grade choice travels with them to the new look.
-        const err = change([{ op: 'set_style', style: doc.style.photoGrade ? { ...offered, photoGrade: doc.style.photoGrade } : offered }], 'Switched to the new look')
+        // The owner's motion and photo-color choices travel with them to the new look.
+        const err = change([{ op: 'set_style', style: lookToTry(doc.style, doc.kitId) }], 'Switched to the new look')
         setError(err)
         if (!err) setBefore(was)
       }}>Preview the new look</button>
@@ -69,5 +69,41 @@ export function PhotoGrade() {
       </label>
       {error && <p role="alert" className={panel.error}>{error}</p>}
     </section>
+  )
+}
+
+/** Owner labels for the three motion settings (design D5). */
+export const MOTION_CHOICES = [
+  { value: 'off', label: 'Still', hint: 'Nothing moves.' },
+  { value: 'subtle', label: 'Gentle', hint: 'Sections fade in as visitors scroll.' },
+  { value: 'full', label: 'Lively', hint: 'Fades, rising sections, headlines word by word, a moving ticker.' },
+] as const
+
+/**
+ * Design D5: how the site moves as visitors scroll. Classic sites stay still until the owner picks
+ * Gentle or Lively here. Visitors who ask their device for less motion always get a still site.
+ */
+export function MotionChoice() {
+  const { doc, change } = useEditor()
+  const [error, setError] = useState<string | null>(null)
+  const pick = (motion: Style['motion']) => {
+    if (motion === doc.style.motion) return
+    const label = MOTION_CHOICES.find((m) => m.value === motion)!.label
+    setError(change([{ op: 'set_style', style: { ...doc.style, motion } }], `Set site motion to ${label}`))
+  }
+  return (
+    <fieldset className="rounded-2xl border border-paper/15 p-4" data-motion-choice={doc.style.motion}>
+      <legend className="px-1 font-semibold text-paper">Motion</legend>
+      <div className="mt-1 space-y-1">
+        {MOTION_CHOICES.map((m) => (
+          <label key={m.value} className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-paper/85">
+            <input type="radio" name="site-motion" className="mt-1 size-5 accent-[#C9A14A]" checked={doc.style.motion === m.value} onChange={() => pick(m.value)} />
+            <span><span className="font-semibold text-paper">{m.label}</span> {m.hint}</span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-paper/70">Visitors who ask their device for less motion always see a still site.</p>
+      {error && <p role="alert" className={panel.error}>{error}</p>}
+    </fieldset>
   )
 }

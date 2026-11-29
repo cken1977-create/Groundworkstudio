@@ -260,3 +260,16 @@ describe('sample imagery (design D4)', () => {
     }
   })
 })
+
+describe('motion defaults (design D5)', () => {
+  it('new drafts of every kit start on Lively (full)', async () => {
+    const { BUILDER_KIT_IDS, lookFor } = await import('./index')
+    for (const k of BUILDER_KIT_IDS) expect(lookFor(k).motion, k).toBe('full')
+  })
+  it('trying the new look keeps an existing site\'s own motion and photo color', async () => {
+    const { lookToTry } = await import('./index')
+    const classic = { preset: 'classic', surface: 'light', fontPair: 'modern', radius: 'round', motion: 'off' } as const
+    expect(lookToTry(classic, 'restaurant')).toMatchObject({ preset: 'signature', motion: 'off' })
+    expect(lookToTry({ ...classic, motion: 'subtle', photoGrade: 'all' }, 'food-truck')).toMatchObject({ preset: 'poster', motion: 'subtle', photoGrade: 'all' })
+  })
+})

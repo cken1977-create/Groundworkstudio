@@ -75,6 +75,13 @@ function Document({ head, children, islands, nonce }: { head: Head; children: Re
   )
 }
 
+/**
+ * Design D5: a short cross-fade between pages of the same site (the header stays put, motion.css).
+ * Only pages whose motion is on opt in, and only for visitors without a reduced-motion preference.
+ */
+export const VIEW_TRANSITIONS = '@media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){@view-transition{navigation:auto}}}'
+const pageTransitions = (doc: SiteDoc) => (doc.style.motion === 'off' ? '' : VIEW_TRANSITIONS)
+
 const doctype = (body: string) => `<!doctype html>${body}`
 
 export function publishedPageHtml(o: {
@@ -88,7 +95,7 @@ export function publishedPageHtml(o: {
   const url = `https://${o.canonicalHost}${o.page.slug ? `/${o.page.slug}` : ''}`
   const head: Head = {
     fonts: fontPreloads(o.doc.style.fontPair, o.headline?.displayOnly ?? []),
-    inlineCss: o.headline?.css,
+    inlineCss: [o.headline?.css, pageTransitions(o.doc)].filter(Boolean).join('') || undefined,
     title, description: meta.description, canonical: url,
     robots: o.indexable && !o.thanks && !o.page.seo?.noindex ? 'index' : 'noindex',
     og: { url, siteName: o.doc.business.name, ...(o.doc.seo.ogImageAssetId ? { image: `https://${o.canonicalHost}/assets/${o.doc.seo.ogImageAssetId}` } : {}) },

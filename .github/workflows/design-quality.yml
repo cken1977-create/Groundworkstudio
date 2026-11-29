@@ -5,6 +5,8 @@ name: design-quality
 #   the "before" set for the next pull request.
 # - axe: 0 serious/critical violations on every fixture page (published and draft preview).
 # - Lighthouse CI on the rich fixtures with the D1 budgets (artifact "lighthouse").
+# - D5 motion: first-frame, reduced-motion and JS-off checks, plus a scrolling video of each look at
+#   1440 (artifact "motion-videos").
 on:
   pull_request:
     paths: ['apps/builder/**', 'packages/**', '.github/workflows/design-quality.yml']
@@ -50,6 +52,19 @@ jobs:
         with:
           name: design-gallery
           path: design-gallery
+          retention-days: 30
+      - name: Motion (D5) checks and scrolling videos of each look at 1440
+        if: always()
+        working-directory: apps/builder
+        env:
+          MOTION_VIDEO: '1'
+          MOTION_VIDEO_DIR: ${{ github.workspace }}/motion-videos
+        run: npx playwright test tests/e2e/motion.spec.ts --trace off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motion-videos
+          path: motion-videos
           retention-days: 30
       - name: Lighthouse CI (rich fixtures, D1 budgets)
         if: always()

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { plainText, type Section, type SiteDoc } from '@yakini/site-schema'
-import { liveSectionEmpty, withoutPlaceholders, type RenderContext } from './context'
+import { liveSectionEmpty, withoutPlaceholders, siteMotion, type RenderContext } from './context'
 import { FooterSection, HeaderSection } from './sections/chrome'
 import {
   AboutSection, CtaBandSection, FaqSection, GallerySection, HeroSection, MenuSection, ScheduleSection, ServicesSection,
@@ -69,7 +69,7 @@ export function SiteView({ ctx: given }: { ctx: RenderContext }) {
   }
   const depth = (s: Section) => (raised.has(s.id) ? { 'data-depth': 'raised' } : {})
   return (
-    <div className="ys-site" data-preset={style.preset} data-surface={style.surface} data-font={style.fontPair} {...(style.preset === 'classic' ? {} : { 'data-motion': style.motion, 'data-radius': style.radius })} data-kit={ctx.doc.kitId} style={vars as CSSProperties}>
+    <div className="ys-site" data-preset={style.preset} data-surface={style.surface} data-font={style.fontPair} {...(style.preset === 'classic' ? {} : { 'data-radius': style.radius })} {...motionAttr(ctx)} data-kit={ctx.doc.kitId} style={vars as CSSProperties}>
       <a className="ys-skip" href="#ys-main">Skip to content</a>
       {header.map((s) => <div key={s.id} className="ys-slot" {...mark(s)}>{renderSection(ctx, s, false)}</div>)}
       <main id="ys-main" tabIndex={-1}>
@@ -83,6 +83,16 @@ export function SiteView({ ctx: given }: { ctx: RenderContext }) {
       {ctx.mode !== 'draft' ? <JsonLd doc={ctx.doc} /> : null}
     </div>
   )
+}
+
+/**
+ * Design D5: the page's motion setting. Classic sites carry none (exact pre-D5 markup) unless the
+ * owner turned motion on; the editor canvas never moves.
+ */
+function motionAttr(ctx: RenderContext): { 'data-motion'?: string } {
+  const m = siteMotion(ctx)
+  if (ctx.doc.style.preset === 'classic' && m === 'off') return {}
+  return { 'data-motion': m }
 }
 
 /** LocalBusiness / Restaurant structured data from validated business info only (spec 11.4). */

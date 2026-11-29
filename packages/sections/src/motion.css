@@ -1,0 +1,175 @@
+/*
+ * Design D5: motion, CSS only. Published pages still ship no JavaScript.
+ *
+ * Everything here runs only for visitors who have not asked for reduced motion AND in browsers with
+ * scroll-driven animations. Anywhere else, every rule below is skipped, so the page is fully visible
+ * and static. The page opts in with data-motion on .ys-site (SiteView): 'off' (no motion, the
+ * default for classic sites), 'subtle' (fades only) or 'full'. The editor canvas is always 'off'.
+ *
+ * Rules (Clarence, D5):
+ * - The first section (the hero: its headline and image) never fades, rises, wipes or reveals by
+ *   word. Reveals start at the second section, below the fold. The hero image may start at 1.08 and
+ *   settle to 1.0 as you scroll (full); it is fully visible on the first frame.
+ * - Only opacity, transforms and clip-path animate (plus the header's background, blur and shadow,
+ *   which never move anything). Nothing changes size or position in the layout, so nothing shifts.
+ * - Every hover state has the same :focus-visible state.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+
+    /* ------------------------------------------------------------ stagger index (--i) */
+    .ys-site[data-motion] main .ys-wrap > :nth-child(2),
+    .ys-site[data-motion] main :is(ul, ol) > li:nth-child(2) { --i: 1; }
+    .ys-site[data-motion] main .ys-wrap > :nth-child(3),
+    .ys-site[data-motion] main :is(ul, ol) > li:nth-child(3) { --i: 2; }
+    .ys-site[data-motion] main .ys-wrap > :nth-child(4),
+    .ys-site[data-motion] main :is(ul, ol) > li:nth-child(4) { --i: 3; }
+    .ys-site[data-motion] main .ys-wrap > :nth-child(n + 5),
+    .ys-site[data-motion] main :is(ul, ol) > li:nth-child(n + 5) { --i: 4; }
+
+    /* ------------------------------------------------------------ arming: nothing on the first screen ever hides */
+    /* --ys-armed goes 0 -> 1 over the first screen of scrolling. Every reveal below is scaled by it,
+       so on the first frame (armed = 0) everything in view is fully visible, whatever its position,
+       and anything already in view stays (almost) fully visible while it scrolls on. Content that
+       starts further down arrives with armed = 1 and gets the whole reveal as it enters. */
+    .ys-site:is([data-motion='subtle'], [data-motion='full']) {
+      animation: ys-arm linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    /* ------------------------------------------------------------ section reveal */
+    /* Each target's own progress (--ys-p, 0 -> 1 as it enters, staggered by --i) drives the reveal. */
+    .ys-site:is([data-motion='subtle'], [data-motion='full']) main > .ys-slot:not(:first-child) .ys-wrap > *,
+    .ys-site[data-motion='full'] main > .ys-slot:not(:first-child) .ys-wrap :is(ul, ol)[class] > li {
+      animation: ys-progress linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) cover calc(22% + var(--i, 0) * 6%);
+      opacity: calc(1 - var(--ys-armed) * (1 - var(--ys-p)));
+    }
+    /* Full adds a 24px rise. */
+    .ys-site[data-motion='full'] main > .ys-slot:not(:first-child) .ys-wrap > *,
+    .ys-site[data-motion='full'] main > .ys-slot:not(:first-child) .ys-wrap :is(ul, ol)[class] > li {
+      translate: 0 calc(24px * var(--ys-armed) * (1 - var(--ys-p)));
+    }
+
+    /* ------------------------------------------------------------ headline reveal (full, by word) */
+    /* SiteView splits section headlines (never the hero's) into word spans with --i; the heading keeps
+       its whole text in one element, so screen readers read it as one line. */
+    .ys-site[data-motion='full'] main > .ys-slot:not(:first-child) .ys-w {
+      display: inline-block;
+      animation: ys-progress linear both;
+      animation-timeline: view();
+      animation-range: entry calc(4% + var(--i, 0) * 3%) cover calc(18% + var(--i, 0) * 3%);
+      opacity: calc(1 - var(--ys-armed) * (1 - var(--ys-p)));
+      translate: 0 calc(0.4em * var(--ys-armed) * (1 - var(--ys-p)));
+    }
+
+    /* ------------------------------------------------------------ image reveal (full, wipe) */
+    .ys-site[data-motion='full'] main > .ys-slot:not(:first-child) img {
+      animation: ys-progress linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+      clip-path: inset(0 0 calc(100% * var(--ys-armed) * (1 - var(--ys-p))) 0);
+    }
+
+    /* ------------------------------------------------------------ hero image (full) */
+    /* Starts visible at 1.08 and settles to 1.0 over the first screen of scrolling; the cinematic hero
+       also drifts down a little (parallax). Both sit in a hero that clips its edges. */
+    .ys-site[data-motion='full'] .ys-hero.ys-v-fullbleed { overflow: clip; }
+    .ys-site[data-motion='full'] main > .ys-slot:first-child .ys-hero-bg {
+      animation: ys-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .ys-site[data-motion='full'] main > .ys-slot:first-child .ys-cine-img {
+      animation: ys-settle-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    /* ------------------------------------------------------------ header (glass after 80px; full also shrinks) */
+    .ys-site:is([data-motion='subtle'], [data-motion='full']) .ys-header {
+      animation: ys-header-glass linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80px;
+    }
+    .ys-site[data-motion='full'] .ys-brand {
+      transform-origin: 0 50%;
+      animation: ys-brand-shrink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80px;
+    }
+
+    /* ------------------------------------------------------------ hover and focus */
+    /* Call-to-action glow (subtle and full). */
+    .ys-site:is([data-motion='subtle'], [data-motion='full']) .ys-btn-primary {
+      transition: box-shadow 220ms ease, translate 220ms ease;
+    }
+    .ys-site:is([data-motion='subtle'], [data-motion='full']) .ys-btn-primary:is(:hover, :focus-visible) {
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--ys-primary) 22%, transparent), 0 10px 32px -6px color-mix(in srgb, var(--ys-primary) 70%, transparent);
+    }
+    /* Full: an arrow that nudges forward (decorative: empty alt text, never read aloud). */
+    .ys-site[data-motion='full'] .ys-btn-primary::after {
+      content: '→' / '';
+      display: inline-block;
+      margin-inline-start: 0.45em;
+      transition: translate 220ms ease;
+    }
+    .ys-site[data-motion='full'] .ys-btn-primary:is(:hover, :focus-visible)::after { translate: 4px 0; }
+
+    /* Full: cards lift with the shadow token; photos inside cards zoom to 1.03. */
+    .ys-site[data-motion='full'] main :is(.ys-service, .ys-quote, .ys-team-grid > li, .ys-ed-feature) {
+      transition: translate 240ms ease, box-shadow 240ms ease;
+    }
+    .ys-site[data-motion='full'] main :is(.ys-service, .ys-quote, .ys-team-grid > li, .ys-ed-feature):is(:hover, :has(:focus-visible)) {
+      translate: 0 -4px;
+      box-shadow: var(--ys-shadow-3);
+    }
+    .ys-site[data-motion='full'] main :is(.ys-gallery-grid > li, .ys-collage-item, .ys-film-frame, .ys-mosaic > *, .ys-feature-media, .ys-team-grid > li, .ys-ed-media) {
+      overflow: clip;
+    }
+    .ys-site[data-motion='full'] main :is(.ys-gallery-grid > li, .ys-collage-item, .ys-film-frame, .ys-mosaic > *, .ys-feature-media, .ys-team-grid > li, .ys-ed-media) img {
+      transition: scale 400ms ease;
+    }
+    .ys-site[data-motion='full'] main :is(.ys-gallery-grid > li, .ys-collage-item, .ys-film-frame, .ys-mosaic > *, .ys-feature-media, .ys-team-grid > li, .ys-ed-media):is(:hover, :has(:focus-visible)) img {
+      scale: 1.03;
+    }
+
+    /* ------------------------------------------------------------ ticker (full) */
+    /* A marquee that pauses on hover and keyboard focus. Everywhere else (subtle, off, reduced
+       motion, older browsers) it is the static list. */
+    .ys-site[data-motion='full'] .ys-ticker-track { flex-wrap: nowrap; width: max-content; animation: ys-ticker 38s linear infinite; }
+    .ys-site[data-motion='full'] .ys-ticker-row { flex-wrap: nowrap; }
+    .ys-site[data-motion='full'] .ys-ticker-row[aria-hidden='true'] { display: flex; }
+    .ys-site[data-motion='full'] .ys-ticker:is(:hover, :focus-within) .ys-ticker-track { animation-play-state: paused; }
+
+    /* ------------------------------------------------------------ page transitions */
+    /* The page opts in with an inline @view-transition rule (html.tsx) only when its motion is on.
+       A short cross-fade; the header keeps its place. */
+    .ys-site:is([data-motion='subtle'], [data-motion='full']) .ys-header { view-transition-name: ys-header; }
+    ::view-transition-group(root) { animation-duration: 180ms; }
+    ::view-transition-old(ys-header) { display: none; }
+    ::view-transition-new(ys-header) { animation: none; }
+  }
+}
+
+/* Registered so they animate as numbers. Defaults mean "fully shown": with no animation running
+   (older browsers, reduced motion, motion off) every calc above resolves to fully visible. */
+@property --ys-armed { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --ys-p { syntax: '<number>'; inherits: false; initial-value: 1; }
+@keyframes ys-arm { from { --ys-armed: 0; } to { --ys-armed: 1; } }
+@keyframes ys-progress { from { --ys-p: 0; } to { --ys-p: 1; } }
+@keyframes ys-settle { from { scale: 1.08; } to { scale: 1; } }
+@keyframes ys-settle-drift { from { scale: 1.08; translate: 0 0; } to { scale: 1; translate: 0 6vh; } }
+@keyframes ys-header-glass {
+  to {
+    background-color: color-mix(in srgb, var(--ys-header-glass, var(--ys-surface-0, var(--ys-bg))) 74%, transparent);
+    border-bottom-color: var(--ys-line);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+    box-shadow: var(--ys-shadow-1);
+  }
+}
+@keyframes ys-brand-shrink { to { scale: 0.88; } }
+@keyframes ys-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }

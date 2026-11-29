@@ -25,6 +25,7 @@
 .ys-site[data-preset='poster'] .ys-btn { border-radius: 0; box-shadow: 4px 4px 0 var(--ys-ink); min-height: 52px; text-transform: uppercase; letter-spacing: 0.04em; }
 .ys-site[data-preset='poster'] .ys-btn-primary { background: var(--ys-primary); color: var(--ys-on-primary); }
 .ys-site[data-preset='poster'] :is(.ys-service, .ys-quote, .ys-menu-item) { border: 2px solid var(--ys-ink); box-shadow: var(--ys-shadow-2); border-radius: 0; }
+.ys-site[data-preset='poster'] { --ys-header-glass: var(--ys-primary); }
 .ys-site[data-preset='poster'] .ys-header { background: var(--ys-primary); color: var(--ys-on-primary); border-bottom: 3px solid var(--ys-ink); }
 .ys-site[data-preset='poster'] .ys-header :is(a, .ys-brand-name) { color: inherit; }
 /* The shared current-page tint is a light wash. On a primary header that wash sits under on-primary text and fails AA. */

@@ -187,6 +187,18 @@ describe('set_style: "Try the new look" (design D2)', () => {
     expect(describeOp(on.doc, on.inverse[0])).toBe('Showed your own photos as they are')
     expect(applyOps(r.doc, [{ op: 'set_style', style: { ...look, photoGrade: 'sepia' } }] as never, ctx, { owner: true }).ok).toBe(false)
   })
+  it('the motion choice (design D5) changes only motion, says so, and undoes; a classic site can opt in', () => {
+    const doc = base()
+    expect(doc.style).toMatchObject({ preset: 'classic', motion: 'off' })
+    const on = applyOps(doc, [{ op: 'set_style', style: { ...doc.style, motion: 'full' } }], ctx, { owner: true })
+    if (!on.ok) throw new Error(on.error)
+    expect(on.doc.style).toEqual({ ...doc.style, motion: 'full' })
+    expect(describeOp(doc, on.applied[0])).toBe('Set site motion to Lively')
+    expect(describeOp(on.doc, on.inverse[0])).toBe('Set site motion to Still')
+    const back = applyOps(on.doc, on.inverse, ctx, { internal: true })
+    if (!back.ok) throw new Error(back.error)
+    expect(back.doc).toEqual(doc)
+  })
   it('is never accepted from the AI (chat edits use the public ops only)', () => {
     const r = applyOps(base(), [{ op: 'set_style', style: look }], ctx)
     expect(r.ok).toBe(false)
