@@ -140,7 +140,7 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
 
 ## D3 open
 
-1. **Real estate's look.** Section 6 does not name real estate. New real-estate sites start on editorial (light paper). Say if that should be Signature or craft instead.
+1. **Real estate's look.** Resolved. Real estate stays on editorial (light paper). Section 6 does not name it; Clarence kept the editorial default rather than moving it to Signature or craft.
 
 ## D4 (imagery) open
 
@@ -160,6 +160,8 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
    (trying the new look keeps it too); owners can pick Gentle or Still.
 2. **Gentle = fades only; the ticker moves on Lively only.**
 3. **Videos** are a CI artifact (`motion-videos`).
-4. **Tree-lawn headline rewrap at 390** (found in D5, not caused by it): to be fixed in its own PR
-   after D5 (reserve the headline's line box or size-match the fallback), with a layout-shift test
-   at 390.
+4. **Tree-lawn headline rewrap at 390.** Resolved. The clean headline fallback (Inter Tight, weight
+   650) was a few pixels narrower than the inline face, so "Healthy trees, tidy yards." fit on two
+   lines and then rewrapped to three. The fallback is size-matched to that face. A layout-shift
+   test at 390 holds the inline face back on every rich kit and requires the same line count and
+   a shift of 0.02 or less.

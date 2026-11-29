@@ -473,7 +473,8 @@ fixture pages; reduced motion and JavaScript off show everything; reveals and he
 hover = focus; no layout shift while scrolling; classic has no animations. Scrolling videos of each
 look at 1440 (full motion, plus a classic site opted in): design job artifact `motion-videos`.
 
-**Found, not caused by D5 (own PR next):** tree-lawn at 390 has an intermittent load-time shift (0.035, about
-1 load in 4, with motion off too): the hero headline sometimes lays out once in the stand-in font,
-then rewraps to three lines in the inline headline font. Lighthouse does not see it (CLS 0). See
-OPEN_QUESTIONS D5-3.
+**Tree-lawn headline at 390 (fixed after D5):** about 1 load in 4, the hero laid out in the
+stand-in face as two lines, then rewrapped to three when the inline headline face arrived (a shift
+of about 0.035 that Lighthouse scored as 0, with motion off too). The clean fallback at weight 650
+is now the same width as that face, so the line count does not change. `tests/e2e/headline-shift.spec.ts`
+holds the inline face back at 390 on every rich kit.
