@@ -160,8 +160,7 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
    (trying the new look keeps it too); owners can pick Gentle or Still.
 2. **Gentle = fades only; the ticker moves on Lively only.**
 3. **Videos** are a CI artifact (`motion-videos`).
-4. **Tree-lawn headline rewrap at 390.** Resolved. The clean headline fallback (Inter Tight, weight
-   650) was a few pixels narrower than the inline face, so "Healthy trees, tidy yards." fit on two
-   lines and then rewrapped to three. The fallback is size-matched to that face. A layout-shift
-   test at 390 holds the inline face back on every rich kit and requires the same line count and
-   a shift of 0.02 or less.
+4. **Tree-lawn headline rewrap.** The weight-650 fallback match was still a pixel wide of
+   Lighthouse's 412-wide phone: the stand-in painted three lines and the inline face then
+   collapsed to two (CLS 0.037, all three runs on the merge). The phone hero now holds a 5.6em
+   line and three lines of height, so both faces wrap the same and the buttons cannot move.

@@ -473,8 +473,9 @@ fixture pages; reduced motion and JavaScript off show everything; reveals and he
 hover = focus; no layout shift while scrolling; classic has no animations. Scrolling videos of each
 look at 1440 (full motion, plus a classic site opted in): design job artifact `motion-videos`.
 
-**Tree-lawn headline at 390 (fixed after D5):** about 1 load in 4, the hero laid out in the
-stand-in face as two lines, then rewrapped to three when the inline headline face arrived (a shift
-of about 0.035 that Lighthouse scored as 0, with motion off too). The clean fallback at weight 650
-is now the same width as that face, so the line count does not change. `tests/e2e/headline-shift.spec.ts`
-holds the inline face back at 390 on every rich kit.
+**Tree-lawn headline (the 412 follow-up):** matching the fallback width stopped the 390 jump, and
+Lighthouse still scored CLS 0.037. Its phone is 412 wide, where "Healthy trees," fits the inline
+face (two lines) and misses the stand-in by a fraction of a pixel (three lines). The buttons under
+the hero are what moves. On a phone the clean hero line is now at most 5.6em and the box is held
+at three lines, so the two faces wrap the same and nothing below can move.
+`tests/e2e/headline-shift.spec.ts` checks 390 and 412.
