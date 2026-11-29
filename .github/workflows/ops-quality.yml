@@ -1,0 +1,50 @@
+name: ops-quality
+# Design D6: operator-only Lighthouse + axe on ONE version's preview, before its first publish.
+# Started only from the studio's /ops/reviews page (workflow_dispatch with OPS_QUALITY_DISPATCH_TOKEN).
+# Never runs on push, pull requests, deploys or published pages. Results go back to the studio,
+# signed with OPS_QUALITY_CALLBACK_SECRET; nothing is uploaded or kept here.
+on:
+  workflow_dispatch:
+    inputs:
+      review_id: { description: 'Review id', required: true, type: string }
+      preview_url: { description: 'Preview address (studio /p link)', required: true, type: string }
+      nonce: { description: 'One-time nonce', required: true, type: string }
+permissions:
+  contents: read
+concurrency:
+  group: ops-quality-${{ inputs.review_id }}
+  cancel-in-progress: true
+env:
+  STUDIO_ORIGIN: https://studio.yakini.digital
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the inputs before anything else
+        env:
+          REVIEW_ID: ${{ inputs.review_id }}
+          PREVIEW_URL: ${{ inputs.preview_url }}
+          NONCE: ${{ inputs.nonce }}
+        run: |
+          echo "::add-mask::$PREVIEW_URL"
+          echo "::add-mask::$NONCE"
+          [[ "$REVIEW_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "bad review id"; exit 1; }
+          [[ "$NONCE" =~ ^[0-9a-f]{64}$ ]] || { echo "bad nonce"; exit 1; }
+          [[ "$PREVIEW_URL" =~ ^${STUDIO_ORIGIN}/p/[0-9a-f-]{36}\?s=[A-Za-z0-9_-]{43}$ ]] || { echo "not a studio preview"; exit 1; }
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Install Chromium
+        working-directory: apps/builder
+        run: npx playwright install --with-deps chromium
+      - name: Lighthouse and axe on the preview, results back to the studio
+        working-directory: apps/builder
+        env:
+          REVIEW_ID: ${{ inputs.review_id }}
+          PREVIEW_URL: ${{ inputs.preview_url }}
+          NONCE: ${{ inputs.nonce }}
+          CALLBACK_SECRET: ${{ secrets.OPS_QUALITY_CALLBACK_SECRET }}
+        run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") node scripts/ops-quality-run.mjs

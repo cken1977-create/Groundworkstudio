@@ -52,7 +52,12 @@ export type ReviewRow = {
   trigger: 'override' | 'risk_check'; flags: RiskFlagRow[]; status: 'pending' | 'approved' | 'rejected'
   createdAt: Date; decidedAt: Date | null; note: string | null
   slug: string; tenantName: string; sourceUrl: string | null
+  /** D6: the operator-only Lighthouse + axe run on the version's preview. */
+  quality: ReviewQuality
 }
+
+export type ReviewQualityStatus = 'not_run' | 'running' | 'done' | 'failed'
+export type ReviewQuality = { status: ReviewQualityStatus; results: unknown | null; requestedAt: Date | null; finishedAt: Date | null }
 
 export type ReportRow = {
   id: string; siteId: string; tenantId: string; host: string; reason: ReportReason; details: string | null
@@ -86,6 +91,13 @@ export interface PublishStore {
   requestReview(r: { siteId: string; doc: unknown; sha: string; userId: string | null; trigger: 'override' | 'risk_check'; flags: RiskFlagRow[] }): Promise<{ reviewId: string; versionId: string; number: number }>
   decideReview(d: { reviewId: string; operatorId: string; approve: boolean; note: string | null }): Promise<boolean>
   getReview(reviewId: string): Promise<(ReviewRow & { doc: unknown; docSha: string }) | null>
+  /**
+   * D6: mark a pending review's quality run as started (one-time nonce stored as a sha256). Refused while
+   * another run is under way (a stale run older than 30 minutes may be replaced).
+   */
+  startQualityRun(r: { reviewId: string; nonceHash: string; shareLinkId: string; userId: string }): Promise<boolean>
+  /** D6: store a run's results, only for the run that holds this nonce. Returns what to clean up. */
+  finishQualityRun(r: { reviewId: string; nonceHash: string; ok: boolean; results: unknown | null }): Promise<{ siteId: string; shareLinkId: string | null; requestedBy: string | null } | null>
   listReviews(status: 'pending' | 'all'): Promise<ReviewRow[]>
   rollback(r: { siteId: string; versionId: string; userId: string | null; actorKind: ActorKind }): Promise<number>
   unpublish(u: { siteId: string; userId: string | null; actorKind: ActorKind }): Promise<boolean>
@@ -135,6 +147,10 @@ export function createSupabasePublishStore(db: SupabaseClient<any, any, any>): P
     trigger: r.trigger, flags: Array.isArray(r.risk_flags) ? r.risk_flags : [], status: r.status,
     createdAt: new Date(r.created_at), decidedAt: r.decided_at ? new Date(r.decided_at) : null, note: r.decision_note,
     slug: r.sites?.slug ?? '', tenantName: r.sites?.tenants?.name ?? '', sourceUrl: r.sites?.source_url ?? null,
+    quality: {
+      status: r.quality_status ?? 'not_run', results: r.quality_results ?? null,
+      requestedAt: r.quality_requested_at ? new Date(r.quality_requested_at) : null, finishedAt: r.quality_finished_at ? new Date(r.quality_finished_at) : null,
+    },
   })
   return {
     async siteForHost(hostname) {
@@ -219,6 +235,23 @@ export function createSupabasePublishStore(db: SupabaseClient<any, any, any>): P
       if (error) fail('review read', error)
       if (!data) return null
       return { ...reviewRow(data), doc: data.site_versions?.doc, docSha: data.site_versions?.doc_sha256 }
+    },
+    async startQualityRun(r) {
+      const stale = new Date(Date.now() - 30 * 60_000).toISOString()
+      const { data, error } = await db.from('publish_reviews')
+        .update({ quality_status: 'running', quality_nonce_hash: r.nonceHash, quality_share_link_id: r.shareLinkId, quality_requested_by: r.userId, quality_requested_at: new Date().toISOString(), quality_finished_at: null })
+        .eq('id', r.reviewId).eq('status', 'pending').or(`quality_status.neq.running,quality_requested_at.lt.${stale}`).select('id')
+      if (error) fail('quality start', error)
+      return (data ?? []).length === 1
+    },
+    async finishQualityRun(r) {
+      const { data, error } = await db.from('publish_reviews')
+        .update({ quality_status: r.ok ? 'done' : 'failed', quality_nonce_hash: null, quality_results: r.results, quality_finished_at: new Date().toISOString() })
+        .eq('id', r.reviewId).eq('quality_status', 'running').eq('quality_nonce_hash', r.nonceHash)
+        .select('site_id, quality_share_link_id, quality_requested_by')
+      if (error) fail('quality finish', error)
+      const row = (data ?? [])[0] as { site_id: string; quality_share_link_id: string | null; quality_requested_by: string | null } | undefined
+      return row ? { siteId: row.site_id, shareLinkId: row.quality_share_link_id, requestedBy: row.quality_requested_by } : null
     },
     async listReviews(status) {
       let q = db.from('publish_reviews').select('*, site_versions(number), sites(slug, source_url, tenants(name))').order('created_at', { ascending: false }).limit(100)
@@ -367,7 +400,8 @@ export type MemPublishState = {
   domains: { id: string; siteId: string; tenantId: string; hostname: string; status: 'active' | 'pending' | 'removed' | 'verifying' | 'misconfigured' | 'error'; isPrimary: boolean; deleted: boolean; kind?: 'subdomain' | 'custom'; verification?: unknown; lastCheckedAt?: Date | null }[]
   forms: { id: string; siteId: string; tenantId: string; formKey: string; kind: FormKind; fields: string[] }[]
   submissions: { id: string; siteId: string; formId: string; payload: Record<string, string>; status: string; ipHash: string; createdAt: Date }[]
-  reviews: { id: string; siteId: string; tenantId: string; versionId: string; trigger: 'override' | 'risk_check'; flags: RiskFlagRow[]; status: 'pending' | 'approved' | 'rejected'; createdAt: Date; decidedAt: Date | null; note: string | null }[]
+  reviews: { id: string; siteId: string; tenantId: string; versionId: string; trigger: 'override' | 'risk_check'; flags: RiskFlagRow[]; status: 'pending' | 'approved' | 'rejected'; createdAt: Date; decidedAt: Date | null; note: string | null
+    quality?: { status: ReviewQualityStatus; nonceHash: string | null; shareLinkId: string | null; requestedBy: string | null; requestedAt: Date | null; finishedAt: Date | null; results: unknown | null } }[]
   reports: { id: string; siteId: string; tenantId: string; host: string; reason: ReportReason; details: string | null; email: string | null; saysOwner: boolean; ipHash: string; status: 'open' | 'dismissed' | 'actioned'; createdAt: Date }[]
   shares: { id: string; siteId: string; tenantId: string; versionId: string | null; tokenHash: string; expiresAt: Date; revokedAt: Date | null; lastUsedAt: Date | null; createdAt: Date }[]
   operators: Map<string, OperatorRow>
@@ -420,6 +454,7 @@ export function createMemoryPublishStore(base: MemBase): PublishStore & { _p3: M
       id: r.id, siteId: r.siteId, tenantId: r.tenantId, versionId: r.versionId, versionNumber: base.versions.find((v) => v.id === r.versionId)?.number ?? 0,
       trigger: r.trigger, flags: clone(r.flags), status: r.status, createdAt: r.createdAt, decidedAt: r.decidedAt, note: r.note,
       slug: s.slug, tenantName: base.tenants.get(r.tenantId)?.name ?? '', sourceUrl: meta(r.siteId).sourceUrl,
+      quality: { status: r.quality?.status ?? 'not_run', results: clone(r.quality?.results ?? null), requestedAt: r.quality?.requestedAt ?? null, finishedAt: r.quality?.finishedAt ?? null },
     }
   }
 
@@ -508,6 +543,20 @@ export function createMemoryPublishStore(base: MemBase): PublishStore & { _p3: M
       if (!r) return null
       const v = base.versions.find((x) => x.id === r.versionId)!
       return { ...reviewRow(r), doc: clone(v.doc), docSha: '' }
+    },
+    async startQualityRun(r) {
+      const x = st.reviews.find((v) => v.id === r.reviewId)
+      if (!x || x.status !== 'pending') return false
+      const stale = x.quality?.requestedAt && x.quality.requestedAt.getTime() < Date.now() - 30 * 60_000
+      if (x.quality?.status === 'running' && !stale) return false
+      x.quality = { status: 'running', nonceHash: r.nonceHash, shareLinkId: r.shareLinkId, requestedBy: r.userId, requestedAt: new Date(), finishedAt: null, results: x.quality?.results ?? null }
+      return true
+    },
+    async finishQualityRun(r) {
+      const x = st.reviews.find((v) => v.id === r.reviewId)
+      if (!x?.quality || x.quality.status !== 'running' || x.quality.nonceHash !== r.nonceHash) return null
+      Object.assign(x.quality, { status: r.ok ? 'done' : 'failed', nonceHash: null, results: clone(r.results), finishedAt: new Date() })
+      return { siteId: x.siteId, shareLinkId: x.quality.shareLinkId, requestedBy: x.quality.requestedBy }
     },
     async listReviews(status) {
       return st.reviews.filter((r) => status === 'all' || r.status === 'pending').slice().reverse().map(reviewRow)
