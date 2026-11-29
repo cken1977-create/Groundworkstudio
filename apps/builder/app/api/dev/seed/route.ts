@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { brandFor, buildKitDraft, kitDefinition } from '@yakini/kits'
+import type { SiteDoc } from '@yakini/site-schema'
+import { hideEmptySections } from '@/lib/draft/hide-empty'
 import { designFixtures } from '@yakini/kits/design-fixtures'
 import { loadSiteDoc } from '@yakini/site-schema'
 import foodTruckEvery from '@yakini/site-schema/fixtures/v1/food-truck-every-section.json'
@@ -24,7 +26,8 @@ function readyKit(name: string, extra: (d: Record<string, any>) => void = () => 
   doc.business.hours = [{ day: 'tue', open: '11:00', close: '20:00' }, { day: 'sat', open: '10:00', close: '21:00' }]
   doc.seo.description = `${name} in El Paso.`
   extra(doc)
-  return doc
+  // As /start leaves a new draft (D6): sections with nothing in them yet start hidden.
+  return hideEmptySections(doc as unknown as SiteDoc)
 }
 
 const FIXTURES: Record<string, () => unknown> = {
@@ -36,7 +39,7 @@ const FIXTURES: Record<string, () => unknown> = {
   'restaurant-every-section': () => restaurantEvery,
   'kit-food-truck': () => {
     const kit = kitDefinition('food-truck')!
-    return buildKitDraft(kit, { name: 'Mesa Street Tacos', city: 'Austin' }, brandFor(kit, { colors: { primary: '#9A3412', secondary: '#15130F', accent: '#F59E0B' } }))
+    return hideEmptySections(buildKitDraft(kit, { name: 'Mesa Street Tacos', city: 'Austin' }, brandFor(kit, { colors: { primary: '#9A3412', secondary: '#15130F', accent: '#F59E0B' } })) as unknown as SiteDoc)
   },
 }
 
