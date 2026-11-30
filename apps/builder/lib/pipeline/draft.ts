@@ -14,7 +14,7 @@ import type { SiteKitId as KitId } from '@yakini/pricing'
 import { ownHostsFor, validateNewDoc, type SiteDoc } from '@yakini/site-schema'
 import { DRAFT_TTL_SECONDS, hashDraftToken, newDraftToken } from '@/lib/server/draft-token'
 import type { Runtime } from '@/lib/server/runtime'
-import { generateContent, type GenerateChat, type GenerateResult } from './generate'
+import { generateContent, rejectionSummary, ruleCode, type GenerateChat, type GenerateResult } from './generate'
 import { importLogo, importPhotos, logoFromUpload, type StoredImage } from './images'
 import { rankImportedPhotos } from './image-check'
 import { makeVariants } from '@/lib/images/variants'
@@ -187,6 +187,14 @@ export async function createDraft(
     Sentry.captureMessage('copy style fallback', { level: 'info', tags: { area: 'copy-style', kit: kit.id }, extra: { count: gen.styleFallbacks.length, fields: gen.styleFallbacks.map((f) => `${f.kind}: ${f.where}`).slice(0, 20) } })
   }
 
+  // Field repairs and invented proof taken out: logged as rule codes and paths, never the words.
+  if (gen?.fieldFixes?.length || gen?.proofRemoved?.length) {
+    Sentry.captureMessage('draft fields repaired', { level: 'info', tags: { area: 'generate', kit: kit.id }, extra: {
+      fixes: (gen.fieldFixes ?? []).map((f) => `${f.action}: ${ruleCode(f.rule, f.path)}`).slice(0, 20),
+      proof: (gen.proofRemoved ?? []).map((p) => ruleCode(p.kind, p.path)).slice(0, 20),
+    } })
+  }
+
   progress('finishing')
   const { stored, hero: bestPhoto } = await imagesDone
   const logo = stored.find((i) => i.kind === 'logo')
@@ -195,9 +203,11 @@ export async function createDraft(
   const fallbackCtx: TemplateContext = { name, ...(req.city ? { city: req.city } : {}), ...(req.industry ? { industry: req.industry } : {}) }
 
   let doc: SiteDoc | null = null
+  let assembleRules: string[] | null = null
   if (gen?.outcome === 'ok' && gen.content) {
     const checked = validateNewDoc(dropMissingImages(assembleDoc(kit, gen.content, brand), storedIds))
     if (checked.ok) doc = checked.doc
+    else assembleRules = checked.issues.map((i) => ruleCode('assemble', /^([^:\s]+):/.exec(i)?.[1])).slice(0, 20)
   }
   const outcome: 'ai' | 'fallback' = doc ? 'ai' : 'fallback'
   if (!doc) {
@@ -228,9 +238,18 @@ export async function createDraft(
       inputTokens: gen.usage.inputTokens, outputTokens: gen.usage.outputTokens, latencyMs: gen.latencyMs,
       outcome: outcome === 'ai' ? 'ok' : gen.outcome === 'timeout' ? 'timeout' : gen.outcome === 'error' ? 'error' : 'fallback',
       toolCalls: gen.toolCalls,
+      // Why it fell back (nothing is stored when the writer's draft was used).
+      ...(outcome === 'fallback' ? rejectColumns(gen, assembleRules) : {}),
     }).catch(() => {})
   }
   return { kind: 'created', siteId, token, kitId: kit.id, outcome, siteRead: Boolean(site) }
+}
+
+/** ai_runs reject_reason / reject_rules for a fallback: the writer's last failed stage, or the final assembly. */
+function rejectColumns(gen: GenerateResult, assembleRules: string[] | null): { rejectReason: string; rejectRules: string[] } {
+  if (assembleRules) return { rejectReason: 'assemble', rejectRules: assembleRules.length ? assembleRules : ['assemble'] }
+  const s = rejectionSummary(gen)
+  return s ? { rejectReason: s.reason, rejectRules: s.rules } : { rejectReason: 'deadline', rejectRules: ['out_of_time'] }
 }
 
 /** The doc with this photo as its Home hero image (a text-only Home hero becomes cinematic). */

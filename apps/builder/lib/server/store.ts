@@ -98,6 +98,9 @@ export type AiRunRow = {
   toolCalls: number
   /** Dollar cost (image runs; text runs are priced from tokens). */
   usd?: number
+  /** Why a generate run fell back to the kit draft (stage), and the rules that failed (codes and paths, never words). */
+  rejectReason?: string | null
+  rejectRules?: string[]
 }
 
 export type Role = 'owner' | 'editor' | 'operator'
@@ -358,6 +361,7 @@ export function createSupabaseStore(db: SupabaseClient<any, any, any>): DraftSto
         tenant_id: r.tenantId, site_id: r.siteId, kind: r.kind, model: r.model, prompt_version: r.promptVersion,
         input_tokens: r.inputTokens, output_tokens: r.outputTokens, latency_ms: r.latencyMs, outcome: r.outcome, tool_calls: r.toolCalls,
         ...(r.usd ? { usd: r.usd } : {}),
+        ...(r.rejectReason ? { reject_reason: r.rejectReason, reject_rules: r.rejectRules ?? [] } : {}),
       })
       if (error) fail('ai run insert', error)
     },

@@ -1,6 +1,7 @@
 import { injectionHits, lintCopy } from '@yakini/ai'
 import type { KitDefinition } from '@yakini/kits'
 import { isAllowedOutboundUrl, type SiteDocContent } from '@yakini/site-schema'
+import { stringsWithPaths } from './json-path'
 
 /**
  * Server-side clean-up of AI content after it passed schema validation (spec 8.4/8.5, 8.8, 14.3).
@@ -131,14 +132,32 @@ export function accentMisuse(value: unknown, key = ''): string[] {
   return []
 }
 
-export function copyIssues(content: SiteDocContent): string[] {
-  const issues: string[] = []
-  for (const s of accentMisuse(content)) issues.push(`Only a headline or heading can mark an *accent phrase*; remove the asterisks from: "${s.slice(0, 80)}"`)
-  const name = content.business.name.toLowerCase()
-  for (const s of allText({ ...content, business: { ...content.business, name: '' } })) {
-    const lint = lintCopy(s).filter((h) => !name.includes(h.term.toLowerCase()))
-    for (const h of lint) issues.push(`Do not write "${h.term}" anywhere on the site (found in: "${s.slice(0, 80)}")`)
-    for (const p of injectionHits(s)) issues.push(`Remove text copied from instructions on the website ("${p}")`)
+/** One copy-rule breach and where it is (the path only goes to logs; the message goes back to the writer). */
+export type CopyFieldIssue = { rule: 'accent' | 'banned_term' | 'injection'; path: (string | number)[]; message: string }
+
+const ACCENT = /\*[^*\s][^*\n]*\*/
+
+/** Copy-rule breaches with their paths. The business name itself is never flagged (a cafe called "React Coffee"). */
+export function copyFieldIssues(content: SiteDocContent): CopyFieldIssue[] {
+  const all = stringsWithPaths({ ...content, business: { ...content.business, name: '' } })
+  const out: CopyFieldIssue[] = []
+  for (const { path, text } of all) {
+    // Same rule as accentMisuse(): array items take the key of the field that holds the list.
+    const owner = String([...path].reverse().find((k) => typeof k === 'string') ?? '')
+    if (owner !== 'headline' && owner !== 'heading' && ACCENT.test(text)) {
+      out.push({ rule: 'accent', path, message: `Only a headline or heading can mark an *accent phrase*; remove the asterisks from: "${text.slice(0, 80)}"` })
+    }
   }
-  return [...new Set(issues)].slice(0, 20)
+  const name = content.business.name.toLowerCase()
+  for (const { path, text } of all) {
+    for (const h of lintCopy(text).filter((h) => !name.includes(h.term.toLowerCase()))) {
+      out.push({ rule: 'banned_term', path, message: `Do not write "${h.term}" anywhere on the site (found in: "${text.slice(0, 80)}")` })
+    }
+    for (const p of injectionHits(text)) out.push({ rule: 'injection', path, message: `Remove text copied from instructions on the website ("${p}")` })
+  }
+  return out
+}
+
+export function copyIssues(content: SiteDocContent): string[] {
+  return [...new Set(copyFieldIssues(content).map((i) => i.message))].slice(0, 20)
 }
