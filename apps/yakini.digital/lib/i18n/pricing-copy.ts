@@ -39,8 +39,8 @@ const notesEn = {
   extraHelp: EXTRA_HELP_NOTE,
   passThrough: PASS_THROUGH_NOTE,
   refund: REFUND_RULE,
-  includes: [...KIT_INCLUDES],
-  steps: GUIDED_STEPS.map((s) => ({ title: s.title, detail: s.detail })),
+  includes: [...KIT_INCLUDES] as string[],
+  steps: GUIDED_STEPS.map((s) => ({ title: s.title, detail: s.detail })) as { title: string; detail: string }[],
 }
 
 const notesEs: typeof notesEn = {
