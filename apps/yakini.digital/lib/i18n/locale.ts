@@ -62,6 +62,9 @@ export function localeFromSearch(search: string | URLSearchParams | null | undef
  * until Clarence asks for the rest of the site.
  */
 export const SPANISH_READY = new Set(['/', '/pricing', '/terms', '/privacy'])
+/** Book-a-call and contact have no Spanish page yet; stay off the English forms. */
+export const SPANISH_CALL_MAILTO =
+  'mailto:clarence@yakini.digital?subject=' + encodeURIComponent('Quiero agendar una llamada')
 export const PORTAL_SPANISH_READY = new Set([
   '/start',
   '/start/welcome',
@@ -104,9 +107,12 @@ export function localizePath(href: string, locale: Locale): string {
   }
 
   if (locale === 'en') return joinPath(bare, query, hash)
-  // Unfinished Spanish pages keep their English URL so the switch never 404s.
+  // Unfinished Spanish pages must not send a visitor to English. Book-a-call
+  // and contact go to a mailto; everything else falls back to the Spanish home.
+  // /es/demo is a standalone walkthrough URL, not the Spanish /demo kit builder.
   if (!isSpanishReadyPath(bare, 'site') && !isSpanishReadyPath(bare, 'portal')) {
-    return joinPath(bare, query, hash)
+    if (bare === '/apply' || bare === '/contact') return SPANISH_CALL_MAILTO
+    return joinPath('/es', query, hash)
   }
   if (bare === '/') return joinPath('/es', query, hash)
   return joinPath(`/es${bare}`, query, hash)
@@ -127,6 +133,7 @@ export function localizeAbsolute(url: string, locale: Locale): string {
       host === 'portal.yakini.digital'
     if (!ours) return url
     const next = localizePath(`${u.pathname}${u.search}${u.hash}`, locale)
+    if (next.startsWith('mailto:') || next.startsWith('tel:') || next.startsWith('sms:')) return next
     const parts = splitPath(next)
     u.pathname = parts.path
     u.search = parts.query ? `?${parts.query}` : ''

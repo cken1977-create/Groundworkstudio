@@ -56,11 +56,14 @@ describe('localizePath', () => {
     assert.equal(localizePath('/privacy?lang=es', 'en'), '/privacy')
     assert.equal(localizePath('/es/privacy', 'en'), '/privacy')
   })
-  it('does not invent Spanish URLs for pages not in this first pass', () => {
-    assert.equal(localizePath('/about', 'es'), '/about')
-    assert.equal(localizePath('/demo', 'es'), '/demo')
-    assert.equal(localizePath('/how-it-works', 'es'), '/how-it-works')
-    assert.equal(localizePath('/apply', 'es'), '/apply')
+  it('sends unfinished Spanish pages to the Spanish home, and book-a-call to mail', () => {
+    assert.equal(localizePath('/about', 'es'), '/es')
+    assert.equal(localizePath('/demo', 'es'), '/es')
+    assert.equal(localizePath('/how-it-works', 'es'), '/es')
+    assert.equal(localizePath('/apply', 'es'), 'mailto:clarence@yakini.digital?subject=' + encodeURIComponent('Quiero agendar una llamada'))
+    assert.equal(localizePath('/contact', 'es'), 'mailto:clarence@yakini.digital?subject=' + encodeURIComponent('Quiero agendar una llamada'))
+    assert.equal(localizePath('/about', 'en'), '/about')
+    assert.equal(localizePath('/apply', 'en'), '/apply')
   })
   it('leaves tel and mailto links alone', () => {
     assert.equal(localizePath('mailto:hello@yakini.digital', 'es'), 'mailto:hello@yakini.digital')

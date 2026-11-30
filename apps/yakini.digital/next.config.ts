@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
         { source: "/", destination: `${IMMERSIVE_ORIGIN}/` },
         { source: "/es", destination: `${IMMERSIVE_ORIGIN}/es` },
         { source: "/es/", destination: `${IMMERSIVE_ORIGIN}/es/` },
+        { source: "/es/demo", destination: `${IMMERSIVE_ORIGIN}/es/demo` },
+        { source: "/es/demo/", destination: `${IMMERSIVE_ORIGIN}/es/demo/` },
         { source: "/assets/:path*", destination: `${IMMERSIVE_ORIGIN}/assets/:path*` },
         { source: "/audio/:path*", destination: `${IMMERSIVE_ORIGIN}/audio/:path*` },
         { source: "/rooms/:path*", destination: `${IMMERSIVE_ORIGIN}/rooms/:path*` },
