@@ -98,6 +98,10 @@ export type AiRunRow = {
   toolCalls: number
   /** Dollar cost (image runs; text runs are priced from tokens). */
   usd?: number
+  /** Why model drafts were turned down: rule name, field path and attempt. Never the copy. */
+  rejectReasons?: { rule: string; path: string; attempt: number }[]
+  /** Fields changed on the kept draft (kit copy, a placeholder, or invented proof removed). Never the copy. */
+  copyFallbacks?: { rule: string; path: string }[]
 }
 
 export type Role = 'owner' | 'editor' | 'operator'
@@ -177,6 +181,8 @@ export interface DraftStore {
 // ------------------------------------------------------------------------------------------ Supabase
 
 const BUCKET = 'site-assets'
+/** A column the code knows about is not in the database yet (Postgres 42703, PostgREST PGRST204). */
+export const missingColumn = (e: { code?: string; message?: string }) => e.code === '42703' || e.code === 'PGRST204' || /column .* (does not exist|could not find)|could not find the .* column/i.test(e.message ?? '')
 const extFor = (mime: string) => (mime === 'image/png' ? 'png' : 'webp')
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- schema types are not generated for the builder schema yet
@@ -354,11 +360,16 @@ export function createSupabaseStore(db: SupabaseClient<any, any, any>): DraftSto
       return { inputTokens: Number(row?.input_tokens ?? NaN), outputTokens: Number(row?.output_tokens ?? NaN) }
     },
     async logAiRun(r) {
-      const { error } = await db.from('ai_runs').insert({
+      const row = {
         tenant_id: r.tenantId, site_id: r.siteId, kind: r.kind, model: r.model, prompt_version: r.promptVersion,
         input_tokens: r.inputTokens, output_tokens: r.outputTokens, latency_ms: r.latencyMs, outcome: r.outcome, tool_calls: r.toolCalls,
         ...(r.usd ? { usd: r.usd } : {}),
-      })
+      }
+      const reasons = r.rejectReasons || r.copyFallbacks ? { reject_reasons: r.rejectReasons ?? [], copy_fallbacks: r.copyFallbacks ?? [] } : null
+      let { error } = await db.from('ai_runs').insert(reasons ? { ...row, ...reasons } : row)
+      // Until the reasons migration is applied the two columns do not exist. The run itself still has
+      // to be stored (the daily spend cap reads it), so it is written again without them.
+      if (error && reasons && missingColumn(error)) ({ error } = await db.from('ai_runs').insert(row))
       if (error) fail('ai run insert', error)
     },
     async expireDrafts(now) {

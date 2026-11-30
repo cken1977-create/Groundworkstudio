@@ -1,12 +1,13 @@
 import {
   AiError, GENERATE_MAX_RETRIES, GENERATE_MAX_TOKENS, GENERATE_TEMPERATURE, GENERATE_TIMEOUT_MS, GEN_PROMPT_VERSION,
-  generateSystemPrompt, generateUserMessage, retryMessages, styleIssues, submitSiteTool,
+  generateSystemPrompt, generateUserMessage, retryMessages, submitSiteTool,
   type ChatMessage, type ChatOptions, type ChatResult, type GenerateInput,
 } from '@yakini/ai'
 import { checkAgainstKit, kitRules, type KitDefinition, type TemplateContext } from '@yakini/kits'
 import { siteDocContentJsonSchema, validateContent, type SiteDocContent } from '@yakini/site-schema'
-import { applyStyleFallback, type StyleFallback } from './copy-fallback'
-import { copyIssues, sanitizeContent, type SanitizeContext, type SanitizeReport } from './sanitize'
+import { describePath, fieldIssues, fixFields, type FieldIssue, type Reason } from './field-check'
+import { proofSource, stripInventedProof } from './proof'
+import { sanitizeContent, type SanitizeContext, type SanitizeReport } from './sanitize'
 
 /** What the pipeline needs from the AI layer. `null` means the call was not made (spend cap, not configured). */
 export type GenerateChat = (opts: Omit<ChatOptions, 'apiKey' | 'model'>) => Promise<ChatResult | { skipped: 'token_cap' | 'usd_cap' | 'bad_usage' | 'not_configured' }>
@@ -25,9 +26,21 @@ export type GenerateResult = {
   promptVersion: string
   /** Last validation issues, kept for logs only (never shown to the prospect). */
   lastIssues: string[]
-  /** D6: fields whose copy broke a style rule after every retry and fell back to the kit's copy (for logs). */
-  styleFallbacks?: StyleFallback[]
+  /**
+   * Why each attempt was turned down: one entry per rule and field path, never the copy. Logged on
+   * the run (ai_runs.reject_reasons) so a fallback can be read without Sentry.
+   */
+  rejectReasons: (Reason & { attempt: number })[]
+  /**
+   * Fields changed on the kept draft: copy that still broke a rule after the retries (kit copy or a
+   * placeholder in just that field) and invented proof that was removed. Rule and path only
+   * (ai_runs.copy_fallbacks).
+   */
+  copyFallbacks?: Reason[]
 }
+
+/** Schema issues are "path.to.field: message"; keep only the path for logs. */
+const schemaPath = (issue: string) => issue.split(':')[0].replace(/\s+/g, '').slice(0, 160)
 
 const SERVER_KEYS = new Set(['brand', 'integrations', 'schemaVersion', 'style'])
 
@@ -61,16 +74,28 @@ export async function generateContent(args: {
   ]
   const result: GenerateResult = {
     outcome: 'invalid', attempts: 0, toolCalls: 0, usage: { inputTokens: 0, outputTokens: 0 }, latencyMs: 0,
-    model: null, promptVersion: GEN_PROMPT_VERSION, lastIssues: [],
+    model: null, promptVersion: GEN_PROMPT_VERSION, lastIssues: [], rejectReasons: [],
   }
   const finish = (r: GenerateResult) => ({ ...r, latencyMs: now() - started })
-  let styled: { content: SiteDocContent; issues: ReturnType<typeof styleIssues> } | null = null
-  /** Server clean-up, then a final schema check (clean-up never makes content invalid, but check rather than trust it). */
-  const accept = (content0: SiteDocContent, styleFallbacks: StyleFallback[]): GenerateResult | null => {
-    const { content, report } = sanitizeContent(content0, { ...args.sanitize, kit: args.kit })
+  const source = proofSource(args.input.businessFacts, args.input.siteText)
+  const reject = (attempt: number, reasons: Reason[]) => { for (const r of reasons.slice(0, 40)) result.rejectReasons.push({ ...r, attempt }) }
+  /** The latest draft whose structure was valid but whose copy broke a field rule. */
+  let kept: { content: SiteDocContent; issues: FieldIssue[] } | null = null
+  /**
+   * Invented proof out, server clean-up, then a final schema check (clean-up never makes content
+   * invalid, but check rather than trust it).
+   */
+  const accept = (content0: SiteDocContent, fallbacks: Reason[], attempt: number): GenerateResult | null => {
+    const proof = stripInventedProof(content0, source)
+    const { content, report } = sanitizeContent(proof.content, { ...args.sanitize, kit: args.kit })
     const again = validateContent(content)
-    if (!again.ok) { result.lastIssues = again.issues; return null }
-    return finish({ ...result, outcome: 'ok', content: again.content, report, lastIssues: [], ...(styleFallbacks.length ? { styleFallbacks } : {}) })
+    if (!again.ok) {
+      result.lastIssues = again.issues
+      reject(attempt, again.issues.map((i) => ({ rule: 'sanitize_invalid', path: schemaPath(i) })))
+      return null
+    }
+    const copyFallbacks = [...fallbacks, ...proof.removed]
+    return finish({ ...result, outcome: 'ok', content: again.content, report, lastIssues: [], ...(copyFallbacks.length ? { copyFallbacks } : {}) })
   }
 
   for (let attempt = 0; attempt <= GENERATE_MAX_RETRIES; attempt++) {
@@ -99,6 +124,7 @@ export async function generateContent(args: {
     const call = res.toolCalls.find((c) => c.name === 'submit_site')
     if (!call) {
       result.lastIssues = ['You must call submit_site with the complete site.']
+      reject(result.attempts, [{ rule: 'no_tool_call', path: '' }])
       messages.push({ role: 'assistant', content: res.content ?? '' }, { role: 'user', content: result.lastIssues[0] })
       continue
     }
@@ -107,30 +133,43 @@ export async function generateContent(args: {
     const submitted = call.arguments && typeof call.arguments === 'object' && !Array.isArray(call.arguments)
       ? Object.fromEntries(Object.entries(call.arguments as Record<string, unknown>).filter(([k]) => !SERVER_KEYS.has(k)))
       : call.arguments
+    // 1. Structure: the schema, then the kit's pages and sections. Only these can cost the whole draft.
     const v = validateContent(submitted)
-    let issues: string[] = v.ok ? [] : v.issues
-    if (v.ok) issues = [...checkAgainstKit(v.content, args.kit), ...copyIssues(v.content)]
-    if (v.ok && issues.length === 0) {
-      // D6 copy style: a breach goes back for a retry; the last good-but-unstyled draft is kept as a fallback.
-      const style = styleIssues(v.content)
-      if (style.length === 0) {
-        const done = accept(v.content, [])
-        if (done) return done
-        issues = result.lastIssues
+    let issues: string[]
+    if (!v.ok) {
+      issues = v.issues
+      reject(result.attempts, v.issues.map((i) => ({ rule: 'schema', path: schemaPath(i) })))
+    } else {
+      const kitIssues = checkAgainstKit(v.content, args.kit)
+      if (kitIssues.length) {
+        issues = kitIssues
+        reject(result.attempts, kitIssues.map((i) => ({ rule: 'kit_structure', path: schemaPath(i) })))
       } else {
-        styled = { content: v.content, issues: style }
-        issues = [...new Set(style.map((i) => i.message))].slice(0, 20)
+        // 2. Field rules (copy lint, injected text, accents, D6 style): retried, then fixed field by field.
+        const fields = fieldIssues(v.content)
+        if (fields.length === 0) {
+          const done = accept(v.content, [], result.attempts)
+          if (done) return done
+          issues = result.lastIssues
+        } else {
+          kept = { content: v.content, issues: fields }
+          reject(result.attempts, fields.map((i) => ({ rule: i.rule, path: describePath(v.content, i.path) })))
+          issues = [...new Set(fields.map((i) => i.message))].slice(0, 20)
+        }
       }
     }
     result.lastIssues = issues
     messages.push(...retryMessages(call, issues))
   }
-  // Out of retries: a draft whose only problems were style keeps its words, with those fields taken from the kit.
-  if (styled) {
-    const fixed = applyStyleFallback(styled.content, styled.issues, kitTemplate as SiteDocContent)
-    if (styleIssues(fixed.content).length === 0) {
-      const done = accept(fixed.content, fixed.fallbacks)
+  // Out of retries: a draft whose structure was valid keeps the writer's words; only the fields that
+  // still break a rule take the kit's copy (or a placeholder). The kit draft is only for broken structure.
+  if (kept) {
+    const fixed = fixFields(kept.content, kept.issues, kitTemplate as SiteDocContent)
+    if (fixed.remaining.length === 0) {
+      const done = accept(fixed.content, fixed.fallbacks, result.attempts)
       if (done) return done
+    } else {
+      reject(result.attempts, fixed.remaining.map((r) => ({ ...r, rule: `unfixable_${r.rule}` })))
     }
   }
   return finish({ ...result, outcome: 'invalid' })

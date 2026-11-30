@@ -182,9 +182,10 @@ export async function createDraft(
     })
   }
 
-  // D6: log (kinds and places only, never the words) when copy fell back to the kit's for style.
-  if (gen?.styleFallbacks?.length) {
-    Sentry.captureMessage('copy style fallback', { level: 'info', tags: { area: 'copy-style', kit: kit.id }, extra: { count: gen.styleFallbacks.length, fields: gen.styleFallbacks.map((f) => `${f.kind}: ${f.where}`).slice(0, 20) } })
+  // D6: log (rules and places only, never the words) when fields fell back or invented proof was removed.
+  // The same reasons are stored on the run below (ai_runs.copy_fallbacks), so Sentry is not needed to read them.
+  if (gen?.copyFallbacks?.length) {
+    Sentry.captureMessage('copy style fallback', { level: 'info', tags: { area: 'copy-style', kit: kit.id }, extra: { count: gen.copyFallbacks.length, fields: gen.copyFallbacks.map((f) => `${f.rule}: ${f.path}`).slice(0, 20) } })
   }
 
   progress('finishing')
@@ -195,9 +196,11 @@ export async function createDraft(
   const fallbackCtx: TemplateContext = { name, ...(req.city ? { city: req.city } : {}), ...(req.industry ? { industry: req.industry } : {}) }
 
   let doc: SiteDoc | null = null
+  const rejectReasons = [...(gen?.rejectReasons ?? [])]
   if (gen?.outcome === 'ok' && gen.content) {
     const checked = validateNewDoc(dropMissingImages(assembleDoc(kit, gen.content, brand), storedIds))
     if (checked.ok) doc = checked.doc
+    else for (const i of checked.issues.slice(0, 40)) rejectReasons.push({ rule: 'assemble_invalid', path: i.split(':')[0].replace(/\s+/g, '').slice(0, 160), attempt: gen.attempts })
   }
   const outcome: 'ai' | 'fallback' = doc ? 'ai' : 'fallback'
   if (!doc) {
@@ -228,6 +231,9 @@ export async function createDraft(
       inputTokens: gen.usage.inputTokens, outputTokens: gen.usage.outputTokens, latencyMs: gen.latencyMs,
       outcome: outcome === 'ai' ? 'ok' : gen.outcome === 'timeout' ? 'timeout' : gen.outcome === 'error' ? 'error' : 'fallback',
       toolCalls: gen.toolCalls,
+      // Rule names and field paths only, never the copy (Clarence, after the D6 live drafts).
+      rejectReasons: rejectReasons.slice(0, 60),
+      copyFallbacks: outcome === 'ai' ? (gen.copyFallbacks ?? []).slice(0, 60) : [],
     }).catch(() => {})
   }
   return { kind: 'created', siteId, token, kitId: kit.id, outcome, siteRead: Boolean(site) }

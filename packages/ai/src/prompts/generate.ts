@@ -5,7 +5,7 @@
 import type { ChatMessage, ToolCall, ToolDef } from '../client'
 import { HEADLINE_WORDS } from '../copy-style'
 
-export const GEN_PROMPT_VERSION = 'gen-1.1'
+export const GEN_PROMPT_VERSION = 'gen-1.2'
 export const GENERATE_TEMPERATURE = 0.4
 export const GENERATE_TIMEOUT_MS = 45_000
 export const GENERATE_MAX_TOKENS = 12_000
@@ -44,7 +44,11 @@ COPYWRITING BRIEF (design D6). Every rule above still applies; these make the wo
 - Every button label starts with a verb and says where it goes: "See tonight's menu", "Book the truck",
   "Request a date". Never a bare noun like "Menu" or "Our services".
 - Never add prices, hours, reviews, ratings, awards or years in business unless they are in
-  BUSINESS_FACTS or the site text. Leave the field out or use a [[ ]] placeholder instead.`
+  BUSINESS_FACTS or the site text. Leave the field out or use a [[ ]] placeholder instead.
+NO INVENTED PROOF (hard rule). Never write a review, testimonial, rating, star count, quote from a
+customer, statistic or item detail (like "spicy", "vegan", "gluten-free" or a price) that is not in
+BUSINESS_FACTS or the site text word for word. Leave testimonials and stats with no items, and leave
+menu tags and prices out, rather than make one up. Invented proof is removed before anyone sees it.`
 }
 
 export type GenerateInput = {

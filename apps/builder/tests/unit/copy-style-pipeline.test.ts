@@ -55,7 +55,7 @@ describe('style breaches are retried', () => {
     expect(r.outcome).toBe('ok')
     expect(r.attempts).toBe(2)
     expect(calls.lastRetry).toMatch(/welcome to/)
-    expect(r.styleFallbacks).toBeUndefined()
+    expect(r.copyFallbacks).toBeUndefined()
     expect(homeHero(r.content!).headline).toBe('Handmade pasta on Main Street')
   })
 })
@@ -77,8 +77,8 @@ describe('after every retry: field-level fallback to the kit copy', () => {
     expect(about(r.content!).heading).toBe(about(t).heading)
     expect(homeHero(r.content!).subhead).toBe('Wood-fired chicken and handmade pasta, written by the writer.')
     expect(styleIssues(r.content!)).toEqual([])
-    expect(r.styleFallbacks!.map((f) => f.kind).sort()).toEqual(['cta', 'filler', 'headline'])
-    expect(r.styleFallbacks!.every((f) => !/Casa|Menu|Look no further/.test(f.where))).toBe(true)
+    expect(r.copyFallbacks!.map((f) => f.rule).sort()).toEqual(['cta', 'filler', 'headline'])
+    expect(r.copyFallbacks!.every((f) => !/Casa|Menu|Look no further/.test(f.path))).toBe(true)
   })
 })
 
@@ -96,7 +96,7 @@ describe('the fallback is logged', () => {
     expect(call).toBeTruthy()
     const extra = (call![1] as { extra: { count: number; fields: string[] } }).extra
     expect(extra.count).toBe(1)
-    expect(extra.fields).toEqual(['filler: home hero headline'])
+    expect(extra.fields).toEqual(['filler: home/hero/headline'])
     expect(JSON.stringify(call)).not.toMatch(/Welcome to our place/)
   })
 })

@@ -34,7 +34,7 @@ describe('copy style (design D6)', () => {
   })
   it('the generate prompt carries the brief and every older rule; version bumped', () => {
     const p = generateSystemPrompt('warm')
-    expect(GEN_PROMPT_VERSION).toBe('gen-1.1')
+    expect(GEN_PROMPT_VERSION).toBe('gen-1.2')
     for (const f of ['Hungry yet?', 'What people say', 'Welcome to', 'We are passionate', 'quality you can trust', 'look no further', 'one-stop shop']) expect(p).toContain(f)
     expect(BANNED_FILLER.length).toBeGreaterThan(6)
     expect(p).toMatch(/3 to 8 words/)

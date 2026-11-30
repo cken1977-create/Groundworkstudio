@@ -1,6 +1,18 @@
 # Changelog: Yakini Builder
 
 
+## Draft fallback and no invented proof (2026-11-30, branch `fix/draft-fallback-and-proof`)
+
+- New drafts keep the business's own words far more often: a single line that breaks a writing
+  rule is replaced on its own (with starter text or a "fill this in" note) instead of the whole
+  draft falling back to the starter site. The starter site is only used when the draft itself is
+  broken.
+- New drafts never show made-up reviews, ratings, numbers, prices or menu labels (like "spicy").
+  Only what the owner gave us stays; an emptied section starts hidden.
+- Yakini's team can see why a draft fell back and which lines were replaced (rule and place only,
+  never the words).
+- Database (repo only, not applied): `20261130000100_builder_ai_run_reasons.sql`.
+
 ## D6: copy with a voice, and the publish design check (2026-11-29, branch `feat/design-d6-copy-check`)
 
 - New drafts read better: specific headlines, buttons that say where they go, no stock filler,

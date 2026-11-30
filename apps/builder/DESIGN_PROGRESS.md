@@ -541,3 +541,22 @@ empty owner-only sections hidden.
 D6 checks pass; Lighthouse (phone, throttled, 3 runs, medians) every kit under 2.0 s: food truck
 1.60, landlord 1.67, oilfield 1.59, service 0.92, tree-lawn 1.96, trucking 1.60, training school
 1.75, restaurant 1.91, nonprofit 1.91, real estate 1.90; accessibility, best practices, SEO 1.
+
+## Follow-up: draft fallback and no invented proof (2026-11-30)
+
+Found on the D6 live drafts: 2 of 3 real-model drafts fell back to the whole kit draft (vs 3 of
+24 before D6), with no record of why; the food truck draft carried a made-up review and a
+"spicy" tag. The raw model output is not stored, so the two drafts could not be replayed.
+
+- `lib/pipeline/field-check.ts`: field rules (D6 style, copy lint, injected text, stray accents)
+  with paths. After the retries, only the offending fields change (kit copy when it passes, else a
+  `[[ ]]` placeholder; accents just lose their asterisks). The whole kit draft is used only for
+  broken structure (schema, kit pages and sections) or a clean-up that leaves the draft invalid.
+- `lib/pipeline/proof.ts`: on model output only, reviews are kept only when their words are in the
+  business details or the owner's site text; stats, menu tags and prices likewise. `[[ ]]`
+  placeholders stay. `hideEmptySections` then hides an emptied section.
+- `ai_runs.reject_reasons` / `copy_fallbacks` (migration `20261130000100`): rule names, field
+  paths (page and section ids) and the attempt. Never copy. Until the migration is applied the run
+  is written without them, so the daily spend cap still sees every run.
+- Prompt `gen-1.2`: a hard NO INVENTED PROOF rule.
+- Tests: `tests/unit/draft-fallback.test.ts` (8), `supabase/tests/phase-reasons-tests.sql`.
