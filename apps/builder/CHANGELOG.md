@@ -1,6 +1,23 @@
 # Changelog: Yakini Builder
 
 
+## Fewer fallback drafts, and a reason for every one (2026-11-29, branch `fix/builder-draft-rejections`)
+
+- When the writer's answer can't be used and a new draft falls back to the kit template, the
+  reason is now recorded: the stage that ended it and short rule codes with the place that broke
+  (for example `too_big@pages.0.sections.1.props.headline`). Never the words themselves.
+- One bad field no longer costs the whole draft: a headline that's too long, a stray setting or
+  a missing label is repaired on the spot (cut at a sentence, the kit's words for that spot, or
+  left out). Broken structure (wrong pages or sections, broken links) still gets a retry, then
+  the kit draft.
+- Vendor names or misplaced accent marks that survive every retry now change only those fields.
+  An answer that repeats instructions planted on a website is still never used.
+- Made-up proof is taken out of new drafts: reviews, star ratings, review counts, awards, years
+  in business, customer counts, licences, team names and prices stay only when the business
+  said them (on their form or their own website). The writer's prompt says so too (`gen-1.2`).
+- A slow retry no longer throws away a usable first answer.
+- Database (repo only, not applied): `20261130000100_builder_generate_reasons.sql`.
+
 ## D6: copy with a voice, and the publish design check (2026-11-29, branch `feat/design-d6-copy-check`)
 
 - New drafts read better: specific headlines, buttons that say where they go, no stock filler,

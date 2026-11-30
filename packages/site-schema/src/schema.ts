@@ -256,4 +256,25 @@ export function validateContent(candidate: unknown): { ok: true; content: SiteDo
   return r.success ? { ok: true, content: r.data } : { ok: false, issues: formatIssues(r.error) }
 }
 
+/** One validation problem with its exact path and Zod code (for field-level repair; no values are copied in). */
+export type ContentIssue = { path: (string | number)[]; code: string; message: string; keys?: string[] }
+
+/**
+ * Like `validateContent`, but keeps each issue's path and code so a caller can repair just the
+ * failing fields (the AI generate loop) instead of throwing away the whole candidate.
+ */
+export function validateContentDetailed(candidate: unknown): { ok: true; content: SiteDocContent } | { ok: false; issues: ContentIssue[] } {
+  const r = SiteDocContent.safeParse(candidate)
+  if (r.success) return { ok: true, content: r.data }
+  return {
+    ok: false,
+    issues: r.error.issues.map((i) => ({
+      path: i.path.filter((k): k is string | number => typeof k !== 'symbol'),
+      code: i.code,
+      message: i.message,
+      ...(i.code === 'unrecognized_keys' ? { keys: [...(i as { keys: string[] }).keys] } : {}),
+    })),
+  }
+}
+
 export * from './links'
