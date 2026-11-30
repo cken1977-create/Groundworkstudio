@@ -1,6 +1,8 @@
 // Public website messages for Vizionz Sankofa.
 // They are saved on intake_requests, which staff already review.
-// This module never sends email. A saved row is the only success.
+// A saved row is the only success. After a contact message is saved, the
+// caller may email staff (never the visitor); that email never changes
+// whether the visitor sees success.
 
 import { isIntakeRequestType, type IntakeRequestType } from '@/lib/programs/apply'
 
@@ -26,8 +28,10 @@ export type IntakeInsert = {
   consent_given: true
 }
 
+// emailSent is always false: nothing is emailed to the visitor and no
+// mailing list is joined. staffNotified says whether staff got an email.
 export type WebsiteSaveResult =
-  | { ok: true; id: string; saved: true; emailSent: false }
+  | { ok: true; id: string; saved: true; emailSent: false; staffNotified: boolean }
   | { ok: false; error: string; saved: false; emailSent: false }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -110,6 +114,7 @@ export async function saveWebsiteMessage(
   body: unknown,
   insert: (row: IntakeInsert) => Promise<{ error: { message: string } | null }>,
   id = crypto.randomUUID(),
+  notifyStaff?: (row: IntakeInsert) => Promise<boolean>,
 ): Promise<WebsiteSaveResult> {
   const accepted = acceptWebsiteMessage(body)
   if (!accepted.ok) return { ok: false, error: accepted.error, saved: false, emailSent: false }
@@ -122,7 +127,16 @@ export async function saveWebsiteMessage(
       emailSent: false,
     }
   }
-  return { ok: true, id, saved: true, emailSent: false }
+  // Only contact messages email staff. Newsletter signups stay on the list.
+  let staffNotified = false
+  if (accepted.value.kind === 'contact' && notifyStaff) {
+    try {
+      staffNotified = await notifyStaff(intakeRow(accepted.value, id))
+    } catch {
+      staffNotified = false
+    }
+  }
+  return { ok: true, id, saved: true, emailSent: false, staffNotified }
 }
 
 /** Shown after a real save. It does not claim an email was sent. */
@@ -130,6 +144,9 @@ export function savedMessage(result: WebsiteSaveResult, kind: WebsiteKind): stri
   if (!result.ok || !result.saved || result.emailSent) return ''
   if (kind === 'newsletter') {
     return 'Saved for the team. No email was sent, and this did not join an automatic mailing list.'
+  }
+  if (result.staffNotified) {
+    return `Saved. Reference ${result.id}. The team can see this on the request list and has been notified.`
   }
   return `Saved. Reference ${result.id}. The team can see this on the request list. No email was sent.`
 }
