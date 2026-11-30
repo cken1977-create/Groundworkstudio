@@ -42,7 +42,7 @@ export function organizationJsonLd() {
     telephone: OFFICE_PHONE,
     founder: { '@type': 'Person', name: 'Clarence Kennedy', jobTitle: 'Founder & CEO', url: `${SITE_URL}/about`, sameAs: [FOUNDER_LINKEDIN] },
     parentOrganization: { '@type': 'Organization', name: 'BRSA Holdings, Inc.' },
-    contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', telephone: OFFICE_PHONE, email: HELLO_EMAIL, availableLanguage: ['English'] }],
+    contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', telephone: OFFICE_PHONE, email: HELLO_EMAIL, availableLanguage: ['English', 'Spanish'] }],
     sameAs: SOCIAL_LINKS.map((s) => s.href),
   }
   if (ORGANIZATION_ADDRESS) org.address = ORGANIZATION_ADDRESS

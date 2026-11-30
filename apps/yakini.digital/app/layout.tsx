@@ -1,32 +1,25 @@
 import type { Metadata, Viewport } from 'next'
-import { SHARE_IMAGE } from '@/lib/share'
+import { headers } from 'next/headers'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import { LOCALE_HEADER, type Locale } from '@/lib/i18n/locale'
+import { rootMetadata } from '@/lib/i18n/meta'
+import { shellCopy } from '@/lib/i18n/shell'
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://yakini.digital'),
-  title: 'Yakini · Your business portal, set up with you',
-  description:
-    'Every client, text, payment and reply in one place. A real Yakini person sets up your portal with you, and stays. Custom builds quoted on request.',
-  keywords: 'business portal, client portal, guided setup, help desk, business texting, Yakini',
-  openGraph: {
-    title: 'Yakini · Your business, in one portal',
-    description: 'Set up with you, not left to you. A real Yakini person sets up your portal with you, and stays.',
-    siteName: 'Yakini',
-    type: 'website',
-    images: [SHARE_IMAGE],
-  },
-  twitter: { card: 'summary_large_image', images: [SHARE_IMAGE.url] },
-  robots: { index: true, follow: true },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale: Locale = (await headers()).get(LOCALE_HEADER) === 'es' ? 'es' : 'en'
+  const meta = rootMetadata(locale)
+  return { ...meta, keywords: shellCopy(locale).meta.keywords, metadataBase: new URL('https://yakini.digital'), robots: { index: true, follow: true } }
 }
 
 export const viewport: Viewport = {
   themeColor: '#0A0908',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale: Locale = (await headers()).get(LOCALE_HEADER) === 'es' ? 'es' : 'en'
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body style={{ margin: 0, padding: 0, background: '#0A0908' }}>
         {children}
         <Analytics />
