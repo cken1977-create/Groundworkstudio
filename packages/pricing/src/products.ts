@@ -8,7 +8,7 @@ import { CATALOG, KITS, SETUPS, SITE_ONLY_KIT_IDS, type KitId, type Money, type 
 
 export const PUBLIC_PRICE_LINE = 'Setup from $299. Monthly plans from $149.' as const
 
-export type BuilderProductKey = 'website-simple' | `kit:${KitId}:${SizeId}`
+export type BuilderProductKey = 'website-simple' | `kit:${SiteKitId}:${SizeId}`
 
 export type BuilderProduct = {
   key: BuilderProductKey
