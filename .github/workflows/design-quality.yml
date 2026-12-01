@@ -47,7 +47,7 @@ jobs:
           GALLERY_DIR: ${{ github.workspace }}/design-gallery
           GALLERY_LABEL: ${{ github.event_name == 'pull_request' && 'after' || 'main' }}
         run: npx playwright test tests/e2e/design-gallery.spec.ts --trace off
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: design-gallery
@@ -60,7 +60,7 @@ jobs:
           MOTION_VIDEO: '1'
           MOTION_VIDEO_DIR: ${{ github.workspace }}/motion-videos
         run: npx playwright test tests/e2e/motion.spec.ts --trace off
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: motion-videos
@@ -72,7 +72,7 @@ jobs:
         env:
           LHCI_OUT: ${{ github.workspace }}/lighthouse
         run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") npm run lhci
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse
