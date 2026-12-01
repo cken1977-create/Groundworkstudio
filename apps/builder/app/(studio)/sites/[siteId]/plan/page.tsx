@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { productByKey } from '@yakini/pricing/products'
-import { BILLING_RESULTS, STATUS_LABEL, usd } from '@/lib/billing-copy'
+import { BILLING_RESULTS, PAST_DUE_PLAN, STATUS_LABEL, usd } from '@/lib/billing-copy'
 import { currentUser } from '@/lib/server/auth'
 import { currentOffer, currentSub, planChoices, siteKit, syncSubscription } from '@/lib/server/billing'
 import { siteMember } from '@/lib/server/publish'
@@ -63,7 +63,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
           {cur.promoId ? <p className="mt-1 text-gold">Founding offer: no monthly charge until then.</p> : null}
           {cur.status === 'canceled' && cur.paidThrough ? <p className="mt-1 text-paper/85">Your site stays live until {day(cur.paidThrough)}. Choose a plan again any time.</p> : null}
           {cur.status === 'past_due' ? (
-            <p className="mt-3 rounded-xl border border-[#B4442C]/60 bg-[#B4442C]/15 px-4 py-3">PayPal couldn’t take your last payment. Your site is still live. Please update your payment in your PayPal account so it stays up.</p>
+            <p className="mt-3 rounded-xl border border-[#B4442C]/60 bg-[#B4442C]/15 px-4 py-3">{PAST_DUE_PLAN}</p>
           ) : null}
           {returned === 'ok' && cur.status === 'active' ? <p className="mt-3 text-gold">Thanks! You can publish your site now.</p> : null}
           {owner && cur.status !== 'canceled' ? (

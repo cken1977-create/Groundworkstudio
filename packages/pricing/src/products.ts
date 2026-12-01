@@ -8,7 +8,7 @@ import { CATALOG, KITS, SETUPS, SITE_ONLY_KIT_IDS, type KitId, type Money, type 
 
 export const PUBLIC_PRICE_LINE = 'Setup from $299. Monthly plans from $149.' as const
 
-export type BuilderProductKey = 'website-simple' | `kit:${KitId}:${SizeId}`
+export type BuilderProductKey = 'website-simple' | `kit:${SiteKitId}:${SizeId}`
 
 export type BuilderProduct = {
   key: BuilderProductKey
@@ -42,9 +42,25 @@ export function kitProduct(kitId: KitId, size: SizeId): BuilderProduct | undefin
   }
 }
 
-/** Products a Builder tenant can buy in-app (Phase 4). */
+/**
+ * The public floor plan for a general or unsold kit ($299 setup, $149 a month). Studio no longer
+ * offers the cheaper Template website ($99 + $79) as a plan, so the in-app prices match the
+ * public line. Existing Template website subscriptions still resolve through websiteSimpleProduct.
+ */
+export function studioFloorProduct(): BuilderProduct {
+  const quick = SETUPS.find((s) => s.id === 'quick')
+  if (!quick || quick.price.kind !== 'fixed') throw new Error('Quick Start setup missing')
+  return {
+    key: 'kit:service:small',
+    name: 'Website',
+    setup: quick.price,
+    monthly: { amount: 149, kind: 'fixed' },
+  }
+}
+
+/** Products a Builder tenant can buy in-app (Phase 4): kit sizes only, never the $99 + $79 template. */
 export function builderProducts(kitId?: KitId): BuilderProduct[] {
-  const out: BuilderProduct[] = [websiteSimpleProduct()]
+  const out: BuilderProduct[] = []
   if (kitId) for (const size of ['small', 'growing', 'larger'] as const) {
     const p = kitProduct(kitId, size)
     if (p) out.push(p)
@@ -53,22 +69,24 @@ export function builderProducts(kitId?: KitId): BuilderProduct[] {
 }
 
 /**
- * The plan a site buys by default: its kit's plan at the chosen size, or the Template website for
- * a site-only layout (`service`) or a kit that isn't sold in-app. Decided by Clarence 2026-11-25.
+ * The plan a site buys by default: its kit's plan at the chosen size, or the public floor plan
+ * for a site-only layout (`service`) or a kit that isn't sold in-app.
  */
 export function defaultProduct(kitId: SiteKitId, size: SizeId = 'small'): BuilderProduct {
-  if ((SITE_ONLY_KIT_IDS as readonly string[]).includes(kitId)) return websiteSimpleProduct()
-  return kitProduct(kitId as KitId, size) ?? websiteSimpleProduct()
+  if ((SITE_ONLY_KIT_IDS as readonly string[]).includes(kitId)) return studioFloorProduct()
+  return kitProduct(kitId as KitId, size) ?? studioFloorProduct()
 }
 
-/** Every product sold in-app: the Template website and each fixed-price kit at each size. */
+/** Every product the operator can publish a PayPal plan for, plus the Template website (kept so
+ *  existing subscriptions still resolve). The floor plan is included; website-simple is not offered
+ *  as a new in-app choice. */
 export function allBuilderProducts(): BuilderProduct[] {
-  const out: BuilderProduct[] = [websiteSimpleProduct()]
+  const out: BuilderProduct[] = [websiteSimpleProduct(), studioFloorProduct()]
   for (const k of KITS) for (const size of ['small', 'growing', 'larger'] as const) {
     const p = kitProduct(k.id, size)
     if (p) out.push(p)
   }
-  return out
+  return out.filter((p, i, a) => a.findIndex((x) => x.key === p.key) === i)
 }
 
 export function productByKey(key: string): BuilderProduct | undefined {

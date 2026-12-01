@@ -9,7 +9,6 @@ export const LANDING = {
   primaryCta: { label: 'Try the free demo', href: 'https://yakini.digital/demo' },
   secondaryCta: { label: 'How it works', href: '#how' },
   noContact: 'No email or phone needed to see your draft.',
-  opening: 'Studio is opening soon. Today, the free demo shows your brand on a sample kit.',
   steps: [
     { n: '1', title: 'Paste or describe', body: 'Share your current website, or a sentence about what you do and where.' },
     { n: '2', title: 'See your draft', body: 'A five-page site in your own colors and logo: home, menu, about, events and contact.' },

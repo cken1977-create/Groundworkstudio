@@ -138,6 +138,7 @@ describe('landing copy rules (R7, R8, R9)', () => {
   it('names no vendors and never says AI-built', () => { expect(lintCopy(all)).toEqual([]) })
   it('shows only the one public price line', () => {
     expect(LANDING.price).toBe('Setup from $299. Monthly plans from $149.')
+    expect(all).not.toMatch(/opening soon/i)
     expect(strayPrices(all)).toEqual([])
   })
 })

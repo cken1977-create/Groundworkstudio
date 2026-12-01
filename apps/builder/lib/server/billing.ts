@@ -9,6 +9,7 @@ import { fakePayPal, mapStatus, PayPalError, realPayPal, type PayPalApi } from '
 import { loadDraft, type Manager } from './publish'
 import type { Runtime } from './runtime'
 import { studioOrigin } from './settings'
+import { PAST_DUE_EMAIL } from '@/lib/billing-copy'
 import { refreshSite } from './site-cache'
 
 /**
@@ -155,7 +156,7 @@ export async function syncSubscription(rt: Runtime, subscriptionId: string, even
 
 const STATUS_WORDS: Record<Exclude<SubStatus, 'pending'>, { subject: string; owner: string }> = {
   active: { subject: 'Your plan is active', owner: 'Thanks! Your plan is active. You can publish your site any time from the studio.' },
-  past_due: { subject: 'Your payment didn’t go through', owner: 'PayPal couldn’t take your last payment. Your site stays live for now. Please update your payment in PayPal so it stays up.' },
+  past_due: { subject: 'Your payment didn’t go through', owner: PAST_DUE_EMAIL },
   canceled: { subject: 'Your plan is canceled', owner: 'Your plan is canceled. Your site stays live until the end of the month you paid for. You can choose a plan again any time.' },
 }
 

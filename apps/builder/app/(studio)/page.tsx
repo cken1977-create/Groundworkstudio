@@ -47,8 +47,6 @@ export default function StudioLanding() {
         </div>
       </section>
 
-      <p className="rounded-2xl border border-gold/30 bg-gold/10 px-5 py-4 text-sm text-paper/90" role="status">{c.opening}</p>
-
       <section id="how" className="py-14">
         <h2 className="font-serif text-3xl sm:text-4xl">How it works</h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
