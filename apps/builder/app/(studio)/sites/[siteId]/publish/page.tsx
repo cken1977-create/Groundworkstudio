@@ -61,6 +61,11 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
             <a href={`/sites/${siteId}/move`} className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">Move to my own accounts</a>
           </p>
         ) : null}
+        {manage ? (
+          <p className="mt-1 flex flex-wrap gap-x-6">
+            <a href={`/sites/${siteId}/download`} className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">Download my site</a>
+          </p>
+        ) : null}
         {manage && m.info.hasPlan ? (
           <form method="post" action={`/api/sites/${siteId}/indexing`} className="mt-5 border-t border-paper/15 pt-4">
             <input type="hidden" name="on" value={indexable ? '0' : '1'} />

@@ -2,6 +2,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createMemoryBillingStore, createSupabaseBillingStore, type BillingStore, type MemBillingState } from './billing-store'
 import { createMemoryDomainStore, createSupabaseDomainStore, type DomainStore } from './domain-store'
+import { createMemoryExportStore, createSupabaseExportStore, type ExportStore, type MemExportState } from './export-store'
 import { createMemoryHandoffStore, createSupabaseHandoffStore, type HandoffStore, type MemHandoffState } from './handoff-store'
 import { createMemoryPublishStore, createSupabasePublishStore, type MemPublishState, type PublishStore } from './publish-store'
 
@@ -186,7 +187,7 @@ const BUCKET = 'site-assets'
 const extFor = (mime: string) => (mime === 'image/png' ? 'png' : 'webp')
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- schema types are not generated for the builder schema yet
-export function createSupabaseStore(db: SupabaseClient<any, any, any>): DraftStore & EditorStore & PublishStore & BillingStore & DomainStore & HandoffStore {
+export function createSupabaseStore(db: SupabaseClient<any, any, any>): DraftStore & EditorStore & PublishStore & BillingStore & DomainStore & HandoffStore & ExportStore {
   const fail = (what: string, error: { message?: string } | null): never => {
     // Only the operation name goes to logs/Sentry: never row contents (14.2).
     throw new Error(`Database ${what} failed${error?.message ? `: ${error.message.slice(0, 120)}` : ''}`)
@@ -196,6 +197,7 @@ export function createSupabaseStore(db: SupabaseClient<any, any, any>): DraftSto
     ...createSupabaseBillingStore(db),
     ...createSupabaseDomainStore(db),
     ...createSupabaseHandoffStore(db),
+    ...createSupabaseExportStore(db),
     async createTenant(t) {
       const { error } = await db.from('tenants').insert({ id: t.id, name: t.name, kit_id: t.kitId, status: 'prospect' })
       if (error) fail('tenant insert', error)
@@ -525,7 +527,7 @@ type MemState = {
 }
 
 /** In-memory store for unit tests and the CI end-to-end run. Never used on Vercel. */
-export function createMemoryStore(): DraftStore & EditorStore & PublishStore & BillingStore & DomainStore & HandoffStore & { _state: MemState; _p3: MemPublishState; _p4: MemBillingState; _p5: MemHandoffState } {
+export function createMemoryStore(): DraftStore & EditorStore & PublishStore & BillingStore & DomainStore & HandoffStore & ExportStore & { _state: MemState; _p3: MemPublishState; _p4: MemBillingState; _p5: MemHandoffState; _p6: MemExportState } {
   const state: MemState = {
     tenants: new Map(), sites: new Map(), assets: new Map(), runs: [], kitLibrary: [], limits: new Map(), members: [], operators: new Set(),
     versions: [], edits: [], audit: [], chat: [], tutorial: new Set(),
@@ -538,6 +540,7 @@ export function createMemoryStore(): DraftStore & EditorStore & PublishStore & B
     ...createMemoryBillingStore(state, p3._p3),
     ...createMemoryDomainStore(state, p3._p3),
     ...createMemoryHandoffStore(state, p3._p3),
+    ...createMemoryExportStore(state, p3._p3, state.assets),
     _state: state,
     async createTenant(t) { state.tenants.set(t.id, { ...t, status: 'prospect', timezone: null, attestedIpHash: null, attestedAt: null }) },
     async saveAsset(a) { state.assets.set(a.id, a) },

@@ -50,3 +50,6 @@ echo "$out10" | grep -q 'ALL PHASE 5B TESTS PASSED'
 out11=$(psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f phase-voice-tests.sql 2>&1) || { echo "$out11" | sed -n 's/^psql:[^ ]* NOTICE:  //p; /FAIL\|ERROR/p'; exit 1; }
 echo "$out11" | sed -n 's/^psql:[^ ]* NOTICE:  //p'
 echo "$out11" | grep -q 'ALL VOICE TESTS PASSED'
+out12=$(psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f phase6-tests.sql 2>&1) || { echo "$out12" | sed -n 's/^psql:[^ ]* NOTICE:  //p; /FAIL\|ERROR/p'; exit 1; }
+echo "$out12" | sed -n 's/^psql:[^ ]* NOTICE:  //p'
+echo "$out12" | grep -q 'ALL PHASE 6 TESTS PASSED'

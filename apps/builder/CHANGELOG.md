@@ -1,5 +1,19 @@
 # Changelog: Yakini Builder
 
+## Phase 6: client export + "Download my site" (2026-11-30, branch `feat/builder-phase6-export`)
+
+- New **Download my site** page (`/sites/[id]/download`, linked from Publish): owners and operators
+  make a zip of the whole site; the link works for 24 hours. See `docs/spec/phase-6.md`.
+- Any owner: README with brand colors (as stored, R6), the site file (SiteDoc JSON), and their own
+  photos with licence notes. With a plan (or an operator): also every page as plain files that open
+  with no internet, and a ready-to-host website folder (no settings or keys needed).
+- Only `redistributable` photos leave; library photos, photos made for the site and photos from the
+  business's website are listed, not included. No secrets, chat, form messages or visit data.
+- Plan gate enforced in the server and the database; 5 downloads per site per day; every download
+  and every click audited (`export.create`, `export.download`).
+- Database (repo only, not applied): `20261203000100_builder_phase6_exports.sql`. Tests:
+  `supabase/tests/phase6-tests.sql`, `tests/unit/site-export.test.ts`, `tests/e2e/export.spec.ts`.
+
 ## Destiny's voice in the Help tab (2026-11-30, branch `feat/builder-destiny-voice`)
 
 - Spec 10.6 / 10.4 / 6.1: Destiny can read her Help answers aloud in the same voice as on

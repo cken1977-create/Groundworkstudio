@@ -50,7 +50,7 @@ BEGIN
     INSERT INTO builder.today_updates (tenant_id, site_id, kind, fields, expires_at) VALUES (t.tid, v_site, 'special', '{"text":"2 for 1"}', now() + interval '8 hours');
     INSERT INTO builder.site_visits_daily (tenant_id, site_id, day, page_slug, views) VALUES (t.tid, v_site, current_date, '', 3);
     INSERT INTO builder.visit_hashes (site_id, day, visitor_hash) VALUES (v_site, current_date, encode(extensions.digest(t.slug || 'v', 'sha256'), 'hex'));
-    INSERT INTO builder.exports (tenant_id, site_id, includes, status, storage_path) VALUES (t.tid, v_site, '{site_file}', 'ready', t.tid || '/export.zip');
+    INSERT INTO builder.exports (tenant_id, site_id, includes, status, storage_path, bytes, sha256, expires_at) VALUES (t.tid, v_site, '{site_file}', 'ready', t.tid || '/export.zip', 1024, encode(extensions.digest(t.slug || 'zip', 'sha256'), 'hex'), now() + interval '1 day');
     INSERT INTO builder.client_deployments (tenant_id, site_id, vercel_team_id, vercel_project_id, runtime_version, rollout_release_id)
       VALUES (t.tid, v_site, 'team_test', 'prj_test', '0.1.0', v_rel);
     INSERT INTO builder.runtime_links (tenant_id, secret_ciphertext, key_id) VALUES (t.tid, extensions.gen_random_bytes(48), 'k1');

@@ -18,7 +18,7 @@ Source of truth: `00-core-v1.1.md` and `phase-0-v1.1.md`. Clarence approved "use
 | Q10 | Review gate | Operator-override publishes + risk-flagged sites | Default (`publish_reviews` table) |
 | Q11 | Hide "Report this site" | Only paid + own-domain | Default |
 | Q12 | Auto hold | Unpaid only: 3 reports/24h from different visitors, or any phishing report | Default |
-| Q13 | Downloads | Site file + photos: any owner. Ready-to-host pages: paying owners, and up to 90 days after cancel | Default (`lib/exports.ts`) |
+| Q13 | Downloads | Site file + photos: any owner. Ready-to-host pages + website folder: paying owners (active plan or operator-set plan) and operators. Built in Phase 6. The "90 days after cancel" grace is not wired in yet (see Phase 6 open) | Default (`lib/exports.ts`, `lib/server/site-export.ts`) |
 | Q14 | Today updates | Owners + operators; editors unless owner turns it off | Default |
 | Q15 | Client's own database | Keep | Default |
 | Q16 | Rollout pace | Test site → 5 → batches of 10, operator click between; security fixes in 72h | Default |
@@ -185,3 +185,14 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
 2. **Migration** `20261129000100_builder_review_quality.sql` (run before turning the check on;
    the app reads the new review columns as optional until then).
 
+
+## Phase 6 open
+
+1. **Migration** `20261203000100_builder_phase6_exports.sql` must be applied before the Download
+   page is used on studio.yakini.digital (it reads the new `exports` columns).
+2. **Photos made for the site / taken from the owner's website** are marked not redistributable, so
+   most downloads have few photos (often only uploads), and a scraped logo is left out. Should
+   photos made for the site, or the business's own scraped photos and logo, be cleared for export?
+3. **Canceled owners:** Q13 also allowed the full download for 90 days after canceling; Phase 6 uses
+   the plan check (active/past_due or operator-set). Keep, or add the 90-day grace?
+4. **Old zips** are marked expired but never deleted (R15). A storage clean-up needs Clarence's OK.
