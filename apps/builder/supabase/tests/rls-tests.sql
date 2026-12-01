@@ -61,7 +61,7 @@ INSERT INTO bt.no_client_tables VALUES ('runtime_links'), ('visit_hashes'), ('vi
 CREATE TABLE bt.operator_only (table_name text);
 INSERT INTO bt.operator_only VALUES ('abuse_reports'), ('publish_reviews'), ('runtime_releases');
 CREATE TABLE bt.owner_only (table_name text);
-INSERT INTO bt.owner_only VALUES ('domains'), ('subscriptions'), ('audit_log'), ('exports'), ('client_deployments'), ('ai_runs');
+INSERT INTO bt.owner_only VALUES ('domains'), ('subscriptions'), ('audit_log'), ('exports'), ('client_deployments'), ('ai_runs'), ('site_runtime_links');
 GRANT SELECT ON ALL TABLES IN SCHEMA bt TO anon, authenticated, service_role;
 
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''

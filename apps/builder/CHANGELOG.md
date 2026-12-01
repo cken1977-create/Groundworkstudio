@@ -1,6 +1,21 @@
 # Changelog: Yakini Builder
 
 
+## Phase 5: own domains go live with the secure lock, and "Move to my accounts" (2026-11-30, branch `feat/builder-phase5-domains-handoff`)
+
+- Builds on the Phase 5a custom-domain code already on main (connect, DNS records, check, remove).
+- A domain only goes live, and becomes the main address, once its secure lock (HTTPS) works. Until
+  then the owner sees "Turning on the secure lock". A live domain is never switched off by a failed check.
+- New "Your domain is live" page: what was checked, plus a DNS health table showing each record the
+  owner added as the internet sees it now.
+- Connecting a domain needs a signed Yakini agreement (R12), operators included; the plan gate stays.
+- New "Move to my own accounts" checklist (linked from Publish): the owner ticks their three steps,
+  Yakini confirms access, downloads a settings file (setting names only, never values) and records
+  which hosting and database projects serve the site. Moving back is always possible. All audited.
+- Tests: routing always serves the current published version on the custom domain; SSL wait; R12;
+  DNS health; hand-off routes; database tests for the new table and functions (`phase5b-tests.sql`).
+- Database (repo only, not applied): `20261201000100_builder_phase5_handoff.sql`.
+
 ## Fewer fallback drafts, and a reason for every one (2026-11-29, branch `fix/builder-draft-rejections`)
 
 - When the writer's answer can't be used and a new draft falls back to the kit template, the

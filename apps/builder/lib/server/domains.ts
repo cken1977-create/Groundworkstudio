@@ -14,7 +14,7 @@ import { realDomainApi, testDomainApi, type DomainApi, type DomainInfo } from '.
  * Phase 5a (docs/spec/phase-5.md): connect a client's own domain, show the DNS records Vercel asks
  * for, check them, make the domain the main address once it works, and remove it.
  */
-export type DomainResultCode = DomainInputError | 'owner_only' | 'needs_plan' | 'has_custom_domain' | 'address_taken' | 'taken_down'
+export type DomainResultCode = DomainInputError | 'owner_only' | 'needs_plan' | 'needs_agreement' | 'has_custom_domain' | 'address_taken' | 'taken_down'
   | 'full' | 'not_ready' | 'vercel_down' | 'connected' | 'checked' | 'live' | 'removed' | 'no_domain'
 
 export const domainApiFor = (rt: Runtime): DomainApi => (rt.testMode ? testDomainApi() : realDomainApi())
@@ -45,9 +45,14 @@ async function mayManage(rt: Runtime, m: Manager): Promise<DomainResultCode | nu
   if (!canPublish(m.role)) return 'owner_only'
   if (!m.info.hasPlan && m.role !== 'operator') return 'needs_plan'
   if (m.info.takedown) return 'taken_down'
+  // R12: live publishing on a custom domain needs a signed agreement (operators included).
+  if (!(await rt.store.agreementSigned(m.site.tenantId))) return 'needs_agreement'
   if (!ready(rt)) return 'not_ready'
   return null
 }
+
+/** Phase 5: shown when the records are right but the certificate isn't issued yet. */
+export const SSL_PENDING_REASON = 'Your records are right. We’re turning on the secure lock (HTTPS) now; this usually takes a few minutes.'
 
 export async function connectDomain(rt: Runtime, m: Manager, input: string): Promise<DomainResultCode> {
   const gate = await mayManage(rt, m)
@@ -94,8 +99,15 @@ export async function checkSiteDomains(rt: Runtime, siteId: string): Promise<Cus
       await rt.store.setDomainStatus(r.hostname, r.status === 'active' ? 'active' : 'error', r.check, false)
       continue
     }
-    const { status, reason } = statusFrom(info)
-    const check: DomainCheck = { records: recordsFor(r.hostname, info), reason }
+    let { status, reason } = statusFrom(info)
+    let ssl: DomainCheck['ssl']
+    if (status === 'active') {
+      // The SSL wait (Phase 5): a name only goes live, and becomes the main address, once it
+      // answers over HTTPS. A name that is already live is never taken down by a failed probe.
+      if (r.status === 'active' || (await api.secure(r.hostname))) ssl = 'ready'
+      else { status = 'pending'; reason = SSL_PENDING_REASON; ssl = 'pending' }
+    }
+    const check: DomainCheck = { records: recordsFor(r.hostname, info), reason, ...(ssl ? { ssl } : {}) }
     if (status !== r.status || (status === 'active' && r.hostname === main && !r.isPrimary)) changed = true
     await rt.store.setDomainStatus(r.hostname, status, check, r.hostname === main)
   }
@@ -134,6 +146,7 @@ export async function checkWaitingDomains(rt: Runtime, limit = 50): Promise<numb
 export const DOMAIN_RESULTS: Record<string, string> = {
   owner_only: 'Only the owner can change the domain.',
   needs_plan: 'Choose a plan first. Your own domain comes with every plan.',
+  needs_agreement: 'Your Yakini agreement needs to be signed before your own domain can go live. Please contact Yakini.',
   has_custom_domain: 'This site already has a domain. Remove it first to use another.',
   address_taken: 'That domain is already used by another website. If it’s yours, remove it there first.',
   taken_down: 'Your site is paused. Please contact Yakini.',

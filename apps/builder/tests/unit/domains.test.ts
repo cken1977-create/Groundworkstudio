@@ -159,3 +159,94 @@ describe('connect → records → live → remove', () => {
     expect(rows[1].status).toBe('misconfigured') // www not pointed yet: waits, the main name already works
   })
 })
+
+describe('Phase 5: SSL wait, agreement gate, routing to the published version, DNS health', () => {
+  it('a pointed name waits for the secure lock before it goes live or becomes the main address', async () => {
+    const s = await readySite()
+    const slug = `ssl-${uniq()}`
+    await publish(s.siteId, slug)
+    const name = `slow-ssl${uniq()}.example.net`
+    await domainPost(s.siteId, { action: 'connect', domain: name })
+    await point(name)
+    expect(where(await domainPost(s.siteId, { action: 'check' }))).toMatch(/result=checked/)
+    const r = await rt()
+    let [row] = await r.store.customDomains(s.siteId)
+    expect(row).toMatchObject({ status: 'pending', isPrimary: false })
+    expect(row.check?.ssl).toBe('pending')
+    expect(row.check?.reason).toMatch(/secure lock/)
+    expect(await r.store.siteForHost(name)).toBeNull()
+    expect((await r.store.siteForHost(`${slug}.yakini.digital`))?.primaryHost).toBe(`${slug}.yakini.digital`)
+
+    ;(await fake()).get(name)!.secure = true
+    expect(where(await domainPost(s.siteId, { action: 'check' }))).toMatch(/result=live/)
+    ;[row] = await r.store.customDomains(s.siteId)
+    expect(row).toMatchObject({ status: 'active', isPrimary: true })
+    expect(row.check?.ssl).toBe('ready')
+
+    // A live name is never taken down by a failed probe later.
+    ;(await fake()).get(name)!.secure = false
+    await domainPost(s.siteId, { action: 'check' })
+    ;[row] = await r.store.customDomains(s.siteId)
+    expect(row).toMatchObject({ status: 'active', isPrimary: true })
+  })
+
+  it('R12: without a signed agreement a domain can’t be connected, operators included', async () => {
+    const s = await readySite({ agreement: false })
+    expect(where(await domainPost(s.siteId, { action: 'connect', domain: `nosign${uniq()}.com` }))).toMatch(/result=needs_agreement/)
+    await signInOperator()
+    expect(where(await domainPost(s.siteId, { action: 'connect', domain: `nosign${uniq()}.com` }))).toMatch(/result=needs_agreement/)
+    expect(await (await rt()).store.customDomains(s.siteId)).toEqual([])
+    const { DOMAIN_RESULTS } = await import('@/lib/server/domains')
+    expect(DOMAIN_RESULTS.needs_agreement).not.toMatch(/vercel|supabase|paypal|\bAI\b/i)
+  })
+
+  it('host routing: the custom domain always serves the currently published version', async () => {
+    const s = await readySite()
+    const slug = `route-${uniq()}`
+    await publish(s.siteId, slug)
+    const name = `route${uniq()}.com`
+    await domainPost(s.siteId, { action: 'connect', domain: name })
+    await point(name); await point(`www.${name}`)
+    await domainPost(s.siteId, { action: 'check' })
+    const r = await rt()
+    const first = (await r.store.siteForHost(name))!
+    expect(first.state).toBe('live')
+    expect(first.versionId).toBe((await r.store.publishInfo(s.siteId))!.publishedVersionId)
+
+    await publish(s.siteId, slug)
+    const second = (await r.store.siteForHost(name))!
+    expect(second.versionId).not.toBe(first.versionId)
+    expect(second.versionId).toBe((await r.store.publishInfo(s.siteId))!.publishedVersionId)
+    expect((await r.store.siteForHost(`www.${name}`))!.versionId).toBe(second.versionId)
+    expect((await r.store.siteForHost(`${slug}.yakini.digital`))!.primaryHost).toBe(name)
+  })
+
+  it('DNS health: each record the owner added is looked up; missing ones say so', async () => {
+    const s = await readySite()
+    const name = `health${uniq()}.com`
+    await domainPost(s.siteId, { action: 'connect', domain: name })
+    const r = await rt()
+    const { dnsHealth, fqdnFor } = await import('@/lib/server/dns-health')
+    let health = await dnsHealth(r, await r.store.customDomains(s.siteId))
+    expect(health.map((h) => [h.name, h.ok])).toEqual([[name, false], [`www.${name}`, false]])
+    expect(health[0].records[0]).toMatchObject({ record: { type: 'A', host: '@' }, found: false })
+    await point(name)
+    health = await dnsHealth(r, await r.store.customDomains(s.siteId))
+    expect(health.map((h) => h.ok)).toEqual([true, false])
+
+    expect(fqdnFor('shop.example.co.uk', { type: 'CNAME', host: 'shop', value: 'x' })).toBe('shop.example.co.uk')
+    expect(fqdnFor('example.com', { type: 'TXT', host: '_vercel', value: 'x' })).toBe('_vercel.example.com')
+    expect(fqdnFor('example.com', { type: 'A', host: '@', value: '1.2.3.4' })).toBe('example.com')
+
+    // Real lookups: "no such record" is "not found"; a resolver failure is "couldn't check".
+    const answers: Record<string, string[] | null> = { 'A example.com': ['216.150.1.1'], 'CNAME www.example.com': ['CNAME.Target.example.'], 'TXT _vercel.example.com': null }
+    const lookup = async (type: string, fqdn: string) => { const k = `${type} ${fqdn}`; return k in answers ? answers[k] : [] }
+    const rows = [
+      { hostname: 'example.com', status: 'active' as const, isPrimary: true, lastCheckedAt: null, check: { reason: null, records: [{ type: 'A' as const, host: '@', value: '216.150.1.1' }, { type: 'TXT' as const, host: '_vercel', value: 'proof' }] } },
+      { hostname: 'www.example.com', status: 'misconfigured' as const, isPrimary: false, lastCheckedAt: null, check: { reason: null, records: [{ type: 'CNAME' as const, host: 'www', value: 'cname.target.example' }] } },
+    ]
+    health = await dnsHealth(r, rows, lookup)
+    expect(health[0].records.map((x) => x.found)).toEqual([true, null])
+    expect(health[1].records.map((x) => x.found)).toEqual([true])
+  })
+})
