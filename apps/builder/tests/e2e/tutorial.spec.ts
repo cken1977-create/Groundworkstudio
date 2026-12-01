@@ -17,6 +17,32 @@ async function seed(page: Page): Promise<string> {
 }
 
 const STEPS = ['pages', 'text', 'photo', 'sections', 'chat', 'phone', 'publish', 'domain']
+const ring = (page: Page) => page.locator('div[aria-hidden="true"].fixed.z-40')
+type Box = { x: number; y: number; width: number; height: number }
+
+function sameBox(a: Box | null, b: Box | null): boolean {
+  return !!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+}
+
+/**
+ * The tour updates the card immediately, but the gold ring stays on the previous target until
+ * an 80ms measure runs. Wait for that measure, then until the ring has stopped moving, before
+ * taking a screenshot. Consecutive steps may share a target (phone and publish on a phone).
+ */
+async function waitForHighlight(page: Page): Promise<Box> {
+  const highlight = ring(page)
+  await expect(highlight).toBeVisible()
+  await page.waitForTimeout(100)
+  await expect.poll(async () => {
+    const a = await highlight.boundingBox()
+    await page.waitForTimeout(50)
+    const b = await highlight.boundingBox()
+    return a && b && a.width > 12 && a.height > 12 && sameBox(a, b) ? 'stable' : 'moving'
+  }).toBe('stable')
+  const box = await highlight.boundingBox()
+  expect(box && box.width > 12 && box.height > 12, 'highlight size').toBe(true)
+  return box as Box
+}
 
 test('the guided tour walks all 8 steps, each pointing at something real', async ({ page }, info) => {
   const siteId = await seed(page)
@@ -26,10 +52,8 @@ test('the guided tour walks all 8 steps, each pointing at something real', async
     await expect(card).toHaveAttribute('data-tour-step', STEPS[i])
     await expect(card.getByText(`Step ${i + 1} of 8`)).toBeVisible()
     if (STEPS[i] !== 'domain') {
-      // The highlight ring sits over a visible target.
-      const ring = page.locator('div[aria-hidden="true"].fixed.z-40')
-      await expect(ring).toBeVisible()
-      const box = await ring.boundingBox()
+      // The highlight ring sits over a visible target, and has finished moving to this step.
+      const box = await waitForHighlight(page)
       expect(box && box.width > 12 && box.height > 12, `${STEPS[i]} target`).toBe(true)
     }
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/tutorial-${STEPS[i]}-${info.project.name === 'phone-390' ? '390' : '1280'}.png` })
