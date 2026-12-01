@@ -29,6 +29,8 @@ type Renderer = {
   headlineFont: (doc: SiteDoc) => Promise<HeadlineFont | null>
   renderPublished: (i: PublishedInput) => string
   neutralHtml: (title: string, note: string) => string
+  renderExport: (i: { doc: SiteDoc; pageId: string; canonicalHost: string; headline?: HeadlineFont | null; images: Readonly<Record<string, { file: string; width: number; height: number }>>; links: 'files' | 'paths' }) => string
+  exportPageFile: (slug: string) => string
   renderFixturePage: (i: { doc: SiteDoc; pageId: string; mode: 'live' | 'draft'; base: string; headline?: HeadlineFont | null; nonce?: string | null }) => string
 }
 

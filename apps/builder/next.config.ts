@@ -5,6 +5,8 @@ import { withSentryConfig } from '@sentry/nextjs/config'
 // can attach the nonce to its own scripts. Other security headers stay here.
 // Client-site responses get a stricter CSP from the renderer in Phase 3.
 
+const FONT_SUBSETTER = ['subset-font', 'harfbuzzjs', 'fontverter', 'p-limit', 'yocto-queue', 'wawoff2', 'woff2sfnt-sfnt2woff'].map((m) => `../../node_modules/${m}/**`)
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -12,10 +14,15 @@ const nextConfig: NextConfig = {
   // make sure the deployed function carries it.
   // The published-site renderer bundle, plus what the inline headline font needs at runtime: the
   // site's subset font files and the font subsetter (loaded with require, so not traced by itself).
-  outputFileTracingIncludes: Object.fromEntries(['/_site/[host]/[[...path]]', '/%5Fsite/[host]/[[...path]]', '/dev-site/[name]/[[...path]]'].map((r) => [r, [
-    './.site-renderer/**', './public/_site-assets/fonts/**', './public/_site-assets/manifest.json',
-    ...['subset-font', 'harfbuzzjs', 'fontverter', 'p-limit', 'yocto-queue', 'wawoff2', 'woff2sfnt-sfnt2woff'].map((m) => `../../node_modules/${m}/**`),
-  ]])),
+  outputFileTracingIncludes: {
+    ...Object.fromEntries(['/_site/[host]/[[...path]]', '/%5Fsite/[host]/[[...path]]', '/dev-site/[name]/[[...path]]'].map((r) => [r, [
+      './.site-renderer/**', './public/_site-assets/fonts/**', './public/_site-assets/manifest.json',
+      ...FONT_SUBSETTER,
+    ]])),
+    // Phase 6 "Download my site": the zip carries the renderer's pages, the stylesheet and the
+    // site's fonts, and the headline font is cut the same way a page view does it.
+    '/api/sites/[siteId]/exports': ['./.site-renderer/**', './public/_site-assets/**', ...FONT_SUBSETTER],
+  },
   transpilePackages: ['@yakini/site-schema', '@yakini/sections', '@yakini/edits', '@yakini/kits', '@yakini/brand', '@yakini/ai', '@yakini/pricing', '@yakini/abuse', '@yakini/visits'],
   async headers() {
     return [
