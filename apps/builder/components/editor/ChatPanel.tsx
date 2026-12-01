@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { EditOp } from '@yakini/edits'
 import type { SiteDoc } from '@yakini/site-schema'
+import { readStudioLang, speechLang } from '@/lib/editor/destiny-voice'
 import { panel, useEditor } from './context'
 
 /**
@@ -64,7 +65,7 @@ export function ChatPanel({ proposal, setProposal, prefill }: { proposal: Propos
   const listen = () => {
     if (!speech || listening) return
     const rec = new speech()
-    rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1
+    rec.lang = speechLang(readStudioLang()); rec.interimResults = false; rec.maxAlternatives = 1
     rec.onresult = (e) => setText((t) => `${t ? `${t} ` : ''}${e.results[0][0].transcript}`.slice(0, 1000))
     rec.onend = () => setListening(false)
     rec.onerror = () => setListening(false)
