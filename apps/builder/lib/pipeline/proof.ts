@@ -6,10 +6,11 @@ import { deleteAt, pathKey, sentences, setAt, stringsWithPaths, templateAt, type
  * awards, years in business, customer counts, licences, staff or prices; this enforces it.
  * A claim stays only when the same words are in what the business told us (the owner's form or
  * their own website). Everything else is removed: testimonials and team members that aren't on
- * their site, prices that aren't, and the sentences that carry an unsupported claim. Removals are
- * reported as kinds and JSON paths only (never the words), for logs.
+ * their site, prices that aren't, menu tags and stats-band values that aren't, and the sentences
+ * that carry an unsupported claim. Removals are reported as kinds and JSON paths only (never the
+ * words), for logs.
  */
-export type ProofKind = 'testimonial' | 'staff' | 'price' | 'claim'
+export type ProofKind = 'testimonial' | 'staff' | 'price' | 'claim' | 'tag' | 'stat'
 export type ProofRemoval = { kind: ProofKind; path: string }
 
 /** Proof-shaped phrases. Questions ("Are you insured?") are never claims and are skipped. */
@@ -37,6 +38,20 @@ const CLAIMS: RegExp[] = [
 /** Lowercase words and numbers only, so "Since 1998!" matches "since 1998". */
 export const normalize = (s: string) =>
   s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9$.#/' ]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+/** Accent-folded form for tag synonyms ("jalapeño" matches "jalapeno"). */
+const normalizeTag = (s: string) => normalize(s.normalize('NFD').replace(/\p{M}+/gu, ''))
+
+/** Menu tag ids (veg, spicy, gf) and the words that mean the same thing in the owner's text. */
+const TAG_WORDS: Record<string, string[]> = {
+  spicy: ['spicy', 'spice', 'hot sauce', 'chili', 'chile', 'jalapeño', 'jalapeno', 'habanero', 'heat'],
+  veg: ['vegetarian', 'vegan', 'veggie', 'plant-based', 'plant based', 'meatless'],
+  gf: ['gluten-free', 'gluten free', 'celiac', 'gf'],
+}
+
+function tagBacked(tag: string, source: string): boolean {
+  return (TAG_WORDS[tag] ?? [tag]).some((w) => source.includes(normalizeTag(w)))
+}
 
 const withoutPlaceholders = (s: string) => s.replace(/\[\[[^\]]*\]\]/g, ' ')
 const hasPlaceholder = (s: string) => /\[\[[^\]]*\]\]/.test(s)
@@ -92,8 +107,22 @@ export function stripInventedProof(content: SiteDocContent, sources: string, tem
       })
       s.props = { ...s.props, members: keep }
     }
+    if (s.type === 'stats') {
+      const keep = s.props.items.filter((it, k) => {
+        const ok = known(it.value)
+        if (!ok) removed.push({ kind: 'stat', path: pathKey([...base, 'items', k]) })
+        return ok
+      })
+      s.props = { ...s.props, items: keep }
+    }
     if (s.type === 'menu') s.props.categories.forEach((c, ci) => c.items.forEach((item, k) => {
       if (item.price && !priceBacked(item.price, sources)) { delete item.price; removed.push({ kind: 'price', path: pathKey([...base, 'categories', ci, 'items', k, 'price']) }) }
+      if (item.tags?.length) {
+        const tags = item.tags.filter((t) => tagBacked(t, source))
+        if (tags.length !== item.tags.length) removed.push({ kind: 'tag', path: pathKey([...base, 'categories', ci, 'items', k, 'tags']) })
+        if (tags.length) item.tags = tags
+        else delete item.tags
+      }
     }))
     if (s.type === 'services') s.props.items.forEach((item, k) => {
       if (item.price && !priceBacked(item.price, sources)) { delete item.price; removed.push({ kind: 'price', path: pathKey([...base, 'items', k, 'price']) }) }

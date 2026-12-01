@@ -1,5 +1,12 @@
 # Changelog: Yakini Builder
 
+## Menu tags and stats: no invented proof (2026-11-30, branch `fix/proof-menu-tags-and-stats`)
+
+- New drafts also drop menu tags (spicy, vegan/veg, gluten-free) and stats-band numbers the
+  business did not give, the same way reviews, staff and prices already work. A tag stays if the
+  owner said that word or a clear synonym ("hot sauce", "chile", "gluten free"). A [[ ]]
+  placeholder is not a claim and stays. No database change.
+- The writer's prompt (`gen-1.3`) now says the same about tags and stats.
 
 ## Phase 5: own domains go live with the secure lock, and "Move to my accounts" (2026-11-30, branch `feat/builder-phase5-domains-handoff`)
 

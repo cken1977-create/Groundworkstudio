@@ -14,7 +14,7 @@ import { createMemoryStore } from '@/lib/server/store'
 /**
  * Drafts that fell back to the kit template without a trace: every turned-down answer now records
  * why (stage + rule codes, never words), field problems are repaired one field at a time instead
- * of costing the whole draft, and invented proof (reviews, ratings, years, staff, prices) is removed.
+ * of costing the whole draft, and invented proof (reviews, ratings, years, staff, prices, menu tags, stats) is removed.
  */
 const sentry = vi.hoisted(() => ({ captureMessage: vi.fn(), captureException: vi.fn() }))
 vi.mock('@sentry/nextjs', () => sentry)
@@ -121,6 +121,48 @@ describe('invented proof is taken out', () => {
     const c = goodAnswer()
     hero(c).subhead = 'Serving Austin since 1998.'
     expect(hero(stripInventedProof(c, 'Family kitchen serving Austin since 1998', template()).content).subhead).toBe('Serving Austin since 1998.')
+  })
+  it('drops invented menu tags and an unbacked price; keeps a tag the business said and a [[ ]] price', () => {
+    const c = goodAnswer()
+    const menu = page(c, 'menu').sections.find((s) => s.type === 'menu')!
+    menu.props = { ...(menu.props as object), categories: [{ name: 'Pizza', items: [
+      { name: 'Diavola', price: '$18', tags: ['spicy', 'veg'] },
+      { name: 'Margherita', price: '[[Add price]]' },
+    ] }] } as typeof menu.props
+    const r = stripInventedProof(c, 'Our Diavola is spicy.', template())
+    const items = (props(r.content, 'menu', 'menu') as { categories: { items: { name: string; price?: string; tags?: string[] }[] }[] }).categories[0].items
+    expect(items[0]).toEqual({ name: 'Diavola', tags: ['spicy'] })
+    expect(items[1].price).toBe('[[Add price]]')
+    expect(r.removed.map((x) => x.kind).sort()).toEqual(['price', 'tag'])
+    expect(JSON.stringify(r.removed)).not.toMatch(/Diavola|spicy|veg|18/)
+  })
+  it('a synonym in the business’s words is enough to keep a menu tag', () => {
+    const c = goodAnswer()
+    const menu = page(c, 'menu').sections.find((s) => s.type === 'menu')!
+    menu.props = { ...(menu.props as object), categories: [{ name: 'Mains', items: [
+      { name: 'Stew', tags: ['spicy', 'gf'] },
+    ] }] } as typeof menu.props
+    const r = stripInventedProof(c, 'The stew has roasted Hatch chile. Gluten free tortillas on request.', template())
+    const item = (props(r.content, 'menu', 'menu') as { categories: { items: { tags?: string[] }[] }[] }).categories[0].items[0]
+    expect(item.tags).toEqual(['spicy', 'gf'])
+    expect(r.removed).toEqual([])
+  })
+  it('drops invented stats-band values; keeps a number the business said and a [[ ]] placeholder', () => {
+    const c = goodAnswer()
+    const home = page(c, '')
+    const stats = { id: 'stats-test', type: 'stats' as const, variant: 'band' as const, hidden: false, props: { items: [
+      { value: '400', label: 'trees' },
+      { value: '12', label: 'years on Mesa' },
+      { value: '[[Add a number]]', label: 'events' },
+    ] } }
+    const existing = home.sections.find((s) => s.type === 'stats')
+    if (existing) Object.assign(existing, stats, { id: existing.id })
+    else home.sections.push(stats)
+    const r = stripInventedProof(c, 'We have been on Mesa for 12 years.', template())
+    const items = (props(r.content, '', 'stats') as { items: { value: string }[] }).items
+    expect(items.map((i) => i.value)).toEqual(['12', '[[Add a number]]'])
+    expect(r.removed.map((x) => x.kind)).toEqual(['stat'])
+    expect(JSON.stringify(r.removed)).not.toMatch(/400|trees|Mesa/)
   })
   it('never touches any kit’s own template copy (no false alarms on questions or [[ ]] placeholders)', () => {
     for (const k of Object.values(BUILDER_KITS)) {
