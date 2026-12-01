@@ -1,5 +1,32 @@
 # Changelog: Yakini Builder
 
+## Destiny's voice in the Help tab (2026-11-30, branch `feat/builder-destiny-voice`)
+
+- Spec 10.6 / 10.4 / 6.1: Destiny can read her Help answers aloud in the same voice as on
+  yakini.digital (Matilda). Each answer gets a **Listen** button (tap again to stop); an answer to a
+  question asked out loud is read by itself; "Read every answer aloud" is remembered on the device.
+- **Off until switched on.** Nothing about voice shows, and nothing is spent, unless
+  `AI_VOICE_ENABLED=1`, `AI_VOICE_DAILY_USD_CAP` is above 0 and `ELEVENLABS_API_KEY` is set.
+- **Spending:** voice has its own daily dollar cap set aside inside `AI_GLOBAL_DAILY_USD_CAP`, the
+  same way images do (text's share shrinks by it; voice can't take more than images left). Each
+  answer is priced by character (`AI_VOICE_PRICE_PER_1K_CHARS_USD`, default 0.30, on the high side)
+  and checked before anything is spent. An unreadable total refuses (fails closed). Answers are
+  fetched once per visit, so replaying costs nothing. 40 answers an hour per person.
+- **Only her words:** the Help route signs each answer for that site; the speak route
+  (`POST /api/ai/helper/speak`) reads only signed text, so it can't be used to read out anything else.
+  Audio is never stored; each run logs kind, model, outcome, latency and cost (no words).
+- **Mic:** the Help tab gets the same "ask out loud" button as Chat (the browser's own
+  speech-to-text, free). The studio's Permissions-Policy now allows the microphone on studio pages
+  only (`microphone=(self)`); before this, the Chat tab's mic button was blocked by the
+  `microphone=()` header. Client sites still get `microphone=()`. Studio CSP adds `media-src 'self' blob:`.
+- **Phones:** Help (Destiny) was only reachable as a tab on a computer. The phone bar is now
+  Pages · Edit · Chat · Help · Publish, and Help opens as a sheet.
+- Database (repo only, not applied): `20261202000100_builder_destiny_voice.sql` adds the `voice`
+  run kind and `ai_voice_usd_today()` (service role only). Tests: `supabase/tests/phase-voice-tests.sql`.
+- Env names (values set in Vercel, never in code): `AI_VOICE_ENABLED`, `AI_VOICE_DAILY_USD_CAP`,
+  `AI_VOICE_PRICE_PER_1K_CHARS_USD`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` (default Matilda),
+  `ELEVENLABS_MODEL_ID` (default the fast model).
+
 ## Menu tags and stats: no invented proof (2026-11-30, branch `fix/proof-menu-tags-and-stats`)
 
 - New drafts also drop menu tags (spicy, vegan/veg, gluten-free) and stats-band numbers the

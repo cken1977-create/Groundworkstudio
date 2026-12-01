@@ -5,12 +5,15 @@ import {
 } from '@yakini/ai'
 import { editorAccess, json, NOT_FOUND, readJson, withEditor } from '@/lib/server/editor'
 import { clientIp, hashIp, originAllowed, requestOrigin } from '@/lib/server/request'
+import { signSpoken, voiceFor } from '@/lib/server/voice'
 
 /**
  * POST /api/ai/helper (spec 10.6, 18): Destiny in the Help tab. Text answers about using the
  * editor; prices get the one fixed line; change requests are handed to the Chat tab. Every model
  * answer is checked (no stack names, no other prices, no "log in to see the demo"); a failing one is
  * replaced with a safe answer. Members and the draft holder; 30 questions an hour per person.
+ * When Destiny's voice is switched on, each answer carries `speakToken` so the Help tab can have it
+ * read aloud (POST /api/ai/helper/speak only reads words this route signed).
  */
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -30,13 +33,16 @@ export async function POST(request: Request): Promise<Response> {
     const question = parsed.data.question.replace(/\s+/g, ' ').trim()
     const a = await editorAccess(rt, siteId)
     if (!a) return NOT_FOUND()
+    const voiceOn = voiceFor(rt) !== null
+    const reply = (body: { answer: string; chatPrefill?: string }) =>
+      json(voiceOn ? { ...body, speakToken: signSpoken(rt.ipPepper, siteId, body.answer) } : body)
 
     const who = a.kind === 'member' ? `helper:u:${a.user.id}` : `helper:ip:${hashIp(clientIp(request.headers), rt.ipPepper)}`
-    if (!(await rt.store.hitRateLimit(who, 30, 3600))) return json({ answer: 'That’s a lot of questions for now. The written tutorial in this tab covers every step.' })
+    if (!(await rt.store.hitRateLimit(who, 30, 3600))) return reply({ answer: 'That’s a lot of questions for now. The written tutorial in this tab covers every step.' })
 
     const quick = helperShortcut(question)
-    if (quick) return json(quick)
-    if (injectionHits(question).length) return json({ answer: HELPER_FALLBACK })
+    if (quick) return reply(quick)
+    if (injectionHits(question).length) return reply({ answer: HELPER_FALLBACK })
 
     const started = Date.now()
     let res
@@ -50,9 +56,9 @@ export async function POST(request: Request): Promise<Response> {
         temperature: HELPER_TEMPERATURE, maxTokens: HELPER_MAX_TOKENS, timeoutMs: HELPER_TIMEOUT_MS,
       })
     } catch {
-      return json({ answer: 'I couldn’t answer just now. The written tutorial in this tab covers every step.' })
+      return reply({ answer: 'I couldn’t answer just now. The written tutorial in this tab covers every step.' })
     }
-    if ('skipped' in res) return json({ answer: 'I’m taking a break until tomorrow. The written tutorial in this tab covers every step.' })
+    if ('skipped' in res) return reply({ answer: 'I’m taking a break until tomorrow. The written tutorial in this tab covers every step.' })
 
     const checked = checkHelperAnswer(res.content ?? '')
     await rt.store.logAiRun({
@@ -60,8 +66,8 @@ export async function POST(request: Request): Promise<Response> {
       inputTokens: res.usage.inputTokens, outputTokens: res.usage.outputTokens, latencyMs: Date.now() - started,
       outcome: checked.ok ? 'ok' : 'invalid', toolCalls: 0,
     })
-    if (!checked.ok) return json({ answer: HELPER_FALLBACK })
-    if (checked.text.startsWith(CHANGE_HANDOFF)) return json({ answer: CHANGE_HANDOFF, chatPrefill: question })
-    return json({ answer: checked.text })
+    if (!checked.ok) return reply({ answer: HELPER_FALLBACK })
+    if (checked.text.startsWith(CHANGE_HANDOFF)) return reply({ answer: CHANGE_HANDOFF, chatPrefill: question })
+    return reply({ answer: checked.text })
   })
 }

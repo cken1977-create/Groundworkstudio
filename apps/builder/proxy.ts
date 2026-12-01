@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { buildSiteCsp, buildStudioCsp } from '@/lib/csp'
+import { buildSiteCsp, buildStudioCsp, SITE_PERMISSIONS_POLICY, STUDIO_PERMISSIONS_POLICY } from '@/lib/csp'
 import { decideHost } from '@/lib/hosts'
 
 function applyCsp(request: NextRequest, build: (requestHeaders: Headers) => NextResponse, site = false): NextResponse {
@@ -11,6 +11,7 @@ function applyCsp(request: NextRequest, build: (requestHeaders: Headers) => Next
   requestHeaders.set('Content-Security-Policy', csp)
   const res = build(requestHeaders)
   res.headers.set('Content-Security-Policy', csp)
+  res.headers.set('Permissions-Policy', site ? SITE_PERMISSIONS_POLICY : STUDIO_PERMISSIONS_POLICY)
   return res
 }
 

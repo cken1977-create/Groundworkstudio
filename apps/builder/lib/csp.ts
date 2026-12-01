@@ -23,6 +23,8 @@ export function buildStudioCsp(nonce: string, opts: StudioCspOptions = {}): stri
     `style-src 'self' 'nonce-${nonce}'`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    // blob: audio: Destiny's spoken Help answers, fetched from the studio and played from memory.
+    "media-src 'self' blob:",
     // data: fonts: a site's headline font sent inside its own page (the studio previews them too).
     "font-src 'self' data:",
     `connect-src ${connect}`,
@@ -58,3 +60,11 @@ export function buildSiteCsp(nonce: string, opts: { isDev?: boolean } = {}): str
     "object-src 'none'",
   ].join('; ')
 }
+
+/**
+ * Permissions-Policy. The studio may use the microphone on its own pages only (the Chat and Help
+ * tabs' "speak your request" buttons, spec 10.4). Client sites never get it, nor the camera or
+ * location.
+ */
+export const SITE_PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=()'
+export const STUDIO_PERMISSIONS_POLICY = 'camera=(), microphone=(self), geolocation=()'
