@@ -1,6 +1,6 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { forSpeech, voiceSpendConfigFromEnv, type Speaker, type VoiceSpendConfig } from '@yakini/ai'
+import { forSpeech, voiceSpendConfigFromEnv, type Speaker, type VoiceLang, type VoiceSpendConfig } from '@yakini/ai'
 import { realSpeaker } from './ai'
 import type { Runtime } from './runtime'
 
@@ -14,6 +14,17 @@ export const VOICE_OFF = 'Destiny’s voice isn’t on right now. Her written an
 export const VOICE_RESTING = 'Destiny’s voice is resting until tomorrow. Her written answers still work.'
 export const VOICE_BUSY = 'That’s a lot of listening for now. Her written answers are right above.'
 export const VOICE_FAILED = 'Destiny’s voice didn’t come through. Please try again, or read her answer above.'
+
+/** The same lines in each language the Help tab speaks. */
+export const VOICE_MESSAGES: Record<VoiceLang, { off: string; resting: string; busy: string; failed: string }> = {
+  en: { off: VOICE_OFF, resting: VOICE_RESTING, busy: VOICE_BUSY, failed: VOICE_FAILED },
+  es: {
+    off: 'La voz de Destiny no está activa ahora. Sus respuestas escritas siguen funcionando.',
+    resting: 'La voz de Destiny está descansando hasta mañana. Sus respuestas escritas siguen funcionando.',
+    busy: 'Es mucho escuchar por ahora. Sus respuestas escritas están justo arriba.',
+    failed: 'La voz de Destiny no se escuchó. Inténtalo de nuevo o lee su respuesta arriba.',
+  },
+}
 
 export type Voice = { speaker: Speaker; spend: VoiceSpendConfig }
 
@@ -30,9 +41,9 @@ const SILENT_MP3 = Buffer.from('/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVV
 
 export function testSpeaker(): Speaker {
   return {
-    async speak(text) {
+    async speak(text, opts) {
       if (text.includes('voice-fail-test')) throw new Error('test voice failure')
-      const spoken = forSpeech(text)
+      const spoken = forSpeech(text, opts?.lang === 'es' ? 'es' : 'en')
       if (!spoken) throw new Error('nothing to say')
       return { bytes: SILENT_MP3, mime: 'audio/mpeg', model: 'test-voice', chars: spoken.length }
     },

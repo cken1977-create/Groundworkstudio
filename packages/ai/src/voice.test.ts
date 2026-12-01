@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkVoiceSpend, DEFAULT_VOICE_USD_PER_1K_CHARS, imageSpendConfigFromEnv, spendConfigFromEnv, textUsdCap, voiceSpendConfigFromEnv, voiceUsd } from './spend'
-import { DESTINY_VOICE_ID, DESTINY_VOICE_MODEL, elevenLabsSpeaker, forSpeech, speechChars, VOICE_MAX_CHARS } from './voice'
+import { DESTINY_VOICE_ID, DESTINY_VOICE_MODEL, elevenLabsSpeaker, forSpeech, modelTakesLanguage, speechChars, VOICE_MAX_CHARS } from './voice'
 
 describe('voice spend cap (its own share inside the overall AI cap, fails closed)', () => {
   it('is off unless the flag is exactly 1 and a cap above 0 is set', () => {
@@ -82,5 +82,38 @@ describe('the voice provider (only used when voice is switched on)', () => {
     await expect(elevenLabsSpeaker({ apiKey: 'k', fetchImpl: bad }).speak('Hi')).rejects.toThrow(/401/)
     const empty = (async () => new Response(new Uint8Array([]), { status: 200 })) as unknown as typeof fetch
     await expect(elevenLabsSpeaker({ apiKey: 'k', fetchImpl: empty }).speak('Hi')).rejects.toThrow()
+  })
+})
+
+describe('Destiny’s voice in Spanish (same voice, same model)', () => {
+  const capture = () => {
+    const sent: Record<string, unknown>[] = []
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)))
+      return new Response(new Uint8Array([0xff, 0xf3, 1, 2]), { status: 200 })
+    }) as unknown as typeof fetch
+    return { sent, fetchImpl }
+  }
+  it('says Spanish answers the Spanish way', () => {
+    expect(forSpeech('Pregunta a Yakini por los planes.', 'es')).toBe('Pregunta a Yakini por los planes.')
+    expect(forSpeech('Usa Ctrl+Z o Ctrl+Shift+Z.', 'es')).toBe('Usa Control Z o Control Mayúscula Z.')
+    expect(forSpeech('Toca ✕ para quitarlo.', 'es')).toBe('Toca la X para quitarlo.')
+    expect(forSpeech('Ask Yakini.')).toBe('Ask Yah-KEE-nee.') // English unchanged
+    expect(speechChars('Hola Yakini', 'es')).toBe('Hola Yakini'.length)
+  })
+  it('asks the fast model for Spanish with a language hint, on the same voice', async () => {
+    const { sent, fetchImpl } = capture()
+    const out = await elevenLabsSpeaker({ apiKey: 'k', fetchImpl }).speak('Toca la sección.', { lang: 'es' })
+    expect(sent[0]).toMatchObject({ text: 'Toca la sección.', model_id: DESTINY_VOICE_MODEL, language_code: 'es' })
+    expect(out.model).toBe(DESTINY_VOICE_MODEL)
+    await elevenLabsSpeaker({ apiKey: 'k', fetchImpl }).speak('Tap the section.')
+    expect(sent[1]).toMatchObject({ model_id: DESTINY_VOICE_MODEL, language_code: 'en' })
+  })
+  it('sends no language hint to a model that would refuse it', async () => {
+    const { sent, fetchImpl } = capture()
+    await elevenLabsSpeaker({ apiKey: 'k', model: 'eleven_multilingual_v2', fetchImpl }).speak('Hola.', { lang: 'es' })
+    expect(sent[0]).not.toHaveProperty('language_code')
+    expect(modelTakesLanguage('eleven_flash_v2_5')).toBe(true)
+    expect(modelTakesLanguage('eleven_multilingual_v2')).toBe(false)
   })
 })
