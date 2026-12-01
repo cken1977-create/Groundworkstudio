@@ -5,7 +5,7 @@
 import type { ChatMessage, ToolCall, ToolDef } from '../client'
 import { HEADLINE_WORDS } from '../copy-style'
 
-export const GEN_PROMPT_VERSION = 'gen-1.2'
+export const GEN_PROMPT_VERSION = 'gen-1.3'
 export const GENERATE_TEMPERATURE = 0.4
 export const GENERATE_TIMEOUT_MS = 45_000
 export const GENERATE_MAX_TOKENS = 12_000
@@ -49,8 +49,9 @@ COPYWRITING BRIEF (design D6). Every rule above still applies; these make the wo
 PROOF RULE. Proof is only what the business already said. Testimonials, star ratings, review
 counts, awards, "voted best", years in business, customer or job counts, licenses and
 certifications, team member names and prices must be copied word for word from BUSINESS_FACTS or
-the site text, or left out. Leave testimonials and team lists empty when there are none. Anything
-else is removed before the owner sees the site, so invented proof only leaves gaps.`
+the site text, or left out. Leave testimonials and team lists empty when there are none. Menu tags
+(such as "spicy", "vegan" or "gluten-free") and stats values must also come word for word from
+BUSINESS_FACTS or the site text, or be left out. Anything else is removed before the owner sees the site, so invented proof only leaves gaps.`
 }
 
 export type GenerateInput = {
