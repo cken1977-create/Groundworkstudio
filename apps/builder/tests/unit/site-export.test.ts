@@ -1,4 +1,7 @@
+import { execSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lintCopy } from '@yakini/ai'
 import { loadSiteDoc } from '@yakini/site-schema'
@@ -14,6 +17,12 @@ const CANARIES = {
   SUPABASE_SERVICE_ROLE_KEY: 'canary-service-role-6001', VERCEL_API_TOKEN: 'canary-host-token-6002', RESEND_API_KEY: 'canary-mail-key-6003',
   IP_HASH_PEPPER: 'canary-pepper-6004', XAI_API_KEY: 'canary-model-key-6005', ELEVENLABS_API_KEY: 'canary-voice-key-6006', PAYPAL_CLIENT_SECRET: 'canary-pay-6007',
 }
+// The full download renders real pages with the published-page renderer and its stylesheet.
+// Those are generated files (npm run build:site), so build them here when CI hasn't yet.
+beforeAll(() => {
+  const built = existsSync(join(process.cwd(), '.site-renderer', 'render.cjs')) && existsSync(join(process.cwd(), 'public', '_site-assets', 'site.css'))
+  if (!built) execSync('npm run build:site', { cwd: process.cwd(), stdio: 'ignore' })
+}, 120_000)
 beforeAll(() => {
   vi.stubEnv('OPERATOR_EMAIL', 'ops@yakini.example'); vi.stubEnv('BUILDER_TEST_MODE', '1'); vi.stubEnv('VERCEL', ''); vi.stubEnv('VERCEL_ENV', '')
   for (const [k, v] of Object.entries(CANARIES)) vi.stubEnv(k, v)
