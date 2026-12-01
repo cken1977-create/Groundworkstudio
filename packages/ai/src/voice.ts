@@ -16,18 +16,26 @@ export const VOICE_TIMEOUT_MS = 10_000
 
 const TTS_URL = 'https://api.elevenlabs.io/v1/text-to-speech'
 
+/** The languages she reads aloud in (same voice and model for both). */
+export type VoiceLang = 'en' | 'es'
+/** Models that accept a language hint; any other model gets none (it would be refused). */
+const LANGUAGE_HINT_MODELS = new Set(['eleven_flash_v2_5', 'eleven_turbo_v2_5'])
+export const modelTakesLanguage = (model: string) => LANGUAGE_HINT_MODELS.has(model)
+
 /**
  * Text as it should be spoken: same words as on screen, but "Yakini" said yah-KEE-nee, keyboard
  * shortcuts and symbols said in words, and nothing longer than VOICE_MAX_CHARS (cut at a sentence).
  */
-export function forSpeech(text: string): string {
+export function forSpeech(text: string, lang: VoiceLang = 'en'): string {
+  const es = lang === 'es'
   let t = String(text ?? '')
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
     .replace(/https?:\/\/\S+/g, ' ')
-    .replace(/\bYakini\b/g, 'Yah-KEE-nee')
-    .replace(/\bCtrl\+Shift\+Z\b/gi, 'Control Shift Z')
+    // Spanish already says Yakini as ya-KEE-nee from the spelling; the respelling would sound English.
+    .replace(/\bYakini\b/g, es ? 'Yakini' : 'Yah-KEE-nee')
+    .replace(/\bCtrl\+Shift\+Z\b/gi, es ? 'Control Mayúscula Z' : 'Control Shift Z')
     .replace(/\bCtrl\+Z\b/gi, 'Control Z')
-    .replace(/✕/g, 'the X')
+    .replace(/✕/g, es ? 'la X' : 'the X')
     .replace(/\+ ?Add\b/g, 'Add')
     .replace(/[*_#`>|]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -41,11 +49,11 @@ export function forSpeech(text: string): string {
 }
 
 /** Characters billed for speaking `text` (what forSpeech sends). */
-export const speechChars = (text: string) => forSpeech(text).length
+export const speechChars = (text: string, lang: VoiceLang = 'en') => forSpeech(text, lang).length
 
 export type Speaker = {
   /** mp3 bytes for the text. Throws on any failure (no audio is better than wrong audio). */
-  speak(text: string): Promise<{ bytes: Buffer; mime: 'audio/mpeg'; model: string; chars: number }>
+  speak(text: string, opts?: { lang?: VoiceLang }): Promise<{ bytes: Buffer; mime: 'audio/mpeg'; model: string; chars: number }>
 }
 
 export function elevenLabsSpeaker(opts: { apiKey: string; voiceId?: string; model?: string; timeoutMs?: number; fetchImpl?: typeof fetch }): Speaker {
@@ -53,10 +61,11 @@ export function elevenLabsSpeaker(opts: { apiKey: string; voiceId?: string; mode
   const voiceId = (opts.voiceId || DESTINY_VOICE_ID).trim()
   const model = (opts.model || DESTINY_VOICE_MODEL).trim()
   return {
-    async speak(text) {
+    async speak(text, say) {
       if (!opts.apiKey) throw new Error('voice not configured')
       if (!/^[A-Za-z0-9]{8,40}$/.test(voiceId)) throw new Error('bad voice id')
-      const spoken = forSpeech(text)
+      const lang: VoiceLang = say?.lang === 'es' ? 'es' : 'en'
+      const spoken = forSpeech(text, lang)
       if (!spoken) throw new Error('nothing to say')
       const ac = new AbortController()
       const timer = setTimeout(() => ac.abort(), opts.timeoutMs ?? VOICE_TIMEOUT_MS)
@@ -67,6 +76,7 @@ export function elevenLabsSpeaker(opts: { apiKey: string; voiceId?: string; mode
           body: JSON.stringify({
             text: spoken,
             model_id: model,
+            ...(modelTakesLanguage(model) ? { language_code: lang } : {}),
             voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true },
           }),
           signal: ac.signal,

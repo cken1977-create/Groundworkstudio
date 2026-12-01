@@ -14,6 +14,27 @@
 - Database (repo only, not applied): `20261203000100_builder_phase6_exports.sql`. Tests:
   `supabase/tests/phase6-tests.sql`, `tests/unit/site-export.test.ts`, `tests/e2e/export.spec.ts`.
 
+## Destiny speaks English and Spanish (2026-11-30, branch `feat/builder-destiny-bilingual`)
+
+- **Studio language:** the studio has no account language yet, so the Help tab gets an
+  **English / Español** switch, remembered on the device (`yakini.studio.lang`). Until the person
+  picks, it follows the phone or browser language (any `es*` gives Spanish, everything else English).
+- **Mic:** the Help tab's and the Chat tab's ask-out-loud buttons listen in that language
+  (`es-US` or `en-US`) instead of always English.
+- **Replies:** the Help tab sends its language as a hint; Destiny answers in the language the
+  question itself was asked in (falling back to the hint when a question is too short to tell), so she
+  switches when the person does. Prompt `helper-1.1`. The fixed price line, the hand-off to Chat,
+  the price and change shortcuts and the route's own fixed replies all have Spanish versions. The
+  safety net is unchanged and also catches "IA" and Spanish "log in to see the demo". Answers are
+  still signed per site before they can be read aloud.
+- **Voice:** same voice, same fast multilingual model, same price per character and the same daily
+  voice cap. Each answer is read in its own language (a language hint is sent for the models that
+  take one). The speak route's messages come back in Spanish for Spanish answers.
+- **Words:** every Help-tab label (Listen, Stop, the mic labels, "Read every answer aloud", the
+  voice error lines and the rest) shows in Spanish for Spanish users. The editor's other tabs, the
+  tour and the written tutorial are still English.
+- No env, database or billing changes.
+
 ## Destiny's voice in the Help tab (2026-11-30, branch `feat/builder-destiny-voice`)
 
 - Spec 10.6 / 10.4 / 6.1: Destiny can read her Help answers aloud in the same voice as on

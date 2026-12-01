@@ -1,13 +1,15 @@
 'use client'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { readAutoSpeak, subscribeAutoSpeak, VOICE_OFFLINE, VOICE_TRY_AGAIN, writeAutoSpeak } from '@/lib/editor/destiny-voice'
+import { helpStrings, readAutoSpeak, readStudioLang, subscribeAutoSpeak, subscribeStudioLang, writeAutoSpeak, type StudioLang } from '@/lib/editor/destiny-voice'
 
 /**
  * Plays Destiny's Help answers aloud (spec 10.6). Each answer is fetched once and kept for this
  * visit, so playing it again costs nothing. One answer plays at a time; tapping it again stops it.
  * If the browser blocks sound that didn't follow a tap, the Listen button is still there.
+ * Each answer is read in the language it was written in (English or Spanish); `lang` is the
+ * studio language, used for the messages shown when audio can't play.
  */
-export function useDestinyVoice(siteId: string) {
+export function useDestinyVoice(siteId: string, lang: StudioLang = 'en') {
   const audio = useRef<HTMLAudioElement | null>(null)
   const cache = useRef(new Map<string, string>())
   const [playing, setPlaying] = useState<number | null>(null)
@@ -36,7 +38,7 @@ export function useDestinyVoice(siteId: string) {
     setPlaying(null)
   }, [])
 
-  const play = useCallback(async (i: number, text: string, token: string) => {
+  const play = useCallback(async (i: number, text: string, token: string, answerLang: StudioLang = lang) => {
     if (playing === i) { stop(); return }
     stop(); setError(null)
     const a = prime()
@@ -45,24 +47,29 @@ export function useDestinyVoice(siteId: string) {
     if (!url) {
       setLoading(i)
       try {
-        const res = await fetch('/api/ai/helper/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ siteId, text, token }) })
+        const res = await fetch('/api/ai/helper/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ siteId, text, token, lang: answerLang }) })
         if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('audio/')) {
           const out = await res.json().catch(() => ({})) as { error?: string }
-          setError(out.error ?? VOICE_TRY_AGAIN)
+          setError(out.error ?? helpStrings(answerLang).voiceTryAgain)
           return
         }
         url = URL.createObjectURL(await res.blob())
         cache.current.set(token, url)
       } catch {
-        setError(VOICE_OFFLINE)
+        setError(helpStrings(answerLang).voiceOffline)
         return
       } finally { setLoading(null) }
     }
     a.src = url
     a.onended = () => setPlaying((p) => (p === i ? null : p))
-    a.onerror = () => { setPlaying(null); setError(VOICE_TRY_AGAIN) }
+    a.onerror = () => { setPlaying(null); setError(helpStrings(answerLang).voiceTryAgain) }
     try { await a.play(); setPlaying(i) } catch { setPlaying(null) }
-  }, [playing, prime, siteId, stop])
+  }, [lang, playing, prime, siteId, stop])
 
   return { play, stop, prime, playing, loading, error, autoSpeak, setAutoSpeak: writeAutoSpeak }
+}
+
+/** The studio language on this device (the person's pick, else the browser's), kept in sync. */
+export function useStudioLang(): StudioLang {
+  return useSyncExternalStore(subscribeStudioLang, () => readStudioLang(), () => 'en')
 }

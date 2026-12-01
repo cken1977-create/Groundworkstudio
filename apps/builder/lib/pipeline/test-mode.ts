@@ -127,12 +127,20 @@ export const mockEditChat: GenerateChat = async (opts) => {
 /**
  * Stand-in Destiny for the Help tab: short answers keyed on the question, in the real prompt's
  * style. A question containing "leak-test" answers with a stack name, so tests can check the
- * route's safety net replaces it.
+ * route's safety net replaces it. When the prompt asks for Spanish (REPLY_LANGUAGE: es), she
+ * answers in Spanish, the way the real prompt asks her to.
  */
 export const mockHelperChat: GenerateChat = async (opts) => {
   const q = String(opts.messages[opts.messages.length - 1]?.content ?? '').toLowerCase()
+  const system = String(opts.messages.find((m) => m.role === 'system')?.content ?? '')
   const say = (content: string) => ({ content, toolCalls: [], usage: { inputTokens: 300, outputTokens: 40 }, model: 'test-helper', latencyMs: 5 })
   if (q.includes('leak-test')) return say('This runs on Vercel and Supabase.')
+  if (/^REPLY_LANGUAGE: es$/m.test(system)) {
+    if (/foto|imagen/.test(q)) return say('Toca la sección con la foto y luego Change photo en sus campos. Elige una tuya, una del kit o sube una, y descríbela en pocas palabras. Paso 3 del tutorial: Change a photo.')
+    if (/ocultar|mover|sección|seccion/.test(q)) return say('Toca la sección y usa las flechas para moverla, o Hide para quitarla de la página por ahora. Paso 4 del tutorial: Move or hide a section.')
+    if (/public|dominio/.test(q)) return say('Publicar abre pronto. Tu borrador está guardado y es privado hasta entonces. Paso 7 del tutorial: Publish.')
+    return say('Toca cualquier parte de la página para cambiarla; se guarda sola. Paso 2 del tutorial: Change any words.')
+  }
   if (/photo|picture|image/.test(q)) return say('Tap the section with the photo, then Change photo in its fields. Pick one of yours, a kit photo, or upload one, and describe it in a few words. Tutorial step 3: Change a photo.')
   if (/hide|move|section/.test(q)) return say('Tap the section, then use the arrows to move it or Hide to take it off the page for now. Tutorial step 4: Move or hide a section.')
   if (/publish|live|domain/.test(q)) return say('Publishing opens soon. Your draft is saved and private until then. Tutorial step 7: Publish.')
