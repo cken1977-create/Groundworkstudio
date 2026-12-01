@@ -16,6 +16,12 @@ export const BILLING_RESULTS: Record<string, string> = {
   failed: 'That didn’t work. Please try again.',
 }
 
+/** Customer-facing past-due copy: name the failed payment, not PayPal, as the problem. */
+export const PAST_DUE_LEAD = 'Your last payment didn’t go through'
+export const PAST_DUE_PUBLISH = `${PAST_DUE_LEAD}. Your site is still live.`
+export const PAST_DUE_PLAN = `${PAST_DUE_LEAD}. Your site is still live. Please update your payment in your PayPal account so it stays up.`
+export const PAST_DUE_EMAIL = `${PAST_DUE_LEAD}. Your site stays live for now. Please update your payment in PayPal so it stays up.`
+
 export const usd = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 
 export const STATUS_LABEL: Record<string, string> = {

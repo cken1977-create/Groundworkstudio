@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { PublishPanel } from '@/components/publish/PublishPanel'
-import { BILLING_RESULTS } from '@/lib/billing-copy'
+import { BILLING_RESULTS, PAST_DUE_PUBLISH } from '@/lib/billing-copy'
 import { suggestSlug } from '@/lib/publish/slug'
 import { currentUser } from '@/lib/server/auth'
 import { canPublish, loadDraft, runChecklist, siteMember } from '@/lib/server/publish'
@@ -43,7 +43,7 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
       <p className="mt-2 text-paper/85">{doc.business.name}. Publishing puts your current draft live. Later edits stay private until you publish again.</p>
       {result && BILLING_RESULTS[result] ? <p role="status" className="mt-6 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3">{BILLING_RESULTS[result]}</p> : null}
       {m.info.tenantStatus === 'past_due' ? (
-        <p className="mt-6 rounded-xl border border-[#B4442C]/60 bg-[#B4442C]/15 px-4 py-3">PayPal couldn’t take your last payment. Your site is still live. <a href={`/sites/${siteId}/plan`} className="underline underline-offset-4">See your plan</a>.</p>
+        <p className="mt-6 rounded-xl border border-[#B4442C]/60 bg-[#B4442C]/15 px-4 py-3">{PAST_DUE_PUBLISH} <a href={`/sites/${siteId}/plan`} className="underline underline-offset-4">See your plan</a>.</p>
       ) : null}
       <section className="mt-6 rounded-2xl border border-paper/15 p-5" aria-labelledby="plan-h">
         <h2 id="plan-h" className="text-lg font-semibold">Plan</h2>

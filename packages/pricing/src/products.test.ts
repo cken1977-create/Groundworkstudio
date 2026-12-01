@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG, HEADLINE } from './index'
-import { PUBLIC_PRICE_LINE, builderProducts, kitProduct, websiteSimpleProduct } from './products'
+import { PUBLIC_PRICE_LINE, builderProducts, defaultProduct, kitProduct, studioFloorProduct, websiteSimpleProduct } from './products'
 
 describe('builder products', () => {
   it('keeps the one public pricing line exactly', () => {
@@ -16,20 +16,21 @@ describe('builder products', () => {
     expect(kitProduct('cannabis', 'small')).toBeUndefined()
     expect(kitProduct('reentry', 'small')).toBeUndefined()
     expect(builderProducts('restaurant').map((p) => p.key)).toEqual([
-      'website-simple', 'kit:restaurant:small', 'kit:restaurant:growing', 'kit:restaurant:larger',
+      'kit:restaurant:small', 'kit:restaurant:growing', 'kit:restaurant:larger',
     ])
+    expect(builderProducts('restaurant').map((p) => p.key)).not.toContain('website-simple')
   })
   it('holds no payment provider ids (plans live in the database)', () => {
     for (const p of builderProducts('food-truck')) expect(Object.keys(p).sort()).toEqual(['key', 'monthly', 'name', 'setup'])
   })
 })
 
-describe('defaultProduct (Q: which plan a general-kit site buys)', () => {
-  it('a Business and services site buys the Template website; sold kits buy their own plan', async () => {
-    const { defaultProduct } = await import('./products')
-    expect(defaultProduct('service').key).toBe('website-simple')
+describe('defaultProduct (which plan a general-kit site buys)', () => {
+  it('a Business and services or unsold kit gets the public floor plan; sold kits buy their own plan', () => {
+    expect(defaultProduct('service')).toEqual(studioFloorProduct())
+    expect(studioFloorProduct()).toMatchObject({ key: 'kit:service:small', name: 'Website', setup: { amount: 299, kind: 'fixed' }, monthly: { amount: 149, kind: 'fixed' } })
     expect(defaultProduct('landlord', 'growing').key).toBe('kit:landlord:growing')
-    expect(defaultProduct('cannabis').key).toBe('website-simple') // quoted kits are not sold in-app
+    expect(defaultProduct('cannabis').key).toBe('kit:service:small') // quoted kits are not sold in-app
   })
 })
 

@@ -124,7 +124,7 @@ test('a failed payment shows the owner a banner; the site stays live', async ({ 
   const r = await page.request.post('/api/dev/paypal', { data: { action: 'set', subscriptionId: subId, status: 'SUSPENDED' } })
   expect(await r.json()).toEqual({ webhook: 200 })
   await page.goto(`/sites/${siteId}/publish`)
-  await expect(page.getByText('PayPal couldn’t take your last payment')).toBeVisible()
+  await expect(page.getByText('Your last payment didn’t go through')).toBeVisible()
   await shot(page, 'past-due')
   await page.goto(`/sites/${siteId}/plan`)
   await expect(page.getByTestId('plan-status')).toContainText('Payment didn’t go through')

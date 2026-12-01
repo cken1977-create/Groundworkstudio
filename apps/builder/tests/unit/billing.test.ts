@@ -69,13 +69,18 @@ describe('plans come from the pricing config (R9)', () => {
     const { POST } = await import('@/app/api/ops/billing/plans/route')
     expect((await POST(form('/api/ops/billing/plans', {}))).status).toBe(404)
   })
-  it('a general-kit site is offered the Template website first; a kit site its own kit first', async () => {
+  it('a general-kit site is offered the public floor plan first; a kit site its own kit sizes only', async () => {
     const { planChoices } = await import('@/lib/server/billing')
     await plansReady()
-    expect((await planChoices(await rt(), 'service')).map((c) => [c.key, c.recommended])).toEqual([['website-simple', true]])
+    const service = await planChoices(await rt(), 'service')
+    expect(service.map((c) => [c.key, c.recommended, c.setup, c.monthly])).toEqual([['kit:service:small', true, 299, 149]])
     const landlord = await planChoices(await rt(), 'landlord')
-    expect(landlord[0]).toMatchObject({ key: 'kit:landlord:small', recommended: true, available: true })
-    expect(landlord.map((c) => c.key)).toContain('website-simple')
+    expect(landlord[0]).toMatchObject({ key: 'kit:landlord:small', recommended: true, available: true, setup: 299, monthly: 149 })
+    expect(landlord.map((c) => c.key)).not.toContain('website-simple')
+    for (const c of [...service, ...landlord]) {
+      expect(c.setup, c.key).toBeGreaterThanOrEqual(299)
+      expect(c.monthly, c.key).toBeGreaterThanOrEqual(149)
+    }
   })
 })
 
