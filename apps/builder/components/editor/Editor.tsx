@@ -82,7 +82,7 @@ export function Editor(props: EditorProps) {
   }, [props.initialSectionId])
   const [view, setView] = useState<'desktop' | 'phone'>('desktop')
   const [tab, setTab] = useState<Tab>('edit')
-  const [sheet, setSheet] = useState<null | 'pages' | 'edit' | 'chat' | 'publish'>(null)
+  const [sheet, setSheet] = useState<null | 'pages' | 'edit' | 'chat' | 'publish' | 'help'>(null)
   const [proposal, setProposal] = useState<Proposal | null>(null)
   const [photos, setPhotos] = useState<Photo[]>(props.photos)
   const [announce, setAnnounce] = useState('')
@@ -243,8 +243,9 @@ export function Editor(props: EditorProps) {
         </div>
 
         {/* Phone: bottom bar and sheets */}
-        <nav aria-label="Editor" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-paper/10 bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-          {([['pages', 'Pages'], ['edit', 'Edit'], ['chat', 'Chat'], ['publish', 'Publish']] as const).map(([k, l]) => (
+        {/* Help (Destiny) is a tab on a computer; on a phone it's here with the other sheets. */}
+        <nav aria-label="Editor" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-paper/10 bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+          {([['pages', 'Pages'], ['edit', 'Edit'], ['chat', 'Chat'], ['help', 'Help'], ['publish', 'Publish']] as const).map(([k, l]) => (
             <button key={k} type="button" data-tour={`${k}-phone`} aria-pressed={sheet === k} onClick={() => setSheet(sheet === k ? null : k)} className={`min-h-14 text-sm font-semibold ${sheet === k ? 'text-gold' : 'text-paper'}`}>{l}</button>
           ))}
         </nav>
@@ -257,6 +258,7 @@ export function Editor(props: EditorProps) {
             {sheet === 'pages' && <PagesPanel onPicked={() => setSheet(null)} />}
             {sheet === 'edit' && <Inspector />}
             {sheet === 'chat' && <div className="h-[60vh]">{chat}</div>}
+            {sheet === 'help' && panelFor('help')}
             {sheet === 'publish' && (
               <div className="space-y-3 p-5">
                 <h2 className={panel.h2}>Publish</h2>

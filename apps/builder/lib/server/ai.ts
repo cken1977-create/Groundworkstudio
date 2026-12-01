@@ -1,5 +1,5 @@
 import 'server-only'
-import { chat, checkSpend, DEFAULT_XAI_MODEL, imageSpendConfigFromEnv, spendConfigFromEnv, xaiImageProvider, xaiVisionChecker, type ChatOptions, type ImageProvider, type Usage, type VisionChecker } from '@yakini/ai'
+import { chat, checkSpend, DEFAULT_XAI_MODEL, elevenLabsSpeaker, imageSpendConfigFromEnv, spendConfigFromEnv, voiceSpendConfigFromEnv, xaiImageProvider, xaiVisionChecker, type ChatOptions, type ImageProvider, type Speaker, type Usage, type VisionChecker } from '@yakini/ai'
 import { serverEnv } from './env'
 
 /**
@@ -28,4 +28,15 @@ export function realImageProviders(): { provider: ImageProvider; checker: Vision
     provider: xaiImageProvider({ apiKey, model: serverEnv('XAI_IMAGE_MODEL') || undefined }),
     checker: xaiVisionChecker({ apiKey, model: serverEnv('XAI_VISION_MODEL') || serverEnv('XAI_MODEL') || DEFAULT_XAI_MODEL }),
   }
+}
+
+/**
+ * Destiny's real voice (spec 10.6), or null. Null unless AI_VOICE_ENABLED=1, a voice dollar cap
+ * above 0 is set and ELEVENLABS_API_KEY exists. The only place that key is read.
+ */
+export function realSpeaker(): Speaker | null {
+  const cfg = voiceSpendConfigFromEnv(process.env)
+  const apiKey = serverEnv('ELEVENLABS_API_KEY')
+  if (!cfg.enabled || !(cfg.voiceDailyUsdCap > 0) || !apiKey) return null
+  return elevenLabsSpeaker({ apiKey, voiceId: serverEnv('ELEVENLABS_VOICE_ID'), model: serverEnv('ELEVENLABS_MODEL_ID') })
 }

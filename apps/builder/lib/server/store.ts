@@ -89,7 +89,7 @@ export type StoredDraft = {
 export type AiRunRow = {
   tenantId: string | null
   siteId: string | null
-  kind: 'generate' | 'edit' | 'helper' | 'image' | 'image_check'
+  kind: 'generate' | 'edit' | 'helper' | 'image' | 'image_check' | 'voice'
   model: string
   promptVersion: string
   inputTokens: number
@@ -97,7 +97,7 @@ export type AiRunRow = {
   latencyMs: number
   outcome: 'ok' | 'invalid' | 'fallback' | 'timeout' | 'error' | 'blocked'
   toolCalls: number
-  /** Dollar cost (image runs; text runs are priced from tokens). */
+  /** Dollar cost (image and voice runs; text runs are priced from tokens). */
   usd?: number
   /** Why a generate run fell back to the kit draft (stage), and the rules that failed (codes and paths, never words). */
   rejectReason?: string | null
@@ -170,6 +170,8 @@ export interface DraftStore {
   saveKitLibraryImage(image: NewKitLibraryImage): Promise<void>
   /** Dollars spent on images and image checks today, across all tenants (the images' own cap). */
   imageUsdToday(): Promise<number>
+  /** Dollars spent reading Destiny's answers aloud today, across all tenants (voice's own cap). */
+  voiceUsdToday(): Promise<number>
   /** True when the call is allowed (Postgres-backed limiter, spec 14.4). */
   hitRateLimit(key: string, max: number, windowSeconds: number): Promise<boolean>
   aiUsageToday(): Promise<{ inputTokens: number; outputTokens: number }>
@@ -287,6 +289,13 @@ export function createSupabaseStore(db: SupabaseClient<any, any, any>): DraftSto
       if (error) fail('image spend', error)
       const n = Number(data)
       if (!Number.isFinite(n)) throw new Error('image spend unreadable') // fails closed
+      return n
+    },
+    async voiceUsdToday() {
+      const { data, error } = await db.rpc('ai_voice_usd_today')
+      if (error) fail('voice spend', error)
+      const n = Number(data)
+      if (data === null || data === undefined || !Number.isFinite(n) || n < 0) throw new Error('voice spend unreadable') // fails closed
       return n
     },
     async kitLibrary(kitId) {
@@ -566,6 +575,10 @@ export function createMemoryStore(): DraftStore & EditorStore & PublishStore & B
     async imageUsdToday() {
       const day = new Date(); day.setUTCHours(0, 0, 0, 0)
       return state.runs.filter((r) => (r.kind === 'image' || r.kind === 'image_check') && r.at >= day.getTime()).reduce((n, r) => n + (r.usd ?? 0), 0)
+    },
+    async voiceUsdToday() {
+      const day = new Date(); day.setUTCHours(0, 0, 0, 0)
+      return state.runs.filter((r) => r.kind === 'voice' && r.at >= day.getTime()).reduce((n, r) => n + (r.usd ?? 0), 0)
     },
     async kitLibrary(kitId) {
       return state.kitLibrary.filter((x) => x.kitId === kitId).map(({ master, variants, ...rest }) => ({ ...rest, bytes: master.length, variants: variants.map(({ format, width, height, crop }) => ({ format, width, height, crop })) }))

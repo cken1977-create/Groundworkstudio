@@ -73,10 +73,13 @@ export function imageSpendConfigFromEnv(env: Record<string, string | undefined>)
   }
 }
 
-/** The text side's dollar cap: the overall cap minus the images' share when images are on. */
+/** The text side's dollar cap: the overall cap minus the images' and voice's shares when they are on. */
 export function textUsdCap(env: Record<string, string | undefined>): number {
   const img = imageSpendConfigFromEnv(env)
-  return img.enabled ? Math.max(0, img.overallDailyUsdCap - img.imageDailyUsdCap) : img.overallDailyUsdCap
+  const voice = voiceSpendConfigFromEnv(env)
+  const imageShare = img.enabled ? img.imageDailyUsdCap : 0
+  const voiceShare = voice.enabled ? voice.voiceDailyUsdCap : 0
+  return Math.max(0, img.overallDailyUsdCap - imageShare - voiceShare)
 }
 
 /** `todayUsd` is what images have cost so far today; `nextUsd` the worst case of the call about to run. */
@@ -85,5 +88,41 @@ export function checkImageSpend(todayUsd: number, nextUsd: number, c: ImageSpend
   if (!(c.imageDailyUsdCap > 0)) return { allowed: false, reason: 'no_cap' }
   if (![todayUsd, nextUsd].every((v) => Number.isFinite(v) && v >= 0)) return { allowed: false, reason: 'bad_usage' }
   if (todayUsd + nextUsd > c.imageDailyUsdCap) return { allowed: false, reason: 'image_cap' }
+  return { allowed: true }
+}
+
+/**
+ * Destiny's voice (spec 10.6): like images, voice has its own dollar cap set aside inside the
+ * overall AI cap, so reading answers aloud can never use up the text or image budgets, and they
+ * can never use up voice's. Off unless AI_VOICE_ENABLED=1 and AI_VOICE_DAILY_USD_CAP is above 0.
+ * The voice share is clipped to what the overall cap has left after images. Fails closed.
+ */
+export type VoiceSpendConfig = { enabled: boolean; voiceDailyUsdCap: number; usdPer1kChars: number }
+export type VoiceSpendDecision = { allowed: true } | { allowed: false; reason: 'off' | 'no_cap' | 'voice_cap' | 'bad_usage' }
+
+/** Used when AI_VOICE_PRICE_PER_1K_CHARS_USD is unset: on the high side, so the cap errs safe. */
+export const DEFAULT_VOICE_USD_PER_1K_CHARS = 0.3
+
+export function voiceSpendConfigFromEnv(env: Record<string, string | undefined>): VoiceSpendConfig {
+  const img = imageSpendConfigFromEnv(env)
+  const left = Math.max(0, img.overallDailyUsdCap - (img.enabled ? img.imageDailyUsdCap : 0))
+  const price = num(env.AI_VOICE_PRICE_PER_1K_CHARS_USD)
+  return {
+    enabled: env.AI_VOICE_ENABLED === '1',
+    voiceDailyUsdCap: Math.min(num(env.AI_VOICE_DAILY_USD_CAP) ?? 0, left),
+    // A price of 0 would make the cap meaningless, so it falls back to the default too.
+    usdPer1kChars: price && price > 0 ? price : DEFAULT_VOICE_USD_PER_1K_CHARS,
+  }
+}
+
+/** Dollar cost of speaking this many characters. */
+export const voiceUsd = (chars: number, c: VoiceSpendConfig) => (Math.max(0, chars) / 1000) * c.usdPer1kChars
+
+/** `todayUsd` is what voice has cost so far today; `nextUsd` the cost of the answer about to be read. */
+export function checkVoiceSpend(todayUsd: number, nextUsd: number, c: VoiceSpendConfig): VoiceSpendDecision {
+  if (!c.enabled) return { allowed: false, reason: 'off' }
+  if (!(c.voiceDailyUsdCap > 0)) return { allowed: false, reason: 'no_cap' }
+  if (![todayUsd, nextUsd].every((v) => Number.isFinite(v) && v >= 0)) return { allowed: false, reason: 'bad_usage' }
+  if (todayUsd + nextUsd > c.voiceDailyUsdCap) return { allowed: false, reason: 'voice_cap' }
   return { allowed: true }
 }
