@@ -56,7 +56,10 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
           </>
         )}
         {manage && (m.info.hasPlan || m.role === 'operator') ? (
-          <p className="mt-3"><a href={`/sites/${siteId}/domain`} className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">Use your own domain</a></p>
+          <p className="mt-3 flex flex-wrap gap-x-6">
+            <a href={`/sites/${siteId}/domain`} className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">Use your own domain</a>
+            <a href={`/sites/${siteId}/move`} className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">Move to my own accounts</a>
+          </p>
         ) : null}
         {manage && m.info.hasPlan ? (
           <form method="post" action={`/api/sites/${siteId}/indexing`} className="mt-5 border-t border-paper/15 pt-4">

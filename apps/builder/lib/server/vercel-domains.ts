@@ -24,6 +24,8 @@ export interface DomainApi {
   /** null when Vercel couldn't be reached or the name isn't on the project. */
   inspect(name: string): Promise<DomainInfo | null>
   remove(name: string): Promise<boolean>
+  /** The name answers over HTTPS with a valid certificate (the host issues it once DNS points). */
+  secure(name: string): Promise<boolean>
 }
 
 type Json = Record<string, unknown>
@@ -101,13 +103,32 @@ export function realDomainApi(): DomainApi {
       const r = await call('DELETE', `/v9/projects/${p}/domains/${encodeURIComponent(name)}`)
       return (r.status >= 200 && r.status < 300) || r.status === 404
     },
+    secure: httpsAnswers,
+  }
+}
+
+/**
+ * The SSL wait: one HEAD request to https://<name>/. Any HTTP answer means the certificate is
+ * valid for the name (fetch refuses a missing or wrong certificate). Only names already stored
+ * for a site and pointed at the host are probed; no body is read; nothing is logged but the outcome.
+ */
+export async function httpsAnswers(name: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://${name}/`, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(6000) })
+    await res.body?.cancel().catch(() => undefined)
+    return true
+  } catch {
+    return false
   }
 }
 
 // --------------------------------------------------------------------------------- test stand-in
 
-/** Test mode: Vercel is never contacted. A name waits for DNS until a test says it's pointed. */
-export type FakeDomain = { verified: boolean; pointed: boolean }
+/**
+ * Test mode: Vercel is never contacted. A name waits for DNS until a test says it's pointed; the
+ * secure lock follows at once unless the name contains "slow-ssl" or a test sets `secure`.
+ */
+export type FakeDomain = { verified: boolean; pointed: boolean; secure?: boolean }
 const fake = globalThis as typeof globalThis & { __yakiniFakeDomains?: Map<string, FakeDomain> }
 export const fakeDomains = () => (fake.__yakiniFakeDomains ??= new Map())
 
@@ -133,5 +154,10 @@ export function testDomainApi(): DomainApi {
       }
     },
     async remove(name) { all.delete(name); return true },
+    async secure(name) {
+      const d = all.get(name)
+      if (!d) return false
+      return d.secure ?? (d.pointed && !name.includes('slow-ssl'))
+    },
   }
 }

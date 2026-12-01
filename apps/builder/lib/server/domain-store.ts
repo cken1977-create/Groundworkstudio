@@ -9,8 +9,12 @@ import type { MemBase, MemPublishState } from './publish-store'
 
 export type DomainStatus = 'pending' | 'verifying' | 'active' | 'misconfigured' | 'error'
 export type DnsRecord = { type: 'A' | 'CNAME' | 'TXT'; host: string; value: string }
-/** What we last learned from Vercel about a name: the records to add, and why it isn't live yet. */
-export type DomainCheck = { records: DnsRecord[]; reason: string | null }
+/**
+ * What we last learned from Vercel about a name: the records to add, why it isn't live yet, and
+ * (Phase 5) whether the secure lock is on. `ssl: 'pending'` means the records are right and the
+ * certificate is still being issued; the row stays 'pending' until it answers over HTTPS.
+ */
+export type DomainCheck = { records: DnsRecord[]; reason: string | null; ssl?: 'pending' | 'ready' }
 export type CustomDomainRow = { hostname: string; status: DomainStatus; isPrimary: boolean; check: DomainCheck | null; lastCheckedAt: Date | null }
 
 export class DomainError extends Error {

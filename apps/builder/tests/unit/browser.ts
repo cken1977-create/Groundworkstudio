@@ -99,13 +99,23 @@ export async function p3State(): Promise<P3 & { [k: string]: unknown }> {
   return (getRuntime().store as unknown as { _p3: P3 & { [k: string]: unknown } })._p3
 }
 
-/** A claimed site whose draft is ready to publish; `plan` sets whether the tenant pays. */
-export async function readySite(opts: { plan?: boolean; name?: string } = {}) {
+type P5 = { links: Map<string, unknown>; agreements: Map<string, boolean> }
+export async function p5State(): Promise<P5> {
+  const { getRuntime } = await import('@/lib/server/runtime')
+  return (getRuntime().store as unknown as { _p5: P5 })._p5
+}
+
+/**
+ * A claimed site whose draft is ready to publish; `plan` sets whether the tenant pays and
+ * `agreement` whether it has a signed Yakini agreement (R12; default signed).
+ */
+export async function readySite(opts: { plan?: boolean; name?: string; agreement?: boolean } = {}) {
   const s = await ownedSite()
   const doc = filledDoc({ name: opts.name })
   const saved = await s.rt.store.saveDraft({ siteId: s.siteId, baseRev: (await s.rt.store.getEditorSite(s.siteId))!.rev, doc })
   if (!saved.ok) throw new Error('could not save the ready draft')
   ;(await p3State()).tenantPlan.set(s.tenantId, opts.plan ?? true)
+  ;(await p5State()).agreements.set(s.tenantId, opts.agreement ?? true)
   return { ...s, doc }
 }
 

@@ -44,3 +44,6 @@ echo "$out8" | grep -q 'ALL D6 TESTS PASSED'
 out9=$(psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f phase-reasons-tests.sql 2>&1) || { echo "$out9" | sed -n 's/^psql:[^ ]* NOTICE:  //p; /FAIL\|ERROR/p'; exit 1; }
 echo "$out9" | sed -n 's/^psql:[^ ]* NOTICE:  //p'
 echo "$out9" | grep -q 'ALL REJECT REASON TESTS PASSED'
+out10=$(psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f phase5b-tests.sql 2>&1) || { echo "$out10" | sed -n 's/^psql:[^ ]* NOTICE:  //p; /FAIL\|ERROR/p'; exit 1; }
+echo "$out10" | sed -n 's/^psql:[^ ]* NOTICE:  //p'
+echo "$out10" | grep -q 'ALL PHASE 5B TESTS PASSED'

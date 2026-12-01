@@ -19,6 +19,7 @@ const STATUS: Record<string, string> = {
   active: 'Working', misconfigured: 'Waiting for your DNS records', verifying: 'Waiting for the TXT record',
   pending: 'Setting up', error: 'We couldn’t check it just now',
 }
+const SSL_PENDING_LABEL = 'Turning on the secure lock'
 const AUTO_CHECK_MS = 60_000
 const nowMs = () => Date.now()
 
@@ -36,10 +37,12 @@ export default async function DomainPage({ params, searchParams }: Props) {
   // Opening the page checks again when the last check is more than a minute old.
   const stale = rows.some((r) => r.status !== 'active' && (!r.lastCheckedAt || now - r.lastCheckedAt.getTime() > AUTO_CHECK_MS))
   if (manage && stale) rows = await checkSiteDomains(rt, siteId).catch(() => rows)
+  const agreement = manage ? await rt.store.agreementSigned(m.site.tenantId) : true
   const main = rows[0]
   const live = main?.status === 'active'
   const free = m.info.slug && !m.info.slug.startsWith('draft-') ? `${m.info.slug}.${phase3Settings().rootDomain}` : null
-  const records = rows.flatMap((r) => (r.status === 'active' ? [] : (r.check?.records ?? []).map((rec) => ({ ...rec, name: r.hostname }))))
+  // Records already right (only the secure lock is pending) aren't shown again.
+  const records = rows.flatMap((r) => (r.status === 'active' || r.check?.ssl === 'pending' ? [] : (r.check?.records ?? []).map((rec) => ({ ...rec, name: r.hostname }))))
   const seen = new Set<string>()
   const uniqueRecords = records.filter((r) => { const k = `${r.type}|${r.host}|${r.value}`; if (seen.has(k)) return false; seen.add(k); return true })
 
@@ -58,6 +61,8 @@ export default async function DomainPage({ params, searchParams }: Props) {
               <p className="mt-2 text-paper/85">Your own domain comes with every plan.</p>
               <a href={`/sites/${siteId}/plan`} className={`${btn} mt-4 bg-gold text-ink`}>Choose a plan</a>
             </>
+          ) : !agreement ? (
+            <p className="mt-2 text-paper/85" data-testid="needs-agreement">{MESSAGES.needs_agreement}</p>
           ) : (
             <form method="post" action={`/api/sites/${siteId}/domain`} className="mt-3">
               <input type="hidden" name="action" value="connect" />
@@ -77,13 +82,16 @@ export default async function DomainPage({ params, searchParams }: Props) {
             <ul className="mt-3 space-y-1">
               {rows.map((r) => (
                 <li key={r.hostname} data-testid="domain-status" className="[overflow-wrap:anywhere]">
-                  {r.hostname}: <strong className={r.status === 'active' ? 'text-gold' : ''}>{STATUS[r.status] ?? r.status}</strong>
+                  {r.hostname}: <strong className={r.status === 'active' ? 'text-gold' : ''}>{r.check?.ssl === 'pending' ? SSL_PENDING_LABEL : STATUS[r.status] ?? r.status}</strong>
                   {r.isPrimary ? <span className="text-paper/80"> (main address)</span> : null}
                 </li>
               ))}
             </ul>
             {live ? (
-              <p className="mt-4">Your site is at <a href={`https://${main.hostname}`} className="text-gold underline underline-offset-4">https://{main.hostname}</a>. The secure lock (HTTPS) is set up for you.</p>
+              <>
+                <p className="mt-4">Your site is at <a href={`https://${main.hostname}`} className="text-gold underline underline-offset-4">https://{main.hostname}</a>. The secure lock (HTTPS) is set up for you.</p>
+                <a href={`/sites/${siteId}/domain/live`} className={`${btn} mt-4 bg-gold text-ink`}>See your domain check</a>
+              </>
             ) : main.check?.reason ? <p className="mt-3 text-paper/85">{main.check.reason}</p> : null}
             {manage ? (
               <form method="post" action={`/api/sites/${siteId}/domain`} className="mt-5">

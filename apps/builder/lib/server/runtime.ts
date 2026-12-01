@@ -7,6 +7,7 @@ import { runAi } from './ai'
 import { serverEnv } from './env'
 import type { BillingStore } from './billing-store'
 import type { DomainStore } from './domain-store'
+import type { HandoffStore } from './handoff-store'
 import type { PublishStore } from './publish-store'
 import { createMemoryStore, createSupabaseStore, type DraftStore, type EditorStore } from './store'
 
@@ -18,7 +19,7 @@ import { createMemoryStore, createSupabaseStore, type DraftStore, type EditorSto
  */
 export type Runtime = {
   testMode: boolean
-  store: DraftStore & EditorStore & PublishStore & BillingStore & DomainStore
+  store: DraftStore & EditorStore & PublishStore & BillingStore & DomainStore & HandoffStore
   fetchDeps: SafeFetchDeps
   chat: GenerateChat
   draftPepper: string
@@ -41,7 +42,7 @@ export function isTestMode(): boolean {
 const TEST_PEPPER = 'test-mode-pepper-not-a-secret-0001'
 
 // Route handlers and pages are separate bundles; keep one test-mode store per server process.
-const shared = globalThis as typeof globalThis & { __yakiniMemoryStore?: DraftStore & EditorStore & PublishStore & BillingStore & DomainStore }
+const shared = globalThis as typeof globalThis & { __yakiniMemoryStore?: DraftStore & EditorStore & PublishStore & BillingStore & DomainStore & HandoffStore }
 let real: Runtime | null = null
 
 export function getRuntime(): Runtime {

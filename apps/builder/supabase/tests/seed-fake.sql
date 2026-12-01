@@ -54,6 +54,7 @@ BEGIN
     INSERT INTO builder.client_deployments (tenant_id, site_id, vercel_team_id, vercel_project_id, runtime_version, rollout_release_id)
       VALUES (t.tid, v_site, 'team_test', 'prj_test', '0.1.0', v_rel);
     INSERT INTO builder.runtime_links (tenant_id, secret_ciphertext, key_id) VALUES (t.tid, extensions.gen_random_bytes(48), 'k1');
+    INSERT INTO builder.site_runtime_links (site_id, tenant_id, handoff_steps) VALUES (v_site, t.tid, '{"hosting_account":"2026-12-01T00:00:00Z"}');
     INSERT INTO storage.objects (bucket_id, name) VALUES ('site-assets', t.tid || '/logo.png'), ('site-exports', t.tid || '/export.zip');
   END LOOP;
   INSERT INTO builder.visit_salts (day, salt) VALUES (current_date, extensions.gen_random_bytes(32));

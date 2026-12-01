@@ -119,14 +119,19 @@ billing starts February 1, 2027 at the normal price. Built on `feat/builder-foun
    until February 1, 2027") on the plan page. It is not on yakini.digital; say if you want it there.
 4. **Spots** are held at "Continue to PayPal" and go back to the pool if not paid within a day.
 
-## Phase 5a (custom domains)
+## Phase 5 (custom domains + Move to my accounts)
 
 | # | Question | Answer in use | Status |
 |---|---|---|---|
 | P5-1 | Which domains can owners connect? | Any domain they own; one per site; whole domain adds www. | Default |
 | P5-2 | Who manages DNS? | The owner adds records at their own provider; we never change their DNS. | Default |
 | P5-3 | First live test | `test.brsaregistry.com` (CNAME at Namecheap). The `brsaregistry.com` apex stays on its current project. | **Clarence adds the record** |
-| P5-4 | Client-owned hosting ("Move to my accounts") | Phase 5b, next. | Open |
+| P5-4 | Client-owned hosting ("Move to my accounts") | Built in Phase 5b: checklist, settings file, serving record. The deploy into the client's accounts stays an operator job (runtime package: Phase 6/8). | Built (PR) |
+| P5-5 | Apply the Phase 5 migrations | `20261126000300_builder_custom_domains.sql` (5a) and `20261201000100_builder_phase5_handoff.sql` (5b), after Phases 3–4. Repo only; nothing applied. | **Clarence applies** |
+| P5-6 | Agreement gate (R12) on domains | Connecting a domain now needs `tenants.agreement_signed_at`, operators included. There is no studio screen that sets it yet; for the `test.brsaregistry.com` test the test tenant needs it set. | **Clarence decides how agreements get recorded** |
+| P5-7 | Who downloads the settings file | Operators only, because it lists real setting names that include host company names (R7). Owners see the checklist. | Default |
+| P5-8 | SSL wait | One HTTPS request to the owner's name once the host says it's pointed; live only when the certificate is valid. | Default |
+| P5-9 | Settings for domains (names only) | `VERCEL_API_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_BUILDER_PROJECT_ID` (already set for subdomains), optional `VERCEL_PROJECT_DOMAIN_LIMIT`. No new settings in Phase 5b. | Set (Phase 3) |
 
 ## D2 (premium sections) — resolved 2026-11-27
 
