@@ -21,9 +21,9 @@
     "build:site": "node scripts/build-site-css.mjs && node scripts/build-kit-samples.mjs && node scripts/build-site-renderer.mjs"
   },
   "dependencies": {
-    "@sentry/nextjs": "^11.11.0",
-    "@supabase/ssr": "0.10.3",
-    "@supabase/supabase-js": "2.105.4",
+    "@sentry/nextjs": "^11.21.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "@yakini/abuse": "*",
     "@yakini/ai": "*",
     "@yakini/brand": "*",
@@ -33,23 +33,23 @@
     "@yakini/sections": "*",
     "@yakini/site-schema": "*",
     "@yakini/visits": "*",
-    "next": "16.4.6",
-    "posthog-js": "^1.454.0",
+    "next": "^16.4.6",
+    "posthog-js": "^1.456.2",
     "qrcode": "^1.5.4",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "server-only": "^0.0.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "subset-font": "^2.9.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "^1.65.1",
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20",
-    "@types/qrcode": "^1.5.5",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "esbuild": "0.28.2",
@@ -57,6 +57,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
