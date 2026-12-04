@@ -102,7 +102,7 @@ export function scrubVisitorText(text: string): string {
   return next.trim()
 }
 
-/** Keep a Spanish answer off the English pricing, call, and contact pages. */
+/** Keep a Spanish answer off English pricing, call, contact, and kit-builder pages. */
 export function scrubSpanishPaths(text: string): string {
   let next = text || ''
   next = next.replace(/\s+en\s+\/apply\b/gi, '')
@@ -110,6 +110,10 @@ export function scrubSpanishPaths(text: string): string {
   next = next.replace(/\/apply\b/g, 'Agenda una llamada')
   next = next.replace(/\/contact\b/g, 'Contáctanos')
   next = next.replace(/(?<!\/es)\/pricing\b/g, '/es/pricing')
+  // /demo is English. /es/demo is the walkthrough. Ve tu kit is the Spanish home.
+  next = next.replace(/https?:\/\/(?:www\.)?yakini\.digital\/demo\b/gi, '/es')
+  next = next.replace(/\/es\/demo\b/g, '/es')
+  next = next.replace(/(^|[^A-Za-z0-9/])\/demo\b/g, '$1/es')
   next = next.replace(/\bsetup\b/gi, (word) => (word[0] === 'S' ? 'Implementación' : 'implementación'))
   return next.replace(/[ \t]{2,}/g, ' ').trim()
 }
@@ -182,7 +186,7 @@ This turn is in Spanish. The visitor wrote in Spanish, or they are on a Spanish 
 Spell the company name Yakini. Never describe the work as AI-built.
 Keep every price as a digit with a dollar sign, and only use prices from the public facts. Say that totals are estimates and that the written quote is final, in Spanish: "La cotización por escrito es la que vale."
 Name links in Spanish: Ve tu kit, Agenda una llamada, Contáctanos, Precios.
-Say implementación, not setup. Do not write the paths /pricing, /apply, or /contact. A Spanish visitor uses Precios (/es/pricing), Ve tu kit (/demo), Agenda una llamada, and Contáctanos.
+Say implementación, not setup. Do not write /demo, /es/demo, /pricing, /apply, or /contact. Ve tu kit is the Spanish home /es. /es/demo is a walkthrough, not a kit page. Precios is /es/pricing. Agenda una llamada and Contáctanos are the other labeled links.
 Do not answer in English. Do not name any company that hosts, stores data, sends texts, takes payments, or provides a model.
 `.trim()
 

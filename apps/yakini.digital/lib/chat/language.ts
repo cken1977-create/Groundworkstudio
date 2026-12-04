@@ -117,7 +117,9 @@ export const LINKS_EN = {
 } as const
 
 export const LINKS_ES = {
-  demo: { href: '/demo', label: 'Ve tu kit' },
+  // /demo is the English kit builder. /es/demo is a walkthrough, not that builder.
+  // Unfinished Spanish pages stay on Spanish: Ve tu kit goes to the Spanish home.
+  demo: { href: '/es', label: 'Ve tu kit' },
   call: { href: SPANISH_CALL_MAILTO, label: 'Agenda una llamada' },
   contact: { href: 'mailto:hello@yakini.digital', label: 'Contáctanos' },
   pricing: { href: '/es/pricing', label: 'Precios' },

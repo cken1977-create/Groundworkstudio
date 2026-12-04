@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { fallbackAnswer } from './knowledge'
 import {
+  LINKS_EN,
+  LINKS_ES,
   coerceReply,
   messageLooksSpanish,
   resolveChatLocale,
@@ -65,6 +67,17 @@ describe('coerceReply', () => {
   it('keeps an English model reply on an English turn', () => {
     const model = 'Of course — Yakini setup starts at $299.'
     assert.equal(coerceReply(model, 'fallback', 'en'), model)
+  })
+})
+
+describe('chat link targets', () => {
+  it('sends Spanish Ve tu kit to the Spanish home and English See your kit to /demo', () => {
+    assert.equal(LINKS_ES.demo.href, '/es')
+    assert.equal(LINKS_ES.demo.label, 'Ve tu kit')
+    assert.notEqual(LINKS_ES.demo.href, '/demo')
+    assert.notEqual(LINKS_ES.demo.href, '/es/demo')
+    assert.equal(LINKS_EN.demo.href, '/demo')
+    assert.equal(LINKS_EN.demo.label, 'See your kit')
   })
 })
 
