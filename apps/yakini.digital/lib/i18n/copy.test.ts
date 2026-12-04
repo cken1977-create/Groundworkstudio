@@ -32,4 +32,10 @@ describe('customer-facing Spanish copy', () => {
       }
     }
   })
+
+  it('does not show a pending native-review disclaimer', () => {
+    const corpus = [...stringsFrom(shellCopy('es')), ...stringsFrom(shellCopy('en'))].join('\n')
+    assert.doesNotMatch(corpus, /revisión nativa/i)
+    assert.doesNotMatch(corpus, /pending a native review/i)
+  })
 })

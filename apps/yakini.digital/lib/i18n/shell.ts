@@ -1,7 +1,6 @@
 import type { Locale } from './locale'
 
 const en = {
-  reviewPending: 'Spanish copy is pending a native review.',
   switchToEs: 'Español',
   switchToEn: 'English',
   switchLabel: 'Language',
@@ -66,7 +65,6 @@ const en = {
 export type ShellCopy = typeof en
 
 const es: ShellCopy = {
-  reviewPending: 'El texto en español está pendiente de una revisión nativa.',
   switchToEs: 'Español',
   switchToEn: 'English',
   switchLabel: 'Idioma',

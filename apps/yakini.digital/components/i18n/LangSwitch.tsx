@@ -30,15 +30,3 @@ export function LangSwitch({ className = '' }: { className?: string }) {
     </a>
   )
 }
-
-export function ReviewPendingNote() {
-  const path = usePathname() || '/'
-  if (localeFromPath(path) !== 'es') return null
-  // Visible only in a way that does not clutter the public page: announced to
-  // assistive tech and marked for the team. A native reviewer will be named later.
-  return (
-    <p className="yk-review-pending" data-review="pending-native-review">
-      {shellCopy('es').reviewPending}
-    </p>
-  )
-}

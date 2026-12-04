@@ -9,7 +9,7 @@ import { OrganizationJsonLd } from '@/components/OrganizationJsonLd'
 import { ChatWidget } from '@/components/chat/ChatWidget'
 import { localeFromPath, localizeAbsolute, localizePath, stripLocale } from '@/lib/i18n/locale'
 import { shellCopy } from '@/lib/i18n/shell'
-import { LangSwitch, ReviewPendingNote } from '@/components/i18n/LangSwitch'
+import { LangSwitch } from '@/components/i18n/LangSwitch'
 import { LanguageSuggest } from '@/components/i18n/LanguageSuggest'
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -198,7 +198,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="yk-footer-bottom">
             <span>{t.legal} · <a href={href('/terms')}>{t.terms}</a> · <a href={href('/privacy')}>{t.privacy}</a></span>
             <span>{t.ecosystem}</span>
-            <ReviewPendingNote />
           </div>
         </div>
       </footer>
@@ -332,9 +331,6 @@ const GLOBAL_CSS = `
     padding: 7px 12px; white-space: nowrap;
   }
   .yk-lang:hover { color: var(--gold); border-color: var(--gold); }
-  .yk-review-pending {
-    width: 100%; margin: 0; font-size: 11px; letter-spacing: 0.02em; color: var(--muted);
-  }
   .yk-lang-suggest {
     position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 120;
   }
