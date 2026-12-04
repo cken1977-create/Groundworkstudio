@@ -3,10 +3,11 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Portal-first site (Oct 22 2026). Retired pages redirect permanently (308).
 // /food-trucks is retired with no redirect: it 404s like any unknown path.
-const PORTAL_SIGN_IN = "https://portal.yakini.digital/enter";
+const PORTAL_ORIGIN = (process.env.PORTAL_ORIGIN || process.env.NEXT_PUBLIC_PORTAL_ORIGIN || "https://portal.yakini.digital").replace(/\/$/, "");
+const PORTAL_SIGN_IN = `${PORTAL_ORIGIN}/enter`;
 // Nov 10 2026 (Clarence approved): v2 immersive site with the valley film opening.
 // Roll back by setting this back to "https://yakini-immersive-concept.vercel.app" (or Instant Rollback in Vercel).
-const IMMERSIVE_ORIGIN = "https://yakini-immersive-v2.vercel.app";
+const IMMERSIVE_ORIGIN = (process.env.IMMERSIVE_ORIGIN || "https://yakini-immersive-v2.vercel.app").replace(/\/$/, "");
 
 // /watch videos stream from the public video store. This header only limits
 // where video and audio may load from on those pages; nothing else changes.
@@ -31,6 +32,10 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: "/", destination: `${IMMERSIVE_ORIGIN}/` },
+        { source: "/es", destination: `${IMMERSIVE_ORIGIN}/es` },
+        { source: "/es/", destination: `${IMMERSIVE_ORIGIN}/es/` },
+        { source: "/es/demo", destination: `${IMMERSIVE_ORIGIN}/es/demo` },
+        { source: "/es/demo/", destination: `${IMMERSIVE_ORIGIN}/es/demo/` },
         { source: "/assets/:path*", destination: `${IMMERSIVE_ORIGIN}/assets/:path*` },
         { source: "/audio/:path*", destination: `${IMMERSIVE_ORIGIN}/audio/:path*` },
         { source: "/rooms/:path*", destination: `${IMMERSIVE_ORIGIN}/rooms/:path*` },
@@ -47,7 +52,9 @@ const nextConfig: NextConfig = {
     return [
       // Nov 20 2026: the Terms of Service live with the portal (one source of truth). Temporary (307)
       // so a dedicated yakini.digital/terms page can replace it later without stale browser caches.
-      { source: "/terms", destination: "https://portal.yakini.digital/terms", permanent: false },
+      { source: "/terms", destination: `${PORTAL_ORIGIN}/terms`, permanent: false },
+      { source: "/es/terms", destination: `${PORTAL_ORIGIN}/es/terms`, permanent: false },
+      { source: "/es/privacy", destination: "/privacy?lang=es", permanent: false },
       { source: "/platforms", destination: "/custom-builds", permanent: true },
       { source: "/platforms/:path*", destination: "/custom-builds", permanent: true },
       { source: "/intelligence", destination: "/portal#portal", permanent: true },

@@ -7,6 +7,10 @@ import { BUILD_URL, DEMO_URL, PORTAL_LOGIN_URL } from '@/lib/pricing'
 import { SOCIAL_LINKS } from '@/lib/organization'
 import { OrganizationJsonLd } from '@/components/OrganizationJsonLd'
 import { ChatWidget } from '@/components/chat/ChatWidget'
+import { localeFromPath, localizeAbsolute, localizePath, stripLocale } from '@/lib/i18n/locale'
+import { shellCopy } from '@/lib/i18n/shell'
+import { LangSwitch } from '@/components/i18n/LangSwitch'
+import { LanguageSuggest } from '@/components/i18n/LanguageSuggest'
 
 // ═════════════════════════════════════════════════════════════════════════
 // YAKINI SITE SHELL: header, mobile menu and footer for every page.
@@ -16,6 +20,18 @@ import { ChatWidget } from '@/components/chat/ChatWidget'
 
 // Nov 9 2026 home makeover: / is the immersive walkthrough; every other page wears its look
 // (night navy, gold Y mark, lime accents, a photoreal room behind each page header).
+export const NAV_HREFS = [
+  { href: '/portal', key: 'portal' },
+  { href: '/pricing', key: 'pricing' },
+  { href: DEMO_URL, key: 'demo' },
+  { href: '/how-it-works', key: 'how' },
+  { href: '/custom-builds', key: 'custom' },
+  { href: '/watch', key: 'watch' },
+  { href: '/about', key: 'about' },
+  { href: '/contact', key: 'contact' },
+] as const
+
+/** @deprecated use NAV_HREFS; labels now follow the page language. */
 export const NAV_LINKS = [
   { href: '/portal', label: 'The portal' },
   { href: '/pricing', label: 'Pricing' },
@@ -33,7 +49,8 @@ const ROOM_FOR_PATH: [string, string][] = [
   ['/apply', 'foodtruck'], ['/contact', 'foodtruck'], ['/watch', 'realestate'], ['/portal', 'grower'],
 ]
 function roomFor(path: string) {
-  const hit = ROOM_FOR_PATH.find(([p]) => path === p || path.startsWith(p + '/'))
+  const bare = stripLocale(path)
+  const hit = ROOM_FOR_PATH.find(([p]) => bare === p || bare.startsWith(p + '/'))
   return `/art/rooms/${hit ? hit[1] : 'landlord'}.jpg`
 }
 
@@ -48,9 +65,9 @@ function YMark({ size = 30 }: { size?: number }) {
 
 export const TAGLINE = 'SET UP WITH YOU · HERE TO STAY'
 
-export function BrandMark() {
+export function BrandMark({ home = '/' }: { home?: string }) {
   return (
-    <Link href="/" className="yk-brand" aria-label="Yakini home">
+    <Link href={home} className="yk-brand" aria-label="Yakini home">
       {/* The Yakini logo, white + blue refresh (/yakini-lockup-blue.svg). The original gold
           lockup (/yakini-lockup.jpg) stays in the repo, unused here. */}
       {/* Same gold Y mark and wordmark as the immersive home page. The blue lockup
@@ -74,6 +91,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   const close = () => setMenuOpen(false)
   const path = usePathname() || '/'
+  const locale = localeFromPath(path)
+  const t = shellCopy(locale)
+  const href = (p: string) => localizePath(p, locale)
+  const portalLogin = localizeAbsolute(PORTAL_LOGIN_URL, locale)
+  const build = href(BUILD_URL)
+  const demo = href(DEMO_URL)
+  const home = href('/')
+  const nav = NAV_HREFS.map((l) => ({ href: href(l.href), label: t.nav[l.key], current: stripLocale(path) === l.href || path === href(l.href) }))
 
   return (
     <>
@@ -83,22 +108,23 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <nav className={`yk-nav ${scrolled || menuOpen ? 'scrolled' : ''}`}>
         <div className="yk-nav-inner">
-          <BrandMark />
+          <BrandMark home={home} />
           <div className="yk-nav-center">
-            {NAV_LINKS.map((l) => (
-              <a key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+            {nav.map((l) => (
+              <a key={l.href} href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>
             ))}
           </div>
           <div className="yk-nav-right">
-            <a href={PORTAL_LOGIN_URL} className="yk-nav-signin">Sign in</a>
-            <a href={BUILD_URL} className="yk-nav-cta">
-              <span>Start</span>
+            <LangSwitch />
+            <a href={portalLogin} className="yk-nav-signin">{t.signIn}</a>
+            <a href={build} className="yk-nav-cta">
+              <span>{t.start}</span>
               <span className="yk-nav-cta-arrow">→</span>
             </a>
             <button
               className={`yk-burger ${menuOpen ? 'open' : ''}`}
               onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? t.closeMenu : t.openMenu}
               aria-expanded={menuOpen}
             >
               <span /><span /><span />
@@ -110,16 +136,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {menuOpen && (
         <div className="yk-mobile-menu">
           <div className="yk-mobile-actions">
-            <a href={BUILD_URL} className="yk-mobile-start" onClick={close}>Start your setup →</a>
-            <a href={DEMO_URL} className="yk-mobile-signin" onClick={close}>See your kit, free</a>
-            <a href={PORTAL_LOGIN_URL} className="yk-mobile-signin" onClick={close}>Sign in to your portal</a>
+            <a href={build} className="yk-mobile-start" onClick={close}>{t.startSetup}</a>
+            <a href={demo} className="yk-mobile-signin" onClick={close}>{t.seeKitFree}</a>
+            <a href={portalLogin} className="yk-mobile-signin" onClick={close}>{t.signInPortal}</a>
           </div>
-          <a href="/" onClick={close}>Walk through Yakini</a>
-          {NAV_LINKS.map((l) => (
+          <LangSwitch />
+          <a href={home} onClick={close}>{t.walkThrough}</a>
+          {nav.map((l) => (
             <a key={l.href} href={l.href} onClick={close}>{l.label}</a>
           ))}
-          <a href="/class" onClick={close}>Free class</a>
-          <a href="/apply" onClick={close}>Book a call</a>
+          <a href={href('/class')} onClick={close}>{t.freeClass}</a>
+          <a href={href('/apply')} onClick={close}>{t.bookCall}</a>
         </div>
       )}
 
@@ -129,54 +156,55 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="yk-section-inner">
           <div className="yk-footer-grid">
             <div className="yk-footer-brand">
-              <BrandMark />
-              <p className="yk-footer-tag">Your business portal, set up with you. And we stay.</p>
-              <a href={BUILD_URL} className="yk-footer-start">Start your setup →</a>
+              <BrandMark home={home} />
+              <p className="yk-footer-tag">{t.footerTag}</p>
+              <a href={build} className="yk-footer-start">{t.startSetup}</a>
             </div>
             <div className="yk-footer-col">
-              <h6>Portal</h6>
-              <a href={BUILD_URL}>Start your setup</a>
-              <a href={DEMO_URL}>See your kit</a>
-              <a href={PORTAL_LOGIN_URL}>Sign in</a>
-              <a href="/portal">The portal</a>
-              <a href="/pricing">Plans</a>
-              <a href="/how-it-works">How it works</a>
-              <Link href="/watch">Watch it work</Link>
-              <a href="/class">Free class</a>
+              <h6>{t.colPortal}</h6>
+              <a href={build}>{t.startSetupPlain}</a>
+              <a href={demo}>{t.seeKit}</a>
+              <a href={portalLogin}>{t.signIn}</a>
+              <a href={href('/portal')}>{t.thePortal}</a>
+              <a href={href('/pricing')}>{t.plans}</a>
+              <a href={href('/how-it-works')}>{t.howItWorks}</a>
+              <Link href={href('/watch')}>{t.watchItWork}</Link>
+              <a href={href('/class')}>{t.freeClass}</a>
             </div>
             <div className="yk-footer-col">
-              <h6>Custom builds</h6>
-              <a href="/custom-builds">What we build</a>
-              <a href="/apply?tier=partner">Book a call</a>
-              <h6 className="yk-footer-h6-gap">Company</h6>
-              <a href="/">Walk through Yakini</a>
-              <a href="/about">About</a>
-              <a href="https://brsafoundation.org" target="_blank" rel="noopener">BRSA Foundation</a>
+              <h6>{t.colCustom}</h6>
+              <a href={href('/custom-builds')}>{t.whatWeBuild}</a>
+              <a href={href('/apply?tier=partner')}>{t.bookCall}</a>
+              <h6 className="yk-footer-h6-gap">{t.colCompany}</h6>
+              <a href={home}>{t.walkThrough}</a>
+              <a href={href('/about')}>{t.about}</a>
+              <a href="https://brsafoundation.org" target="_blank" rel="noopener">{t.foundation}</a>
             </div>
             <div className="yk-footer-col">
-              <h6>Contact</h6>
-              <a href="/contact">Contact us</a>
-              <a href="tel:+13466232199">Office · 1 (346) 623-2199</a>
-              <a href="tel:+13466264948">Executive · 1 (346) 626-4948</a>
+              <h6>{t.colContact}</h6>
+              <a href={href('/contact')}>{t.contactUs}</a>
+              <a href="tel:+13466232199">{t.office}</a>
+              <a href="tel:+13466264948">{t.executive}</a>
               <a href="mailto:hello@yakini.digital">hello@yakini.digital</a>
               <a href="mailto:admin@yakini.digital">admin@yakini.digital</a>
-              <h6 className="yk-footer-h6-gap">Follow Yakini</h6>
+              <h6 className="yk-footer-h6-gap">{t.follow}</h6>
               <div className="yk-footer-social">
                 {SOCIAL_LINKS.map((s) => (
-                  <a key={s.id} href={s.href} target="_blank" rel="noopener me" aria-label={`Yakini Digital on ${s.label}`}>{s.label}</a>
+                  <a key={s.id} href={s.href} target="_blank" rel="noopener me" aria-label={t.socialAria(s.label)}>{s.label}</a>
                 ))}
               </div>
             </div>
           </div>
           <div className="yk-footer-bottom">
-            <span>© 2026 BRSA Holdings, Inc. All rights reserved. · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
-            <span>YAKINI is part of the BRSA ecosystem · Albuquerque, New Mexico</span>
+            <span>{t.legal} · <a href={href('/terms')}>{t.terms}</a> · <a href={href('/privacy')}>{t.privacy}</a></span>
+            <span>{t.ecosystem}</span>
           </div>
         </div>
       </footer>
       <style>{THEME_CSS}</style>
       <OrganizationJsonLd />
       <ChatWidget />
+      <LanguageSuggest />
     </>
   )
 }
@@ -297,6 +325,31 @@ const GLOBAL_CSS = `
   }
   .yk-nav-center a:hover { color: var(--cream); }
   .yk-nav-right { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+  .yk-lang {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(244,247,255,0.82); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 12px; white-space: nowrap;
+  }
+  .yk-lang:hover { color: var(--gold); border-color: var(--gold); }
+  .yk-lang-suggest {
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 120;
+  }
+  .yk-lang-suggest-inner {
+    max-width: 560px; margin: 0 auto; padding: 16px 18px;
+    background: #0B1437; color: #F4F7FF; border: 1px solid rgba(198,244,50,0.35);
+    border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .yk-lang-suggest-inner p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  .yk-lang-suggest-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .yk-lang-suggest-cta {
+    display: inline-flex; align-items: center; padding: 10px 16px; border-radius: 999px;
+    background: #C6F432; color: #0B1437; font-weight: 600; font-size: 14px;
+  }
+  .yk-lang-suggest-no {
+    background: transparent; color: #F4F7FF; border: 1px solid rgba(244,247,255,0.3);
+    border-radius: 999px; padding: 10px 16px; font-size: 14px; cursor: pointer;
+  }
+
   .yk-nav-signin {
     font-size: 13px; font-weight: 500; letter-spacing: 0.02em;
     color: rgba(11,20,55,0.85);
@@ -637,6 +690,8 @@ const THEME_CSS = `
   .yk-nav-center a[aria-current="page"] { color: #C6F432; }
   .yk-nav-center a::after { background: #C6F432 !important; }
   .yk-nav-signin { color: rgba(244,247,255,0.85); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
+  .yk-lang { color: rgba(244,247,255,0.9); border-color: var(--line); }
+  .yk-lang:hover { color: #C6F432; border-color: #C6F432; }
   .yk-nav-cta { border-radius: 999px; background: #C6F432; color: #0B1437; }
   .yk-nav-cta:hover { background: #F4F7FF; color: #0B1437; box-shadow: 0 12px 30px rgba(198,244,50,0.25); }
   .yk-mobile-menu a.yk-mobile-start { border-radius: 999px; background: #C6F432; color: #0B1437; }

@@ -1,5 +1,6 @@
-import { SYSTEM_PROMPT, PUBLIC_FACTS } from './knowledge'
+import { systemPrompt } from './knowledge'
 import type { ChatTurn } from './guard'
+import type { ChatLocale } from './language'
 
 const DEFAULT_MODEL = 'grok-4.20-0309-non-reasoning'
 const CHAT_URL = 'https://api.x.ai/v1/chat/completions'
@@ -18,7 +19,7 @@ function modelName() {
   return (process.env.XAI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL
 }
 
-export async function completeChat(turns: ChatTurn[], timeoutMs = 8000): Promise<string | null> {
+export async function completeChat(turns: ChatTurn[], timeoutMs = 8000, locale: ChatLocale = 'en'): Promise<string | null> {
   if (!hasXaiKey()) return null
   const ac = new AbortController()
   const t = setTimeout(() => ac.abort(), timeoutMs)
@@ -31,7 +32,7 @@ export async function completeChat(turns: ChatTurn[], timeoutMs = 8000): Promise
         temperature: 0.35,
         max_tokens: 280,
         messages: [
-          { role: 'system', content: `${SYSTEM_PROMPT}\n\nPublic facts:\n${PUBLIC_FACTS}` },
+          { role: 'system', content: systemPrompt(locale) },
           ...turns,
         ],
       }),
@@ -49,7 +50,7 @@ export async function completeChat(turns: ChatTurn[], timeoutMs = 8000): Promise
 }
 
 /** Stream tokens as soon as they arrive so the UI can start under a second when the model is warm. */
-export async function* streamChat(turns: ChatTurn[], timeoutMs = 8000): AsyncGenerator<ChatChunk> {
+export async function* streamChat(turns: ChatTurn[], timeoutMs = 8000, locale: ChatLocale = 'en'): AsyncGenerator<ChatChunk> {
   if (!hasXaiKey()) return
   const ac = new AbortController()
   const t = setTimeout(() => ac.abort(), timeoutMs)
@@ -63,7 +64,7 @@ export async function* streamChat(turns: ChatTurn[], timeoutMs = 8000): AsyncGen
         max_tokens: 280,
         stream: true,
         messages: [
-          { role: 'system', content: `${SYSTEM_PROMPT}\n\nPublic facts:\n${PUBLIC_FACTS}` },
+          { role: 'system', content: systemPrompt(locale) },
           ...turns,
         ],
       }),

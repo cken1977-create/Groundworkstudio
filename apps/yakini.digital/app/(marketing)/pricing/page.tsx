@@ -2,33 +2,38 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { SiteShell } from '@/components/SiteShell'
 import { BuildPicker } from '@/components/pricing/BuildPicker'
 import {
   DEMO_URL,
-  ANNUAL_NOTE,
-  DASHBOARD_NOTE,
-  EXTRA_HELP_NOTE,
-  GUIDED_STEPS,
-  HEADLINE,
-  PACKAGE_EXAMPLE,
-  HELP_HOURS_NOTE,
   HOURLY_RATE,
   KITS,
-  KIT_INCLUDES,
-  PASS_THROUGH_NOTE,
-  PITCH,
-  QUOTE_NOTE,
-  REFUND_RULE,
   SETUPS,
   SIZES,
-  STAY_WITH_YOU_NOTE,
-  TUTORIAL_NOTE,
   formatUsd,
   moneyLabel,
 } from '@/lib/pricing'
+import { localeFromPath, localizePath } from '@/lib/i18n/locale'
+import {
+  kitDisplayName,
+  moneyLabelEs,
+  pickerCopy,
+  pricingNotes,
+  pricingPageCopy,
+  setupDisplay,
+  sizeCapacity,
+  sizeDisplayName,
+  sizeSupport,
+} from '@/lib/i18n/pricing-copy'
 
 export default function PricingPage() {
+  const locale = localeFromPath(usePathname() || '/')
+  const t = pricingPageCopy(locale)
+  const notes = pricingNotes(locale)
+  const [first, ...rest] = notes.headline.split('. ')
+  const headlineRest = rest.join('. ')
+  const demo = localizePath(DEMO_URL, locale)
   return (
     <SiteShell>
       <style>{PAGE_CSS}</style>
@@ -37,65 +42,63 @@ export default function PricingPage() {
         <div className="yk-page-header-inner">
           <div className="yk-eyebrow">
             <span className="yk-eyebrow-dot" />
-            <span>PRICING · BUILD YOUR KIT</span>
+            <span>{t.eyebrow}</span>
           </div>
           <h1 className="yk-page-h1">
-            {HEADLINE.split('.')[0]}.
+            {first}.
             <br />
-            <span className="yk-gold">{HEADLINE.split('. ')[1]}</span>
+            <span className="yk-gold">{headlineRest}</span>
           </h1>
-          <p className="yk-page-sub">{PITCH}</p>
-          <p className="pr-lead">{PACKAGE_EXAMPLE}</p>
+          <p className="yk-page-sub">{notes.pitch}</p>
+          <p className="pr-lead">{notes.packageExample}</p>
           <div className="pn-hero-ctas">
-            <a href="#build" className="pr-tier-cta pr-cta-featured"><span>Build my estimate</span><span className="yk-btn-arrow">→</span></a>
-            <a href={DEMO_URL} className="pr-tier-cta"><span>See a free demo of your kit</span></a>
+            <a href="#build" className="pr-tier-cta pr-cta-featured"><span>{t.ctaEstimate}</span><span className="yk-btn-arrow">→</span></a>
+            <a href={demo} className="pr-tier-cta"><span>{t.ctaDemo}</span></a>
           </div>
         </div>
       </header>
 
       <section id="build" className="yk-section pr-build">
         <div className="yk-section-inner">
-          <div className="yk-section-tag"><span className="yk-num">01</span><span>Build your estimate</span></div>
-          <h2 className="yk-section-h2">Choose a kit, a size, and the services you want.</h2>
-          <p className="pr-lead">{QUOTE_NOTE} Work beyond the included time is ${HOURLY_RATE} an hour, and must be approved first.</p>
+          <div className="yk-section-tag"><span className="yk-num">01</span><span>{t.tagBuild}</span></div>
+          <h2 className="yk-section-h2">{t.h2Build}</h2>
+          <p className="pr-lead">{notes.quoteNote} {t.beyondIncluded(HOURLY_RATE)}</p>
           <BuildPicker />
         </div>
       </section>
 
       <section id="includes" className="yk-section">
         <div className="yk-section-inner">
-          <div className="yk-section-tag"><span className="yk-num">02</span><span>What’s in a kit</span></div>
-          <h2 className="yk-section-h2">The owner and staff dashboard is included in every monthly kit price.</h2>
-          <p className="pr-lead">{DASHBOARD_NOTE} {TUTORIAL_NOTE}</p>
+          <div className="yk-section-tag"><span className="yk-num">02</span><span>{t.tagIncludes}</span></div>
+          <h2 className="yk-section-h2">{t.h2Includes}</h2>
+          <p className="pr-lead">{notes.dashboardNote} {notes.tutorialNote}</p>
           <ul className="pr-includes">
-            {KIT_INCLUDES.map((item) => <li key={item}>{item}</li>)}
+            {notes.includes.map((item) => <li key={item}>{item}</li>)}
           </ul>
-          <p className="pr-lead">{HELP_HOURS_NOTE} {EXTRA_HELP_NOTE}</p>
+          <p className="pr-lead">{notes.helpHours} {notes.extraHelp}</p>
         </div>
       </section>
 
       <section id="plans" className="yk-section">
         <div className="yk-section-inner">
-          <div className="yk-section-tag"><span className="yk-num">03</span><span>Monthly kit prices</span></div>
-          <h2 className="yk-section-h2">Priced by the kind of business, and by size.</h2>
-          <p className="pr-lead"><strong>{STAY_WITH_YOU_NOTE}</strong></p>
-          <p className="pr-lead">{ANNUAL_NOTE} Cannabis, home healthcare, and reentry are quote-only. Home healthcare and reentry are not sold until those kits are built.</p>
+          <div className="yk-section-tag"><span className="yk-num">03</span><span>{t.tagPlans}</span></div>
+          <h2 className="yk-section-h2">{t.h2Plans}</h2>
+          <p className="pr-lead"><strong>{notes.stayWithYou}</strong></p>
+          <p className="pr-lead">{notes.annualNote} {t.quoteOnly}</p>
           <div className="pr-table-wrap">
             <table className="pr-table">
               <thead>
                 <tr>
-                  <th>Kit</th>
-                  <th>Small</th>
-                  <th>Growing</th>
-                  <th>Larger</th>
+                  <th>{t.thKit}</th>
+                  {SIZES.map((size) => <th key={size.id}>{sizeDisplayName(size.id, size.name, locale)}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {KITS.map((kit) => (
                   <tr key={kit.id}>
-                    <td>{kit.name}</td>
+                    <td>{kitDisplayName(kit, locale)}</td>
                     {SIZES.map((size) => (
-                      <td key={size.id}>{moneyLabel(kit.monthly[size.id], '/mo')}</td>
+                      <td key={size.id}>{locale === 'es' ? moneyLabelEs(kit.monthly[size.id], pickerCopy(locale), pickerCopy(locale).perMo) : moneyLabel(kit.monthly[size.id], '/mo')}</td>
                     ))}
                   </tr>
                 ))}
@@ -107,37 +110,37 @@ export default function PricingPage() {
 
       <section id="limits" className="yk-section">
         <div className="yk-section-inner">
-          <div className="yk-section-tag"><span className="yk-num">04</span><span>Size limits</span></div>
-          <h2 className="yk-section-h2">Staff logins, capacity, and support for each size.</h2>
+          <div className="yk-section-tag"><span className="yk-num">04</span><span>{t.tagLimits}</span></div>
+          <h2 className="yk-section-h2">{t.h2Limits}</h2>
           <div className="pr-table-wrap">
             <table className="pr-table">
               <thead>
                 <tr>
-                  <th>Limit</th>
-                  {SIZES.map((size) => <th key={size.id}>{size.name}</th>)}
-                  <th>Past the limit</th>
+                  <th>{t.thLimit}</th>
+                  {SIZES.map((size) => <th key={size.id}>{sizeDisplayName(size.id, size.name, locale)}</th>)}
+                  <th>{t.thPast}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Staff logins</td>
+                  <td>{t.rowLogins}</td>
                   {SIZES.map((s) => <td key={s.id}>{s.seats}</td>)}
-                  <td>$15 per extra login, per month</td>
+                  <td>{t.pastLogin}</td>
                 </tr>
                 <tr>
-                  <td>Capacity</td>
-                  {SIZES.map((s) => <td key={s.id}>{s.capacity}</td>)}
-                  <td>Past Larger is a custom quote</td>
+                  <td>{t.rowCapacity}</td>
+                  {SIZES.map((s) => <td key={s.id}>{sizeCapacity(s.id, s.capacity, locale)}</td>)}
+                  <td>{t.pastCapacity}</td>
                 </tr>
                 <tr>
-                  <td>Support</td>
-                  {SIZES.map((s) => <td key={s.id}>{s.support}</td>)}
-                  <td>Beyond included time: ${HOURLY_RATE}/hr, approved first</td>
+                  <td>{t.rowSupport}</td>
+                  {SIZES.map((s) => <td key={s.id}>{sizeSupport(s.id, s.support, locale)}</td>)}
+                  <td>{t.pastSupport(HOURLY_RATE)}</td>
                 </tr>
                 <tr>
-                  <td>Texting volume the plan is sized for</td>
-                  {SIZES.map((s) => <td key={s.id}>{s.texts.toLocaleString('en-US')} segments</td>)}
-                  <td>You pay your texting provider directly for every text. If you regularly need more volume, a separate Yakini texting management fee can be quoted. Yakini does not mark up the provider bill.</td>
+                  <td>{t.rowTexts}</td>
+                  {SIZES.map((s) => <td key={s.id}>{t.segments(s.texts)}</td>)}
+                  <td>{t.pastTexts}</td>
                 </tr>
               </tbody>
             </table>
@@ -147,26 +150,29 @@ export default function PricingPage() {
 
       <section id="setup" className="yk-section">
         <div className="yk-section-inner">
-          <div className="yk-section-tag"><span className="yk-num">05</span><span>Setup</span></div>
-          <h2 className="yk-section-h2">Setup from {formatUsd(299)}, with the final level confirmed in writing.</h2>
+          <div className="yk-section-tag"><span className="yk-num">05</span><span>{t.tagSetup}</span></div>
+          <h2 className="yk-section-h2">{t.h2Setup(formatUsd(299))}</h2>
           <div className="pr-setups">
-            {SETUPS.map((s) => (
+            {SETUPS.map((s) => {
+              const sx = setupDisplay(s.id, locale)
+              return (
               <article key={s.id}>
-                <h3>{s.name}</h3>
-                <p className="pr-price">{moneyLabel(s.price)}</p>
-                <p>{s.hours}. {s.summary}</p>
+                <h3>{sx?.name ?? s.name}</h3>
+                <p className="pr-price">{locale === 'es' ? moneyLabelEs(s.price, pickerCopy(locale)) : moneyLabel(s.price)}</p>
+                <p>{sx?.hours ?? s.hours}. {sx?.summary ?? s.summary}</p>
               </article>
-            ))}
+              )
+            })}
           </div>
         </div>
       </section>
 
       <section id="how" className="yk-section">
         <div className="yk-section-inner">
-          <div className="yk-section-tag"><span className="yk-num">06</span><span>How it works</span></div>
-          <h2 className="yk-section-h2">Four steps. One real person.</h2>
+          <div className="yk-section-tag"><span className="yk-num">06</span><span>{t.tagHow}</span></div>
+          <h2 className="yk-section-h2">{t.h2How}</h2>
           <ol className="pr-steps">
-            {GUIDED_STEPS.map((step, i) => (
+            {notes.steps.map((step, i) => (
               <li key={step.title}>
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 <h3>{step.title}</h3>
@@ -174,9 +180,9 @@ export default function PricingPage() {
               </li>
             ))}
           </ol>
-          <p className="pr-lead">{PASS_THROUGH_NOTE}</p>
-          <p className="pr-lead">{REFUND_RULE} You can cancel the monthly plan any time.</p>
-          <p className="pr-lead"><Link href="#build">Build your estimate and send it for a quote →</Link> Or <Link href={DEMO_URL}>see a free demo in your brand →</Link></p>
+          <p className="pr-lead">{notes.passThrough}</p>
+          <p className="pr-lead">{notes.refund} {t.cancelAnytime}</p>
+          <p className="pr-lead"><Link href="#build">{t.footerEstimate}</Link> {t.footerOr} <Link href={demo}>{t.footerDemo}</Link></p>
         </div>
       </section>
     </SiteShell>

@@ -4,7 +4,8 @@ import { rateLimited, tooMany } from '@/lib/server/guard'
 import { ASSISTANT } from '@/lib/chat/assistant'
 import { corsHeaders, preflight } from '@/lib/chat/cors'
 import { blocked, cutMessage, sanitizeHistory, type ChatTurn } from '@/lib/chat/guard'
-import { fallbackAnswer, publicOnlyLinks, scrubVisitorText, shouldUseGroundedReply } from '@/lib/chat/knowledge'
+import { fallbackAnswer, publicOnlyLinks, scrubSpanishPaths, scrubVisitorText, shouldUseGroundedReply } from '@/lib/chat/knowledge'
+import { coerceReply, resolveChatLocale } from '@/lib/chat/language'
 import { completeChat, hasXaiKey, streamChat } from '@/lib/chat/xai'
 
 export const runtime = 'nodejs'
@@ -28,15 +29,33 @@ export async function POST(req: NextRequest) {
   const raw = await req.json().catch(() => ({}))
   const message = cutMessage(raw.message ?? raw.text)
   if (!message) return json(req, { error: 'Please type a short question.' }, 400)
+  const locale = resolveChatLocale({
+    message,
+    locale: raw.locale,
+    page: raw.page,
+    referer: req.headers.get('referer'),
+  })
+  const replyBody = (modelText: string | null, source: 'guard' | 'fallback' | 'xai') => {
+    const fb = fallbackAnswer(message, locale)
+    const scrubbed = modelText ? scrubVisitorText(modelText) : ''
+    const localized = locale === 'es' && scrubbed ? scrubSpanishPaths(scrubbed) : scrubbed
+    const text = source === 'guard' ? fb.text : coerceReply(localized, fb.text, locale)
+    const usedModel = source === 'xai' && Boolean(localized) && text === localized
+    return {
+      text,
+      links: publicOnlyLinks(fb.links),
+      source: usedModel ? 'xai' : source === 'guard' ? 'guard' : 'fallback',
+      assistant: ASSISTANT.name,
+      locale,
+    }
+  }
   if (blocked(message)) {
-    const reply = fallbackAnswer(message)
-    return json(req, { text: reply.text, links: publicOnlyLinks(reply.links), source: 'guard', assistant: ASSISTANT.name })
+    return json(req, replyBody(null, 'guard'))
   }
 
   // Kits and "see a demo" must stay on the public no-login map, not a model guess.
   if (shouldUseGroundedReply(message)) {
-    const reply = fallbackAnswer(message)
-    return json(req, { text: reply.text, links: publicOnlyLinks(reply.links), source: 'fallback', assistant: ASSISTANT.name })
+    return json(req, replyBody(null, 'fallback'))
   }
 
   const history = sanitizeHistory(raw.history)
@@ -49,9 +68,20 @@ export async function POST(req: NextRequest) {
       async start(controller) {
         const send = (obj: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`))
         try {
-          send({ type: 'start', assistant: ASSISTANT.name })
+          send({ type: 'start', assistant: ASSISTANT.name, locale })
+          // A Spanish turn waits for the full reply so an English draft is never shown word by word.
+          if (locale === 'es') {
+            let modelText: string | null = null
+            try {
+              modelText = await completeChat(turns, 8000, locale)
+            } catch {
+              modelText = null
+            }
+            send({ type: 'done', ...replyBody(modelText, modelText ? 'xai' : 'fallback') })
+            return
+          }
           let full = ''
-          for await (const chunk of streamChat(turns)) {
+          for await (const chunk of streamChat(turns, 8000, locale)) {
             if (chunk.type === 'token') {
               full += chunk.text
               send({ type: 'token', text: chunk.text })
@@ -59,15 +89,9 @@ export async function POST(req: NextRequest) {
               full = chunk.text
             }
           }
-          if (full.trim()) {
-            send({ type: 'done', text: scrubVisitorText(full.trim()), links: publicOnlyLinks(fallbackAnswer(message).links), source: 'xai' })
-          } else {
-            const fb = fallbackAnswer(message)
-            send({ type: 'done', text: fb.text, links: publicOnlyLinks(fb.links), source: 'fallback' })
-          }
+          send({ type: 'done', ...replyBody(full.trim() ? full : null, full.trim() ? 'xai' : 'fallback') })
         } catch {
-          const fb = fallbackAnswer(message)
-          send({ type: 'done', text: fb.text, links: publicOnlyLinks(fb.links), source: 'fallback' })
+          send({ type: 'done', ...replyBody(null, 'fallback') })
         } finally {
           controller.close()
         }
@@ -81,20 +105,12 @@ export async function POST(req: NextRequest) {
   // Non-streaming clients (and a stream failure) still use the model when a key is present.
   if (hasXaiKey()) {
     try {
-      const text = await completeChat(turns)
-      if (text?.trim()) {
-        return json(req, {
-          text: scrubVisitorText(text.trim()),
-          links: publicOnlyLinks(fallbackAnswer(message).links),
-          source: 'xai',
-          assistant: ASSISTANT.name,
-        })
-      }
+      const text = await completeChat(turns, 8000, locale)
+      if (text?.trim()) return json(req, replyBody(text, 'xai'))
     } catch {
       /* use the grounded fallback below */
     }
   }
 
-  const fb = fallbackAnswer(message)
-  return json(req, { text: fb.text, links: publicOnlyLinks(fb.links), source: 'fallback', assistant: ASSISTANT.name })
+  return json(req, replyBody(null, 'fallback'))
 }

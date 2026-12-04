@@ -27,7 +27,10 @@
         "SQUARE_TOKEN_ENCRYPTION_KEY",
         "SQUARE_BACKFILL_DAYS",
         "CRON_SECRET",
-        "RECEIPT_EXTRACTOR"
+        "RECEIPT_EXTRACTOR",
+        "IMMERSIVE_ORIGIN",
+        "PORTAL_ORIGIN",
+        "NEXT_PUBLIC_PORTAL_ORIGIN"
       ]
     },
     "dev": {

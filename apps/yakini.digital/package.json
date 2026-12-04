@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test lib/demo/*.test.ts"
+    "test": "tsx --test lib/demo/*.test.ts lib/i18n/*.test.ts lib/chat/*.test.ts"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.11.0",
