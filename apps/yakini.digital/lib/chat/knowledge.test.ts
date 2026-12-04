@@ -8,6 +8,7 @@ import {
   KIT_TOURS,
   looksLikeInjection,
   publicOnlyLinks,
+  scrubSpanishPaths,
   scrubVisitorText,
   shouldUseGroundedReply,
   systemPrompt,
@@ -177,6 +178,15 @@ describe('public link guard', () => {
       ]).map((l) => l.href),
       ['/demo'],
     )
+  })
+
+  it('keeps a Spanish model answer off English pricing and call paths', () => {
+    const cleaned = scrubSpanishPaths('Claro, ve a /pricing o agenda una llamada en /apply. Desde $299 de setup.')
+    assert.match(cleaned, /\/es\/pricing/)
+    assert.doesNotMatch(cleaned, /(?<!\/es)\/pricing/)
+    assert.doesNotMatch(cleaned, /\/apply/)
+    assert.match(cleaned, /implementación/)
+    assert.doesNotMatch(cleaned, /\bsetup\b/i)
   })
 
   it('scrubs portal and login language from model text', () => {

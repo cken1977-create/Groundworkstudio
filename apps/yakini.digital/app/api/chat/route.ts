@@ -4,7 +4,7 @@ import { rateLimited, tooMany } from '@/lib/server/guard'
 import { ASSISTANT } from '@/lib/chat/assistant'
 import { corsHeaders, preflight } from '@/lib/chat/cors'
 import { blocked, cutMessage, sanitizeHistory, type ChatTurn } from '@/lib/chat/guard'
-import { fallbackAnswer, publicOnlyLinks, scrubVisitorText, shouldUseGroundedReply } from '@/lib/chat/knowledge'
+import { fallbackAnswer, publicOnlyLinks, scrubSpanishPaths, scrubVisitorText, shouldUseGroundedReply } from '@/lib/chat/knowledge'
 import { coerceReply, resolveChatLocale } from '@/lib/chat/language'
 import { completeChat, hasXaiKey, streamChat } from '@/lib/chat/xai'
 
@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
   const replyBody = (modelText: string | null, source: 'guard' | 'fallback' | 'xai') => {
     const fb = fallbackAnswer(message, locale)
     const scrubbed = modelText ? scrubVisitorText(modelText) : ''
-    const text = source === 'guard' ? fb.text : coerceReply(scrubbed, fb.text, locale)
-    const usedModel = source === 'xai' && Boolean(scrubbed) && text === scrubbed
+    const localized = locale === 'es' && scrubbed ? scrubSpanishPaths(scrubbed) : scrubbed
+    const text = source === 'guard' ? fb.text : coerceReply(localized, fb.text, locale)
+    const usedModel = source === 'xai' && Boolean(localized) && text === localized
     return {
       text,
       links: publicOnlyLinks(fb.links),

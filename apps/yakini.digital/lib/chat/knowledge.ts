@@ -102,6 +102,18 @@ export function scrubVisitorText(text: string): string {
   return next.trim()
 }
 
+/** Keep a Spanish answer off the English pricing, call, and contact pages. */
+export function scrubSpanishPaths(text: string): string {
+  let next = text || ''
+  next = next.replace(/\s+en\s+\/apply\b/gi, '')
+  next = next.replace(/\s+en\s+\/contact\b/gi, '')
+  next = next.replace(/\/apply\b/g, 'Agenda una llamada')
+  next = next.replace(/\/contact\b/g, 'Contáctanos')
+  next = next.replace(/(?<!\/es)\/pricing\b/g, '/es/pricing')
+  next = next.replace(/\bsetup\b/gi, (word) => (word[0] === 'S' ? 'Implementación' : 'implementación'))
+  return next.replace(/[ \t]{2,}/g, ' ').trim()
+}
+
 export const PUBLIC_FACTS = `
 Yakini (spelled Y-A-K-I-N-I) is Yakini Digital. A real Yakini person sets up your portal with you, then stays with you after go-live, with a help desk you can reach any time.
 
@@ -170,6 +182,7 @@ This turn is in Spanish. The visitor wrote in Spanish, or they are on a Spanish 
 Spell the company name Yakini. Never describe the work as AI-built.
 Keep every price as a digit with a dollar sign, and only use prices from the public facts. Say that totals are estimates and that the written quote is final, in Spanish: "La cotización por escrito es la que vale."
 Name links in Spanish: Ve tu kit, Agenda una llamada, Contáctanos, Precios.
+Say implementación, not setup. Do not write the paths /pricing, /apply, or /contact. A Spanish visitor uses Precios (/es/pricing), Ve tu kit (/demo), Agenda una llamada, and Contáctanos.
 Do not answer in English. Do not name any company that hosts, stores data, sends texts, takes payments, or provides a model.
 `.trim()
 
