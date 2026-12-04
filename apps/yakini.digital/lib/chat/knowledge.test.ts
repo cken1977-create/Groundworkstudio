@@ -10,6 +10,7 @@ import {
   publicOnlyLinks,
   scrubVisitorText,
   shouldUseGroundedReply,
+  systemPrompt,
 } from './knowledge'
 
 function assertPublicLinks(links: { href: string; label: string }[]) {
@@ -86,6 +87,58 @@ describe('fallbackAnswer', () => {
     assertNoAuthTalk(reply.text)
   })
 
+  it('answers a Spanish pricing question in Spanish with Spanish link labels', () => {
+    const reply = fallbackAnswer('¿Cuánto cuesta Yakini?')
+    assert.match(reply.text, /Implementación desde \$299/)
+    assert.match(reply.text, /\$149/)
+    assert.match(reply.text, /cotización por escrito es la que vale/i)
+    assert.doesNotMatch(reply.text, /Of course|Setup from/)
+    assert.doesNotMatch(reply.text, /supabase|vercel|stripe|twilio|elevenlabs|xai|ai-built/i)
+    assert.ok(reply.links.some((l) => l.label === 'Precios' && l.href === '/es/pricing'))
+    assert.ok(reply.links.some((l) => l.label === 'Ve tu kit' && l.href === '/demo'))
+    assert.ok(reply.links.some((l) => l.label === 'Agenda una llamada' && l.href.startsWith('mailto:clarence@yakini.digital')))
+    assert.ok(reply.links.every((l) => !/^(Book a call|Contact us|See your kit|Pricing)$/.test(l.label)))
+    assertPublicLinks(reply.links)
+    assertNoAuthTalk(reply.text)
+  })
+
+  it('answers in Spanish on a Spanish page even when the question is English', () => {
+    const reply = fallbackAnswer('How much does it cost?', 'es')
+    assert.match(reply.text, /Implementación desde \$299/)
+    assert.match(reply.text, /\$149/)
+    assert.match(reply.text, /cotización por escrito es la que vale/i)
+    assert.doesNotMatch(reply.text, /Setup from \$299/)
+    assert.ok(reply.links.some((l) => l.label === 'Precios'))
+    assert.ok(reply.links.some((l) => l.label === 'Ve tu kit'))
+    assert.ok(reply.links.some((l) => l.label === 'Agenda una llamada'))
+    assertPublicLinks(reply.links)
+  })
+
+  it('keeps English link labels for an English question on an English page', () => {
+    const reply = fallbackAnswer('How much does it cost?', 'en')
+    assert.match(reply.text, /Setup from \$299/)
+    assert.ok(reply.links.some((l) => l.href === '/pricing' && l.label === 'Pricing'))
+    assert.ok(reply.links.some((l) => l.href === '/demo' && l.label === 'See your kit'))
+    assert.ok(reply.links.some((l) => l.href === '/apply' && l.label === 'Book a call'))
+  })
+
+  it('lists kits in Spanish when the question is Spanish', () => {
+    assert.equal(isKitListIntent('muéstrame los kits'), true)
+    const reply = fallbackAnswer('muéstrame los kits')
+    assert.match(reply.text, /no hay que iniciar sesión/i)
+    assert.ok(reply.links.some((l) => l.label === 'Ve tu kit' && l.href === '/demo'))
+    assert.ok(reply.links.some((l) => l.label === 'Arrendador'))
+    assert.ok(reply.links.some((l) => l.href === 'https://yakini-foodtruck-demo.vercel.app'))
+    assertPublicLinks(reply.links)
+  })
+
+  it('tells the model to answer this turn in Spanish only when the page or question is Spanish', () => {
+    assert.match(systemPrompt('es'), /Answer entirely in Spanish/)
+    assert.match(systemPrompt('es'), /\$299/)
+    assert.doesNotMatch(systemPrompt('en'), /This turn is in Spanish/)
+    assert.match(systemPrompt('en'), /A Spanish question gets a full answer in Spanish/)
+  })
+
   it('sends demo requests to /demo with paste-your-website, not a login', () => {
     for (const prompt of ['I want to see a demo', 'how do I see a demo']) {
       assert.equal(isSeeDemoIntent(prompt), true)
@@ -112,6 +165,11 @@ describe('public link guard', () => {
     assert.equal(isAllowedPublicHref('https://portal.yakini.digital/enter'), false)
     assert.equal(isAllowedPublicHref('https://vercel.com/login?next=%2Fsso-api'), false)
     assert.equal(isAllowedPublicHref('https://ramos-tree-walkthrough.vercel.app'), false)
+    assert.equal(isAllowedPublicHref('/es/pricing'), true)
+    assert.equal(isAllowedPublicHref('/es/pricing#build'), true)
+    assert.equal(isAllowedPublicHref('mailto:clarence@yakini.digital?subject=Quiero%20agendar%20una%20llamada'), true)
+    assert.equal(isAllowedPublicHref('mailto:hello@yakini.digital'), true)
+    assert.equal(isAllowedPublicHref('mailto:evil@example.com'), false)
     assert.deepEqual(
       publicOnlyLinks([
         { href: '/demo', label: 'See your kit' },

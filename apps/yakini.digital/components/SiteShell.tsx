@@ -204,7 +204,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </footer>
       <style>{THEME_CSS}</style>
       <OrganizationJsonLd />
-      {locale === "en" ? <ChatWidget /> : null}
+      <ChatWidget />
       <LanguageSuggest />
     </>
   )
