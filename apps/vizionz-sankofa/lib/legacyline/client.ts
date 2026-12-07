@@ -152,7 +152,7 @@ function readConfig(): Config {
   if (!apiUrl) {
     throw new LegacylineClientError({
       kind: 'config_missing',
-      message: 'LEGACYLINE_API_URL not configured',
+      message: 'The Kamili connection is not set up for this site yet (missing server setting).',
     })
   }
 
@@ -345,7 +345,7 @@ export async function getParticipant(
   if (!config.serviceToken) {
     throw new LegacylineClientError({
       kind: 'config_missing',
-      message: 'VIZIONZ_SANKOFA_SERVICE_TOKEN not configured (required to read Kamili status)',
+      message: 'The Kamili connection is missing its access key on this site, so Kamili status cannot be read.',
     })
   }
 

@@ -56,7 +56,8 @@ export function OperationsHome({
       </section>
 
       <nav className="ops-actions" aria-label="Quick actions">
-        <Action href="/admin/intakes">New intake</Action>
+        {canEdit && <Action href="/admin/participants/new">New client intake</Action>}
+        <Action href="/admin/intakes">Get Help requests</Action>
         <Action href="/admin/participants">Find client</Action>
         <Action href="/admin/forms">Export PDF</Action>
       </nav>
