@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BOWL_STYLES, COMBOS, DRINKS, EXTRAS, SAUCES, SIZES, TOSS } from './menu.ts'
+import { BOWL_STYLES, COMBOS, DRINKS, EXTRAS, MENU_PHOTOS, SAUCES, SIZES, TOSS } from './menu.ts'
 
 const price = (items: { name: string; price: number }[], name: string) => items.find(i => i.name === name)?.price
 
@@ -44,4 +44,15 @@ test('every style photo has descriptive alt text', () => {
     assert.match(s.photo, /^\/photos\/.+\.webp$/)
     assert.ok(s.photoAlt.length > 20, s.id)
   }
+})
+
+test('bowls, toss, sauces, drinks and combos each have a launch photo with alt text', () => {
+  for (const key of ['bowl', 'toss', 'sauces', 'drinks', 'combo'] as const) {
+    const p = MENU_PHOTOS[key]
+    assert.match(p.src, /^\/photos\/.+\.webp$/, key)
+    assert.ok(p.alt.length > 20, key)
+    assert.ok(p.w > 0 && p.h > 0, key)
+  }
+  // Alt text must not describe items that are off the launch board.
+  for (const p of Object.values(MENU_PHOTOS)) assert.doesNotMatch(p.alt, /corn|smoked|bottle|can\b/i)
 })

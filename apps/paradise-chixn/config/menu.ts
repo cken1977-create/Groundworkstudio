@@ -84,3 +84,14 @@ export const SAUCE_SWAP_NOTE = 'Any sauce can swap onto any style at no charge.'
 export const PRICE_NOTE = 'Prices subject to change.'
 
 export const usd = (n: number) => `$${n}`
+
+/** Launch photos for the non-style menu items. */
+export type MenuPhoto = { src: string; alt: string; w: number; h: number }
+
+export const MENU_PHOTOS = {
+  bowl: { src: '/photos/bowl-mojo.webp', alt: 'Fire-grilled mojo chicken thigh sliced over cilantro-lime rice in a kraft bowl with a lime wedge', w: 1152, h: 864 },
+  toss: { src: '/photos/chixn-toss.webp', alt: 'Chixn Toss: grilled chicken tossed in green chile lemon pepper sauce in a kraft tray with a sauce cup', w: 1152, h: 864 },
+  sauces: { src: '/photos/sauce-lineup.webp', alt: 'Four house sauces in cups on a slate board next to grilled chicken, blueberries, lemon and a roasted green chile', w: 1280, h: 720 },
+  drinks: { src: '/photos/house-drinks.webp', alt: 'House drinks in clear 16 oz cups with straws on the truck counter', w: 1280, h: 720 },
+  combo: { src: '/photos/combo-blueberry-lemonade.webp', alt: 'Combo: grilled chicken bowl with a 16 oz Blueberry Lemonade', w: 1152, h: 864 },
+} satisfies Record<string, MenuPhoto>

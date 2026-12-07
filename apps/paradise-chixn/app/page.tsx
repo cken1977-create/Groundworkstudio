@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import { canonical } from '@/config/site'
 import Link from 'next/link'
 import Image from 'next/image'
-import { MenuStyles, StyleCards, SizePicker } from '@/components/Menu'
+import { MenuStyles, StyleCards, SizePicker, MenuImage } from '@/components/Menu'
 import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { Reveal, RevealStyles } from '@/components/Reveal'
-import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, usd } from '@/config/menu'
+import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SAUCES, TOSS, MENU_PHOTOS, usd } from '@/config/menu'
 import { TRUCK_SCHEDULE } from '@/config/site'
 
 export const metadata: Metadata = {
@@ -64,12 +64,35 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="pc-sec" aria-labelledby="sauce-h">
+        <div className="pc-wrap h-two" style={{ alignItems: 'center', marginTop: 0 }}>
+          <div>
+            <div className="pc-eyebrow">Four house sauces</div>
+            <h2 id="sauce-h">Sauce is the move</h2>
+            <p className="pc-muted" style={{ lineHeight: 1.6 }}>{SAUCES.join(' · ')}. Swap any sauce onto any style, or grab an extra cup for {usd(1)}.</p>
+          </div>
+          <MenuImage photo={MENU_PHOTOS.sauces} sizes="(min-width: 900px) 540px, 100vw" />
+        </div>
+        <div className="pc-wrap h-two" style={{ alignItems: 'center' }}>
+          <MenuImage photo={MENU_PHOTOS.toss} sizes="(min-width: 900px) 540px, 100vw" />
+          <div>
+            <div className="pc-eyebrow">No sides, all chixn</div>
+            <h2>{TOSS.name} · {usd(TOSS.price)}</h2>
+            <p className="pc-muted" style={{ lineHeight: 1.6 }}>{TOSS.detail}</p>
+          </div>
+        </div>
+      </section>
+
       <section className="pc-sec" aria-labelledby="drinks-h">
         <div className="pc-wrap">
           <div className="pc-eyebrow">Make it a combo</div>
           <h2 id="drinks-h">Cold cups</h2>
           <p className="pc-muted">{DRINKS.map(d => d.name).join(' · ')}: {usd(DRINKS[0].price)} each, 16 oz.</p>
           <p className="pc-muted" style={{ marginTop: 6 }}>{COMBOS.map(c => `${c.name} ${usd(c.price)}`).join(' · ')}</p>
+          <div className="h-two">
+            <MenuImage photo={MENU_PHOTOS.drinks} sizes="(min-width: 900px) 540px, 100vw" />
+            <MenuImage photo={MENU_PHOTOS.combo} sizes="(min-width: 900px) 540px, 100vw" />
+          </div>
         </div>
       </section>
 
