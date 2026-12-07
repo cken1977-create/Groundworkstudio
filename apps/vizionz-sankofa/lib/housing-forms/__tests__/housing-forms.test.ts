@@ -11,7 +11,7 @@ import { assetIncome, rentCalculation } from '../calculator'
 import { amiAmount, fmrAmount, limitFor } from '../limits'
 import { addMonths, checklistView, recertFlag } from '../checklist'
 import { fillOfficialPdf } from '../pdf'
-import { FUTURE_FORMS, formByKey, isOpenableForm } from '../registry'
+import { FUTURE_FORMS, formByKey, isOpenableForm, requiredSignatureSlots } from '../registry'
 import { workbookCells } from '../workbook'
 import { logoBox } from '../pdf'
 import { queueCounts, latestByCaseAndForm } from '../queue'
@@ -281,3 +281,74 @@ function resultAsInput(result: { annualGross: number }): Parameters<typeof rentC
     assets: [], assistance: 'homeless_prevention', standard: 'esg_30',
   }
 }
+
+test('duplication of benefits requires the landlord and both client signatures', () => {
+  const form = formByKey('duplication_of_benefits')
+  assert.ok(form)
+  assert.deepEqual(requiredSignatureSlots(form), ['landlord', 'client', 'client_2'])
+  assert.equal(form.signatures.find((slot) => slot.slot === 'client_2')?.label, 'Second client')
+  assert.ok(form.sections.some((section) => section.fields.some((field) => field.key === 'client_2_name' && field.label === 'Second client')))
+
+  const draft: VersionedForm = {
+    id: 'dob-1', version: 1, status: 'draft', answers: {}, restricted: {}, signatures: [], signedAt: null, supersedesId: null,
+  }
+  const required = requiredSignatureSlots(form)
+  const allowed = form.signatures.map((slot) => slot.slot)
+  const landlord = signForm(draft, required, { slot: 'landlord', typedName: 'Sample Property LLC', signedAt: '2026-12-01T18:00:00Z', image: png }, allowed)
+  const oneClient = signForm(landlord, required, { slot: 'client', typedName: 'Amina Okonkwo', signedAt: '2026-12-02T18:00:00Z', image: png }, allowed)
+  assert.equal(oneClient.status, 'draft', 'landlord plus one client is not enough')
+  const bothClients = signForm(oneClient, required, { slot: 'client_2', typedName: 'Kwame Okonkwo', signedAt: '2026-12-03T18:00:00Z', image: png }, allowed)
+  assert.equal(bothClients.status, 'signed')
+})
+
+test('the printed duplication of benefits form puts both client names on the Client line and signatures and dates on their lines', async () => {
+  const textOf = async (pdf: Uint8Array) => {
+    const doc = await PDFDocument.load(pdf)
+    assert.equal(doc.getPageCount(), 1)
+    return (await pdfParse(Buffer.from(pdf))).text
+  }
+
+  // Blank printable copy: the official lines are all there and nothing is filled in.
+  const blank = await fillOfficialPdf('duplication_of_benefits', {}, [])
+  const blankText = await textOf(blank)
+  assert.match(blankText, /Client:/)
+  assert.match(blankText, /Address:/)
+  assert.equal((blankText.match(/Client Signature/g) ?? []).length, 2, 'two client signature lines print')
+  assert.equal((blankText.match(/Date/g) ?? []).length >= 3, true, 'landlord and both client date lines print')
+  assert.equal(blankText.includes('Okonkwo'), false)
+
+  const answers = {
+    client_name: 'Amina Okonkwo',
+    client_2_name: 'Kwame Okonkwo',
+    client_address: '12 Sample Road, Albuquerque, NM 87108',
+    landlord_name: 'Sample Property LLC',
+  }
+  const filled = await fillOfficialPdf('duplication_of_benefits', answers, [])
+  const filledText = await textOf(filled)
+  assert.match(filledText, /Amina Okonkwo and Kwame Okonkwo/)
+
+  const { stampsFor } = await import('../pdf')
+  const stamps = stampsFor('duplication_of_benefits', answers, [
+    { slot: 'landlord', typedName: 'Sample Property LLC', signedAt: '2026-12-01T18:00:00Z' },
+    { slot: 'client', typedName: 'Amina Okonkwo', signedAt: '2026-12-02T18:00:00Z' },
+    { slot: 'client_2', typedName: 'Kwame Okonkwo', signedAt: '2026-12-03T18:00:00Z' },
+  ])
+  // Lines measured from the blank PDF, as distance from the top of the page.
+  const lines = { client: 164.2, address: 191.0, landlord: 271.6, clientSig: 367.0, client2Sig: 407.3 }
+  const topOf = (text: string, xMin: number, xMax: number) => {
+    const hits = stamps.texts.filter((stamp) => stamp.text === text && stamp.x >= xMin && stamp.x <= xMax)
+    assert.equal(hits.length, 1, `one "${text}" between x ${xMin} and ${xMax}`)
+    return 792 - hits[0].y
+  }
+  const onLine = (baselineTop: number, lineTop: number, label: string) => {
+    assert.ok(baselineTop <= lineTop && baselineTop >= lineTop - 5, `${label}: baseline ${baselineTop} sits on the line at ${lineTop}`)
+  }
+  onLine(topOf('Amina Okonkwo and Kwame Okonkwo', 103, 360), lines.client, 'both client names')
+  onLine(topOf('12 Sample Road, Albuquerque, NM 87108', 113, 360), lines.address, 'address')
+  onLine(topOf('Sample Property LLC', 72, 288), lines.landlord, 'landlord signature')
+  onLine(topOf('2026-12-01', 396, 540), lines.landlord, 'landlord date')
+  onLine(topOf('Amina Okonkwo', 72, 288), lines.clientSig, 'first client signature')
+  onLine(topOf('2026-12-02', 396, 540), lines.clientSig, 'first client date')
+  onLine(topOf('Kwame Okonkwo', 72, 288), lines.client2Sig, 'second client signature')
+  onLine(topOf('2026-12-03', 396, 540), lines.client2Sig, 'second client date')
+})

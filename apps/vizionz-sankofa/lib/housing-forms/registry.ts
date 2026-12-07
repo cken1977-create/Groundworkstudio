@@ -349,7 +349,7 @@ export const FORMS: FormDefinition[] = [
     signatures: [
       { slot: 'landlord', kind: 'landlord', label: 'Property owner or landlord' },
       { slot: 'client', kind: 'client', label: 'Client' },
-      { slot: 'client_2', kind: 'client', label: 'Second client, if needed' },
+      { slot: 'client_2', kind: 'client', label: 'Second client' },
     ],
     sections: [
       {
@@ -524,7 +524,8 @@ export function restrictedKeys(form: FormDefinition): string[] {
   return form.sections.flatMap((section) => section.fields.filter((field) => field.restricted).map((field) => field.key))
 }
 
+// Every signature slot on a form is required. Duplication of benefits needs the
+// landlord plus both client signatures, matching the paper form's two client lines.
 export function requiredSignatureSlots(form: FormDefinition): string[] {
-  if (form.key === 'duplication_of_benefits') return ['landlord', 'client']
   return form.signatures.map((slot) => slot.slot)
 }

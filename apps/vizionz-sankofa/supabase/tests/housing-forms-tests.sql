@@ -131,3 +131,28 @@ SELECT vs_test.ok((SELECT count(*) FROM vs_dashboard_activity(8)) >= 1, 'leaders
 SELECT vs_test.ok((SELECT actor_email IS NOT NULL AND action IS NOT NULL FROM vs_dashboard_activity(1) LIMIT 1),
   'the activity feed names the actor and the action');
 RESET ROLE;
+
+-- Duplication of benefits needs the landlord and both client signatures.
+SELECT vs_test.ok((SELECT signature_slots = '["landlord","client","client_2"]'::jsonb AND optional_slots = '[]'::jsonb
+  FROM vs_housing_form_templates WHERE form_key = 'duplication_of_benefits'),
+  'duplication of benefits requires landlord, client, and second client');
+SELECT vs_test.login('00000000-0000-0000-0000-0000000000c1', 'test.cm.a@example.test');
+SET ROLE authenticated;
+SELECT vs_test.ok(vs_housing_open_form(current_setting('vs_test.case')::uuid, 'duplication_of_benefits') IS NOT NULL,
+  'case manager can open duplication of benefits');
+SELECT set_config('vs_test.dob', (
+  SELECT id::text FROM vs_housing_forms WHERE participant_id = '00000000-0000-0000-0000-000000000001' AND form_key = 'duplication_of_benefits'
+), false);
+SELECT vs_test.ok(vs_housing_sign(
+  current_setting('vs_test.dob')::uuid, 'landlord', 'Test Landlord',
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+) = 'draft', 'duplication of benefits stays a draft after the landlord signs');
+SELECT vs_test.ok(vs_housing_sign(
+  current_setting('vs_test.dob')::uuid, 'client', 'Test Client 001',
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+) = 'draft', 'duplication of benefits stays a draft until the second client signs');
+SELECT vs_test.ok(vs_housing_sign(
+  current_setting('vs_test.dob')::uuid, 'client_2', 'Test Second Client',
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+) = 'signed', 'duplication of benefits locks once the landlord and both clients have signed');
+RESET ROLE;

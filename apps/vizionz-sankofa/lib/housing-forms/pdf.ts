@@ -9,7 +9,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { formByKey } from './registry'
 import type { SignatureStamp } from './signatures'
 
-export type PlacedText = { page: number; x: number; y: number; text: string; size?: number; maxWidth?: number }
+export type PlacedText = { page: number; x: number; y: number; text: string; size?: number; maxWidth?: number; fitOneLine?: boolean }
 export type PlacedImage = { page: number; x: number; y: number; width: number; height: number; dataUrl: string }
 
 const PAGE_HEIGHT = 792
@@ -67,6 +67,14 @@ function put(out: PlacedText[], page: number, x: number, top: number, value: unk
   const text = asText(value)
   if (!text) return
   out.push({ page, x, y: baseline(top), text, size, maxWidth })
+}
+
+// Like put, but long text shrinks to stay on one line instead of wrapping down
+// onto the next printed line.
+function putOneLine(out: PlacedText[], page: number, x: number, top: number, value: unknown, size = 10, maxWidth = 220) {
+  const text = asText(value)
+  if (!text) return
+  out.push({ page, x, y: baseline(top), text, size, maxWidth, fitOneLine: true })
 }
 
 function mark(out: PlacedText[], page: number, x: number, top: number, value: unknown) {
@@ -204,12 +212,31 @@ export function stampsFor(
   }
 
   if (formKey === 'duplication_of_benefits') {
-    put(texts, 0, 120, 166, answers.client_name, 11, 300)
-    put(texts, 0, 120, 193, answers.client_address, 10, 360)
-    put(texts, 0, 80, 287, answers.landlord_name, 11, 250)
-    placeSig('landlord', 0, 80, 287)
-    placeSig('client', 0, 160, 383)
-    placeSig('client_2', 0, 160, 423)
+    // Measured from the blank: the Client line runs x 103-360 at top 164, the
+    // Address line x 113-360 at top 191. Signature lines (x 72-288) and their
+    // Date lines (x 396-540) sit at top 271.6 (landlord), 367.0 (client) and
+    // 407.3 (second client). Text sits on a line when its baseline is about
+    // 3 points above it, so `top` is the line minus 3.
+    const clients = [asText(answers.client_name), asText(answers.client_2_name)].filter(Boolean).join(' and ')
+    putOneLine(texts, 0, 108, 161, clients, 11, 248)
+    putOneLine(texts, 0, 118, 188, answers.client_address, 10, 240)
+
+    const onLine = (slot: string, lineTop: number, printedName?: unknown) => {
+      const row = sig(slot)
+      const top = lineTop - 3
+      // A drawn signature is the signature; the typed name is only printed when
+      // there is no drawing, so the two do not run into each other.
+      const name = row ? (row.image ? '' : row.typedName) : printedName
+      putOneLine(texts, 0, 78, top, name, 10, 206)
+      if (row) putOneLine(texts, 0, 402, top, row.signedAt.slice(0, 10), 10, 134)
+      if (row?.image) {
+        // Drawn signature sits on the line, the same height as before.
+        images.push({ page: 0, x: 80, y: baseline(lineTop) - 3, width: 140, height: 36, dataUrl: row.image })
+      }
+    }
+    onLine('landlord', 271.6, answers.landlord_name)
+    onLine('client', 367.0)
+    onLine('client_2', 407.3)
   }
 
   if (formKey === 'housing_stability_plan') {
@@ -319,11 +346,16 @@ export async function fillOfficialPdf(
   for (const stamp of texts) {
     const page = pdf.getPage(stamp.page)
     if (!page) continue
-    const size = stamp.size ?? 10
+    let size = stamp.size ?? 10
+    const maxWidth = stamp.maxWidth ?? 240
+    if (stamp.fitOneLine) {
+      while (size > 6 && font.widthOfTextAtSize(stamp.text, size) > maxWidth) size -= 0.5
+      page.drawText(stamp.text, { x: stamp.x, y: stamp.y, size, font, color: rgb(0, 0, 0) })
+      continue
+    }
     const words = stamp.text.split(/\s+/)
     const lines: string[] = []
     let line = ''
-    const maxWidth = stamp.maxWidth ?? 240
     for (const word of words) {
       const next = line ? `${line} ${word}` : word
       if (font.widthOfTextAtSize(next, size) > maxWidth && line) {
