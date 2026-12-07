@@ -16,6 +16,8 @@
     "build:chef-jada": "turbo build --filter=chef-jada",
     "dev:momma-sallys": "turbo dev --filter=momma-sallys",
     "build:momma-sallys": "turbo build --filter=momma-sallys",
+    "dev:paradise-chixn": "turbo dev --filter=paradise-chixn",
+    "build:paradise-chixn": "turbo build --filter=paradise-chixn",
     "dev:builder": "turbo dev --filter=builder",
     "build:builder": "turbo build --filter=builder",
     "typecheck:builder": "turbo typecheck --filter=builder --filter=@yakini/site-schema --filter=@yakini/kits --filter=@yakini/sections --filter=@yakini/edits --filter=@yakini/brand --filter=@yakini/ai --filter=@yakini/pricing --filter=@yakini/abuse --filter=@yakini/visits",
