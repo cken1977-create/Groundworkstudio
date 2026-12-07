@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { canonical } from '@/config/site'
 import Link from 'next/link'
 import { PageHero } from '@/components/PageHero'
 import { ORDER_CHANNELS, HAS_ONLINE_ORDERING } from '@/config/site'
 
 export const metadata: Metadata = {
+  alternates: canonical('/order'),
   title: 'Order',
   description: 'Order Paradise Chixn. Online ordering for pickup and delivery is coming soon.',
 }

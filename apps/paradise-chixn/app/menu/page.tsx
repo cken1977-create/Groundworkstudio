@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import { canonical } from '@/config/site'
 import Link from 'next/link'
 import { MenuStyles, FullMenu } from '@/components/Menu'
 import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { PageHero } from '@/components/PageHero'
 
 export const metadata: Metadata = {
+  alternates: canonical('/menu'),
   title: 'Menu',
   description: 'Paradise Chixn menu: fire-grilled chicken bowls in Green Chile Lemon Pepper, Jerk, BBQ and Southern Creole. Regular $10, Big $13. Chixn Toss, cup drinks and combos.',
 }

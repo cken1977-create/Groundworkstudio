@@ -61,3 +61,6 @@ export const FACEBOOK_URL: string = ''
  */
 export const SITE_URL = env(process.env.NEXT_PUBLIC_SITE_URL)
 export const ALLOW_INDEXING = isHttps(SITE_URL)
+
+/** Canonical tag only once a real domain is set; pre-launch hosts get none. */
+export const canonical = (path: string) => (ALLOW_INDEXING ? { canonical: path } : undefined)

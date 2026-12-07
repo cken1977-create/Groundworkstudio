@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
+import { canonical } from '@/config/site'
 import Link from 'next/link'
 import { PageHero } from '@/components/PageHero'
 
 export const metadata: Metadata = {
+  alternates: canonical('/catering'),
   title: 'Catering',
   description: 'Paradise Chixn catering and private events. Booking opens soon.',
 }

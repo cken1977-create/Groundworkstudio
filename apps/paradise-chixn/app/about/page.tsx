@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import { canonical } from '@/config/site'
 import Link from 'next/link'
 import Image from 'next/image'
 import { PageHero } from '@/components/PageHero'
 import { config } from '@/config/brand'
 
 export const metadata: Metadata = {
+  alternates: canonical('/about'),
   title: 'About',
   description: 'Paradise Chixn: fire-grilled chicken bowls, four styles, four house sauces.',
 }

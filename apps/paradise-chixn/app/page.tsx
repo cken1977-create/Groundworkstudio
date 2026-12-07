@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { canonical } from '@/config/site'
 import Link from 'next/link'
 import Image from 'next/image'
 import { MenuStyles, StyleCards, SizePicker } from '@/components/Menu'
@@ -5,6 +7,10 @@ import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { Reveal, RevealStyles } from '@/components/Reveal'
 import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, usd } from '@/config/menu'
 import { TRUCK_SCHEDULE } from '@/config/site'
+
+export const metadata: Metadata = {
+  alternates: canonical('/'),
+}
 
 export default function HomePage() {
   return (

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { canonical } from '@/config/site'
 import Link from 'next/link'
 import { PageHero } from '@/components/PageHero'
 import { TRUCK_SCHEDULE } from '@/config/site'
 
 export const metadata: Metadata = {
+  alternates: canonical('/find-the-truck'),
   title: 'Find the truck',
   description: 'Where to find the Paradise Chixn food truck. Schedule and locations coming soon.',
 }
