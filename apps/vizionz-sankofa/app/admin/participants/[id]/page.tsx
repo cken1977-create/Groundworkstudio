@@ -36,6 +36,8 @@ import { loadStaff } from '@/lib/crm/load'
 import { TASK_COLUMNS, canWriteSubject, isExecOrOp, type TaskRow } from '@/lib/crm/model'
 import { getAccessRole } from '@/lib/supabase/auth'
 import { todayMountain } from '@/components/admin/ui'
+import { latestForms, loadHousingCase } from '@/lib/housing-forms/load'
+import { FORMS } from '@/lib/housing-forms/registry'
 import { formatDateValue } from '@/lib/format/datetime'
 import { CanEditProvider } from '@/components/admin/CanEdit'
 import { DeleteParticipantControl } from '../DeleteParticipantControl'
@@ -291,6 +293,42 @@ export default async function ParticipantDetailPage({
     ? staff.find((s) => s.id === participant.primary_case_manager_id)
     : undefined
 
+  const housingLoad = await loadHousingCase(supabase, participant.id)
+  const latest = housingLoad.available ? latestForms(housingLoad.forms) : []
+  const recertKeys = new Set(['housing_stability_plan', 'income_rent_calculator', 'self_declaration_income'])
+  const countyTry = await supabase.from('participants').select('service_county').eq('id', participant.id).maybeSingle()
+  const suggestedCounty = countyTry.error
+    ? 'bernalillo'
+    : countyTry.data?.service_county === 'lea' || countyTry.data?.service_county === 'other'
+      ? countyTry.data.service_county
+      : 'bernalillo'
+  const housing = {
+    participantName: displayName,
+    suggestedCounty,
+    available: housingLoad.available,
+    caseId: housingLoad.available ? housingLoad.housingCase?.id ?? null : null,
+    assistance: housingLoad.available ? housingLoad.housingCase?.assistance_type ?? null : null,
+    county: housingLoad.available ? housingLoad.housingCase?.county ?? null : null,
+    startedOn: housingLoad.available ? housingLoad.housingCase?.started_on ?? null : null,
+    forms: latest.map((form) => ({
+      id: form.id,
+      formKey: form.form_key,
+      version: form.version,
+      status: form.status,
+      signedAt: form.signed_at,
+    })),
+    formStates: Object.fromEntries(FORMS.map((form) => {
+      const row = latest.find((item) => item.form_key === form.key)
+      return [form.key, row?.status ?? 'missing']
+    })) as Record<string, 'missing' | 'draft' | 'signed'>,
+    marks: housingLoad.available ? housingLoad.marks : {},
+    signedOn: housingLoad.available
+      ? housingLoad.forms.filter((form) => recertKeys.has(form.form_key) && form.status === 'signed' && form.signed_at).map((form) => form.signed_at!.slice(0, 10))
+      : [],
+    canWrite: canWriteThisParticipant,
+    asOf: todayMountain(),
+  }
+
   return (
     <div>
       <AdminCrumbs
@@ -410,6 +448,7 @@ export default async function ParticipantDetailPage({
           defaultUploaderId={defaultAuthorId}
           defaultAdministrator={defaultAuthorId}
           operatorName={greetingName}
+          housing={housing}
         />
       </CanEditProvider>
     </div>

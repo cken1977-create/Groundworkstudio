@@ -44,7 +44,7 @@ export type CaseNoteWithStaff = CaseNoteRecord & {
   staff_role: string | null
 }
 
-export type TabKey = 'notes' | 'services' | 'documents' | 'assessments'
+export type TabKey = 'notes' | 'services' | 'documents' | 'assessments' | 'forms'
 
 export const CONTACT_METHOD_LABELS: Record<ContactMethod, string> = {
   in_person: 'In Person',
@@ -73,6 +73,7 @@ export const TAB_LABELS: Record<TabKey, string> = {
   services: 'Services',
   documents: 'Documents',
   assessments: 'Assessments',
+  forms: 'Forms',
 }
 
 

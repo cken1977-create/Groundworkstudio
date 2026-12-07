@@ -10,6 +10,8 @@ import { CaseNotesTab } from './CaseNotesTab'
 import { ServicesTab } from './ServicesTab'
 import { DocumentsTab } from './DocumentsTab'
 import { AssessmentsTab } from './AssessmentsTab'
+import { FormsHome, type FormSummary } from '@/components/admin/housing/FormsHome'
+import type { ItemMark } from '@/lib/housing-forms/checklist'
 import type {
   CaseNoteWithStaff,
   ServiceWithJoins,
@@ -34,6 +36,7 @@ export function TabsClient({
   defaultUploaderId,
   defaultAdministrator,
   operatorName,
+  housing,
 }: {
   participantId: string
   caseNotes: CaseNoteWithStaff[]
@@ -47,8 +50,23 @@ export function TabsClient({
   defaultUploaderId: string | null
   defaultAdministrator: string | null
   operatorName: string
+  housing: {
+    participantName: string
+    suggestedCounty: 'bernalillo' | 'lea' | 'other'
+    available: boolean
+    caseId: string | null
+    assistance: 'rapid_rehousing' | 'homeless_prevention' | null
+    county: string | null
+    startedOn: string | null
+    forms: FormSummary[]
+    formStates: Record<string, 'missing' | 'draft' | 'signed'>
+    marks: Record<string, ItemMark>
+    signedOn: string[]
+    canWrite: boolean
+    asOf: string
+  }
 }) {
-  const tabKeys: TabKey[] = ['notes', 'services', 'documents', 'assessments']
+  const tabKeys: TabKey[] = ['notes', 'services', 'documents', 'assessments', 'forms']
   // Active tab lives in the URL (?tab=services) so back / refresh / a shared
   // link return to the same tab.
   const [activeTab, setActiveTab] = useUrlState<TabKey>('tab', 'notes', tabKeys)
@@ -71,6 +89,7 @@ export function TabsClient({
           if (key === 'services') count = services.length
           if (key === 'documents') count = documents.length
           if (key === 'assessments') count = assessments.length
+          if (key === 'forms') count = housing.forms.length
 
           return (
             <button
@@ -144,6 +163,24 @@ export function TabsClient({
             initialAssessments={assessments}
             staff={staff}
             defaultAdministrator={defaultAdministrator}
+          />
+        )}
+        {activeTab === 'forms' && (
+          <FormsHome
+            participantId={participantId}
+            participantName={housing.participantName}
+            suggestedCounty={housing.suggestedCounty}
+            available={housing.available}
+            caseId={housing.caseId}
+            assistance={housing.assistance}
+            county={housing.county}
+            startedOn={housing.startedOn}
+            forms={housing.forms}
+            formStates={housing.formStates}
+            marks={housing.marks}
+            signedOn={housing.signedOn}
+            canWrite={housing.canWrite}
+            asOf={housing.asOf}
           />
         )}
       </div>

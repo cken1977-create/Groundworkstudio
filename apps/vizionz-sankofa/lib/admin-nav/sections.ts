@@ -22,6 +22,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { href: '/admin/contacts', label: 'Contacts', roles: ALL_ROLES },
   { href: '/admin/chat', label: 'Chat', roles: ALL_ROLES },
   { href: '/admin/participants', label: 'Participants', roles: 'all' },
+  { href: '/admin/forms', label: 'Forms', roles: 'all' },
   { href: '/admin/intakes', label: 'Get Help Requests', roles: [...EXEC_OP, 'case_manager', 'leadership_readonly'] },
   { href: '/admin/cohorts', label: 'Cohorts', roles: 'all' },
   { href: '/admin/programs', label: 'Programs', roles: 'all' },
