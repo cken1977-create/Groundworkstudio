@@ -33,7 +33,7 @@ export default async function TeamPage() {
       .eq('action', 'ROLE_CHANGE')
       .order('occurred_at', { ascending: false })
       .limit(50),
-    supabase.from('staff').select('id, full_name, email').is('auth_user_id', null).order('full_name'),
+    supabase.from('staff').select('id, full_name, email').is('auth_user_id', null).eq('is_active', true).order('full_name'),
   ])
 
   const team = (members.data ?? []) as TeamMember[]
