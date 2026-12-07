@@ -94,7 +94,7 @@ export default function HomePage() {
       <section className="pc-sec" aria-labelledby="sides-h">
         <div className="pc-wrap">
           <div className="pc-eyebrow">On the side</div>
-          <h2 id="sides-h">Mac and street corn</h2>
+          <h2 id="sides-h">Creole street corn</h2>
           <p className="pc-muted" style={{ maxWidth: 680, lineHeight: 1.6 }}>Corn lives here, not in the bowl. {SIDES.map(s => `${s.name} ${usd(s.price)}`).join(' · ')}.</p>
           <div className="h-two">
             {SIDES.map(s => (

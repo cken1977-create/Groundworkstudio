@@ -55,7 +55,6 @@ test('launch prices match the owner menu card', () => {
   assert.equal(price(EXTRAS, 'Extra signature sauce'), 1)
   assert.equal(price(EXTRAS, 'Extra yogurt sauce'), 2)
   assert.equal(price(EXTRAS, 'Extra chixn'), 3)
-  assert.equal(price(SIDES, 'Hatch Green Chile Mac & Cheese'), 5)
   assert.equal(price(SIDES, 'Creole Street Corn'), 6)
   for (const d of DRINKS) assert.equal(d.price, 4, d.name)
   assert.equal(price(COMBOS, 'Regular combo'), 13)
@@ -91,7 +90,15 @@ test('no smoker on the truck — style copy never promises pit-smoked chicken', 
 
 test('corn belongs on the street corn side, not in the daily bowl build', () => {
   assert.doesNotMatch(BOWL_BASE, /corn/i)
-  assert.ok(SIDES.some(s => /street corn/i.test(s.name)))
+  assert.equal(SIDES.length, 1)
+  assert.equal(SIDES[0].name, 'Creole Street Corn')
+  assert.equal(SIDES[0].price, 6)
+})
+
+test('green chile mac is not on the launch board', () => {
+  const names = [...SIDES, ...SIZES, TOSS, ...EXTRAS, ...DRINKS, ...COMBOS, FAMILY_PACK, ...WEEKEND_ITEMS].map(i => i.name).join(' ')
+  assert.doesNotMatch(names, /mac/i)
+  assert.ok(!('hatch-green-chile-mac' in PHOTO_ALT))
 })
 
 test('every menu item has its own photo, named by item id, in one folder', () => {

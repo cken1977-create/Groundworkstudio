@@ -120,7 +120,6 @@ export const EXTRAS: PricedItem[] = [
 ]
 
 export const SIDES: PricedItem[] = [
-  { id: 'hatch-green-chile-mac', name: 'Hatch Green Chile Mac & Cheese', detail: '6 oz. Hatch, cheddar, elbows.', price: 5 },
   { id: 'creole-street-corn', name: 'Creole Street Corn', detail: 'Charred corn, Creole butter, pecan yogurt, cotija, lime.', price: 6 },
 ]
 

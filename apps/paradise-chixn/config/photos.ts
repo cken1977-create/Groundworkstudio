@@ -12,7 +12,7 @@
  * Bowl / toss:   chixn-bowl, chixn-toss
  * Yogurt sauces: smoked-pecan-yogurt, toasted-pepita-green-chile, benne-seed-creole
  * Extras:        extra-sauce, extra-yogurt, extra-chixn
- * Sides:         hatch-green-chile-mac, creole-street-corn
+ * Sides:         creole-street-corn
  * Drinks:        house-sweet-tea, blueberry-lemonade, jamaica
  * Combos / pack: regular-combo, big-combo, family-pack
  * Section art:   lineup (home hero), sauces, drinks, yogurts
@@ -35,7 +35,6 @@ export const PHOTO_ALT = {
   'extra-sauce': 'House sauces in cups',
   'extra-yogurt': 'Yogurt sauces in cups',
   'extra-chixn': 'Fire-grilled chixn thigh',
-  'hatch-green-chile-mac': 'Hatch Green Chile Mac & Cheese',
   'creole-street-corn': 'Creole Street Corn with cotija and lime',
   'house-sweet-tea': 'House Sweet Tea in a 16 oz cup',
   'blueberry-lemonade': 'Blueberry Lemonade in a 16 oz cup',
