@@ -16,6 +16,7 @@ export type BowlStyle = {
   sauce: string
   yogurt: string
   photo: MenuPhoto
+  weekend?: boolean
 }
 
 export const BOWL_BASE =
@@ -42,8 +43,8 @@ export const BOWL_STYLES: BowlStyle[] = [
     id: 'bbq',
     photo: photo('bbq'),
     name: 'BBQ',
-    blurb: 'Grilled thigh glazed right off the flat top. Texas Tea daily; Blueberry BBQ on weekends.',
-    sauce: 'Texas Tea',
+    blurb: 'Grilled thigh glazed right off the flat top, finished with Blueberry BBQ. Texas Tea swaps on at no charge.',
+    sauce: 'Blueberry BBQ',
     yogurt: 'Toasted Pepita, or pecan',
   },
   {
@@ -54,9 +55,6 @@ export const BOWL_STYLES: BowlStyle[] = [
     sauce: 'Jerk Honey Butter',
     yogurt: 'Smoked Pecan',
   },
-]
-
-export const WEEKEND_STYLES: BowlStyle[] = [
   {
     id: 'southern-creole',
     photo: photo('southern-creole'),
@@ -64,21 +62,25 @@ export const WEEKEND_STYLES: BowlStyle[] = [
     blurb: 'Creole-rubbed grilled thigh with a tangy tomato Creole sauce. Best over cilantro-lime rice.',
     sauce: 'Tomato Creole',
     yogurt: 'Benne Seed Creole',
+    weekend: true,
   },
   {
     id: 'jambalaya',
     photo: photo('jambalaya'),
-    name: 'Chicken and andouille jambalaya',
+    name: 'Chicken & Andouille Jambalaya',
     blurb: 'Grilled thigh and andouille in its own jambalaya rice. Beans, toppings and benne yogurt still come on the bowl. Regular is 5 oz chixn plus 2 oz andouille; Big is 6 oz plus 2.5 oz.',
     sauce: 'Built into the pot',
     yogurt: 'Benne Seed Creole, optional',
+    weekend: true,
   },
 ]
 
+/** Styles marked to run as weekend specials. They stay on the printed menu with the other four. */
+export const WEEKEND_STYLES = BOWL_STYLES.filter(s => s.weekend)
+
 export const SIGNATURE_SAUCES = [
-  'Citrus-garlic mojo',
-  'Green Chile Lemon Pepper',
   'Texas Tea',
+  'Green Chile Lemon Pepper',
   'Blueberry BBQ',
   'Jerk Honey Butter',
 ] as const
@@ -88,7 +90,7 @@ export type YogurtSauce = { id: PhotoId; name: string; blurb: string; costLabel:
 export const YOGURT_SAUCES: YogurtSauce[] = [
   { id: 'smoked-pecan-yogurt', name: 'Smoked Pecan Yogurt', blurb: 'Toasted pecans, yogurt, lemon, garlic and honey. The default drizzle.', costLabel: 'Lead house yogurt' },
   { id: 'toasted-pepita-green-chile', name: 'Toasted Pepita Green Chile', blurb: 'Roasted pumpkin seeds, Hatch, lime and yogurt. Best on mojo or BBQ — not on Green Chile Lemon Pepper.', costLabel: 'Hatch-and-seed' },
-  { id: 'benne-seed-creole', name: 'Benne Seed Creole', blurb: 'Toasted benne (sesame), yogurt, Creole spice and lemon. Default on weekend Creole and jambalaya.', costLabel: 'Toasted sesame' },
+  { id: 'benne-seed-creole', name: 'Benne Seed Creole', blurb: 'Toasted benne (sesame), yogurt, Creole spice and lemon. Default on Southern Creole and jambalaya.', costLabel: 'Toasted sesame' },
 ]
 
 /** @deprecated use SIGNATURE_SAUCES — kept name avoided so tests are explicit */
@@ -107,8 +109,8 @@ export const WEEKEND_PRICES: Record<'southern-creole' | 'jambalaya', { regular: 
 }
 
 export const WEEKEND_ITEMS: PricedItem[] = [
-  { id: 'southern-creole', name: 'Southern Creole', detail: 'Regular $10 · Big $13. Tomato Creole sauce and benne yogurt.', price: 10 },
-  { id: 'jambalaya', name: 'Chicken and andouille jambalaya', detail: 'Regular $13 · Big $16. Its own jambalaya rice; benne yogurt optional.', price: 13 },
+  { id: 'southern-creole', name: 'Southern Creole', detail: 'Regular $10 · Big $13. Tomato Creole sauce and benne yogurt. Runs as a weekend special.', price: 10 },
+  { id: 'jambalaya', name: 'Chicken & Andouille Jambalaya', detail: 'Regular $13 · Big $16. Its own jambalaya rice; benne yogurt optional. Runs as a weekend special.', price: 13 },
 ]
 
 export const TOSS: PricedItem = { id: 'chixn-toss', name: 'Chixn Toss', detail: '6 oz grilled chixn tossed in 2 oz of any signature sauce. No sides or yogurt.', price: 10 }
@@ -125,8 +127,14 @@ export const SIDES: PricedItem[] = [
 
 export const DRINKS: PricedItem[] = [
   { id: 'house-sweet-tea', name: 'House Sweet Tea', detail: '16 oz cup', price: 4 },
+  { id: 'house-lemonade', name: 'House Lemonade', detail: '16 oz cup', price: 4 },
   { id: 'blueberry-lemonade', name: 'Blueberry Lemonade', detail: '16 oz cup', price: 4 },
   { id: 'jamaica', name: 'Jamaica (hibiscus)', detail: '16 oz cup', price: 4 },
+]
+
+/** Sealed house drinks wait on a separate processing permit. Shown on the menu as coming soon. */
+export const COMING_SOON_DRINKS = [
+  { name: 'Canned or jarred house drinks', detail: 'Coming soon. These need a separate processing permit.' },
 ]
 
 export const COMBOS: PricedItem[] = [
@@ -137,7 +145,7 @@ export const COMBOS: PricedItem[] = [
 export const FAMILY_PACK: PricedItem = { id: 'family-pack', name: 'Family pack', detail: 'Feeds about 4. Yogurt and sides are add-ons.', price: 40 }
 
 export const SAUCE_SWAP_NOTE =
-  'Every bowl includes one signature sauce and one 2 oz yogurt drizzle (default: Smoked Pecan). Any sauce or yogurt can swap at no charge.'
+  'Every bowl includes a choice of cilantro-lime or Rojo rice, pinto or black beans, toppings, one signature sauce, and a 2 oz yogurt drizzle (default: Smoked Pecan). Any sauce or yogurt can swap at no charge.'
 export const PRICE_NOTE = 'Prices subject to change.'
 
 export const usd = (n: number) => `$${n}`

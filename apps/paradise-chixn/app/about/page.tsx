@@ -9,7 +9,7 @@ import { config } from '@/config/brand'
 export const metadata: Metadata = {
   alternates: canonical('/about'),
   title: 'About',
-  description: 'Paradise Chixn: fire-grilled chicken bowls, a yogurt drizzle, house sides, and weekend Creole and jambalaya.',
+  description: 'Paradise Chixn: fire-grilled chicken bowls in six styles, a yogurt drizzle, Creole Street Corn, and cup drinks.',
 }
 
 export default function AboutPage() {

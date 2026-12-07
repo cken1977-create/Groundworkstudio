@@ -6,6 +6,7 @@ import {
   BOWL_BASE,
   BOWL_STYLES,
   COMBOS,
+  COMING_SOON_DRINKS,
   DRINKS,
   EXTRAS,
   FAMILY_PACK,
@@ -24,17 +25,24 @@ const publicDir = fileURLToPath(new URL('../public', import.meta.url))
 
 const price = (items: { name: string; price: number }[], name: string) => items.find(i => i.name === name)?.price
 
-test('daily board: four styles, each with a signature sauce and a yogurt pairing', () => {
-  assert.deepEqual(BOWL_STYLES.map(s => s.name), ['Mojo', 'Green Chile Lemon Pepper', 'BBQ', 'Jerk'])
-  assert.deepEqual(BOWL_STYLES.map(s => s.sauce), ['Citrus-garlic mojo', 'Green Chile Lemon Pepper', 'Texas Tea', 'Jerk Honey Butter'])
-  for (const s of BOWL_STYLES) assert.ok(s.yogurt.length > 4, s.id)
+test('all six locked styles are on the menu, each with a sauce and a yogurt pairing', () => {
+  assert.deepEqual(BOWL_STYLES.map(s => s.name), [
+    'Mojo',
+    'Green Chile Lemon Pepper',
+    'BBQ',
+    'Jerk',
+    'Southern Creole',
+    'Chicken & Andouille Jambalaya',
+  ])
+  assert.equal(BOWL_STYLES.length, 6)
+  for (const style of BOWL_STYLES) assert.ok(style.yogurt.length > 4, style.id)
+  assert.equal(BOWL_STYLES.find(style => style.id === 'bbq')?.sauce, 'Blueberry BBQ')
 })
 
-test('sauce board is cooked signatures plus 3 yogurt sauces that do not overlap', () => {
+test('sauce board is 4 signature sauces plus 3 yogurt sauces that do not overlap', () => {
   assert.deepEqual([...SIGNATURE_SAUCES], [
-    'Citrus-garlic mojo',
-    'Green Chile Lemon Pepper',
     'Texas Tea',
+    'Green Chile Lemon Pepper',
     'Blueberry BBQ',
     'Jerk Honey Butter',
   ])
@@ -43,7 +51,7 @@ test('sauce board is cooked signatures plus 3 yogurt sauces that do not overlap'
     'Toasted Pepita Green Chile',
     'Benne Seed Creole',
   ])
-  assert.equal(new Set([...SIGNATURE_SAUCES, ...YOGURT_SAUCES.map(y => y.name)]).size, 8)
+  assert.equal(new Set([...SIGNATURE_SAUCES, ...YOGURT_SAUCES.map(y => y.name)]).size, 7)
 })
 
 test('launch prices match the owner menu card', () => {
@@ -62,12 +70,13 @@ test('launch prices match the owner menu card', () => {
   assert.equal(FAMILY_PACK.price, 40)
 })
 
-test('weekends: Southern Creole and jambalaya, not on the daily board', () => {
-  assert.deepEqual(WEEKEND_STYLES.map(s => s.name), ['Southern Creole', 'Chicken and andouille jambalaya'])
+test('weekends: Creole and jambalaya stay on the menu and are marked as weekend specials', () => {
+  assert.deepEqual(WEEKEND_STYLES.map(s => s.name), ['Southern Creole', 'Chicken & Andouille Jambalaya'])
   assert.deepEqual(WEEKEND_PRICES['southern-creole'], { regular: 10, big: 13 })
   assert.deepEqual(WEEKEND_PRICES.jambalaya, { regular: 13, big: 16 })
   assert.equal(WEEKEND_ITEMS.length, 2)
-  assert.ok(!BOWL_STYLES.some(s => s.id === 'southern-creole' || s.id === 'jambalaya'))
+  assert.ok(BOWL_STYLES.some(s => s.id === 'southern-creole' && s.weekend))
+  assert.ok(BOWL_STYLES.some(s => s.id === 'jambalaya' && s.weekend))
 })
 
 test('combos save $1 against a bowl plus a drink', () => {
@@ -75,12 +84,16 @@ test('combos save $1 against a bowl plus a drink', () => {
   assert.equal(price(COMBOS, 'Big combo'), price(SIZES, 'Big')! + DRINKS[0].price - 1)
 })
 
-test('cup drinks only — no sealed or bottled drinks before the processing permit', () => {
-  assert.equal(DRINKS.length, 3)
+test('four cup drinks, plus canned and jarred house drinks marked coming soon', () => {
+  assert.deepEqual(DRINKS.map(d => d.name), ['House Sweet Tea', 'House Lemonade', 'Blueberry Lemonade', 'Jamaica (hibiscus)'])
   for (const d of DRINKS) {
+    assert.equal(d.price, 4, d.name)
     assert.match(d.detail ?? '', /cup/i)
     assert.doesNotMatch(`${d.name} ${d.detail}`, /bottle|can\b|sealed/i)
   }
+  assert.equal(COMING_SOON_DRINKS.length, 1)
+  assert.match(COMING_SOON_DRINKS[0].name, /canned or jarred/i)
+  assert.match(COMING_SOON_DRINKS[0].detail, /coming soon/i)
 })
 
 test('no smoker on the truck — style copy never promises pit-smoked chicken', () => {
@@ -88,7 +101,9 @@ test('no smoker on the truck — style copy never promises pit-smoked chicken', 
   assert.doesNotMatch(copy, /pit-smoked|onboard smoker|smoked chicken|pit barbecue|pit bbq/i)
 })
 
-test('corn belongs on the street corn side, not in the daily bowl build', () => {
+test('every bowl offers cilantro-lime or Rojo rice and pinto or black beans; corn is the street corn side', () => {
+  assert.match(BOWL_BASE, /cilantro-lime or Rojo rice/i)
+  assert.match(BOWL_BASE, /pinto or black beans/i)
   assert.doesNotMatch(BOWL_BASE, /corn/i)
   assert.equal(SIDES.length, 1)
   assert.equal(SIDES[0].name, 'Creole Street Corn')

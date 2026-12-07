@@ -1,5 +1,5 @@
 import type { BrandConfig } from '@yakini/config'
-import { BOWL_BASE, BOWL_STYLES, COMBOS, DRINKS, EXTRAS, FAMILY_PACK, PRICE_NOTE, SAUCE_SWAP_NOTE, SIDES, SIZES, TOSS, WEEKEND_ITEMS, WEEKEND_PRICES, YOGURT_SAUCES, usd } from './menu'
+import { BOWL_BASE, BOWL_STYLES, COMBOS, COMING_SOON_DRINKS, DRINKS, EXTRAS, FAMILY_PACK, PRICE_NOTE, SAUCE_SWAP_NOTE, SIDES, SIZES, TOSS, WEEKEND_ITEMS, WEEKEND_PRICES, YOGURT_SAUCES, usd } from './menu'
 import { SITE_URL } from './site'
 
 const sizePrice = SIZES.map(s => usd(s.price)).join(' / ')
@@ -13,7 +13,7 @@ export const config: BrandConfig = {
     name: 'Paradise Chixn',
     tagline: 'Chixn is what we do.',
     description:
-      'Paradise Chixn is a food truck serving fire-grilled chicken bowls in four daily styles: Mojo, Green Chile Lemon Pepper, BBQ and Jerk, plus weekend Southern Creole and jambalaya. Every bowl comes with rice, beans, toppings, a signature sauce and a yogurt drizzle.',
+      'Paradise Chixn is a food truck serving fire-grilled chicken bowls in six styles: Mojo, Green Chile Lemon Pepper, BBQ, Jerk, Southern Creole and Chicken & Andouille Jambalaya. Every bowl comes with a choice of rice and beans, toppings, a signature sauce and a yogurt drizzle.',
   },
 
   brand: {
@@ -62,7 +62,7 @@ export const config: BrandConfig = {
 
   menu: {
     headline: 'The Menu',
-    subheadline: 'One bowl. Four daily styles. A yogurt drizzle on every bowl.',
+    subheadline: 'One bowl. Six styles. A yogurt drizzle on every bowl.',
     paymentNote: PRICE_NOTE,
     categories: [
       {
@@ -85,7 +85,7 @@ export const config: BrandConfig = {
       },
       {
         name: 'Weekends',
-        note: 'On weekends the daily BBQ style can also take Blueberry BBQ.',
+        note: 'Southern Creole and jambalaya stay on the menu and run as weekend specials.',
         items: WEEKEND_ITEMS.map(w => {
           const p = WEEKEND_PRICES[w.id as 'southern-creole' | 'jambalaya']
           return { name: w.name, description: w.detail, price: `${usd(p.regular)} / ${usd(p.big)}` }
@@ -101,7 +101,7 @@ export const config: BrandConfig = {
       },
       {
         name: 'Drinks',
-        items: DRINKS.map(d => ({ name: d.name, description: d.detail, price: usd(d.price) })),
+        items: [...DRINKS.map(d => ({ name: d.name, description: d.detail, price: usd(d.price) })), ...COMING_SOON_DRINKS.map(d => ({ name: d.name, description: d.detail, price: 'Coming soon' }))],
       },
       {
         name: 'Combos',
@@ -114,7 +114,7 @@ export const config: BrandConfig = {
     headline: 'Chixn is what we do.',
     subheadline: 'One truck. One bird. Done right.',
     story:
-      'Paradise Chixn keeps it simple on purpose. Every bowl starts with boneless thigh, marinated in citrus-garlic mojo and fire-grilled to order. From there you pick a style and a size, and we build it over rice and beans with fresh toppings, a signature sauce, and a yogurt drizzle.\n\nDaily styles are Mojo, Green Chile Lemon Pepper, BBQ and Jerk. Weekends add Southern Creole and chicken-and-andouille jambalaya. Three yogurt sauces — Smoked Pecan, Toasted Pepita Green Chile and Benne Seed Creole — do not overlap the cooked sauces. Swap any sauce or yogurt at no charge.',
+      'Paradise Chixn keeps it simple on purpose. Every bowl starts with boneless thigh, marinated in citrus-garlic mojo and fire-grilled to order. From there you pick a style and a size, and we build it over cilantro-lime or Rojo rice, pinto or black beans, fresh toppings, a signature sauce, and a yogurt drizzle.\n\nAll six styles are on the menu: Mojo, Green Chile Lemon Pepper, BBQ, Jerk, Southern Creole and Chicken & Andouille Jambalaya. Creole and jambalaya run as weekend specials. Three yogurt sauces — Smoked Pecan, Toasted Pepita Green Chile and Benne Seed Creole — do not overlap the cooked sauces. Swap any sauce or yogurt at no charge.',
     mission: 'Big flavor, fair prices and a bowl worth finding the truck for.',
   },
 
@@ -127,7 +127,7 @@ export const config: BrandConfig = {
   home: {
     hero: {
       headline: 'Chixn is what we do.',
-      subheadline: 'Fire-grilled chicken bowls in four daily styles, with a yogurt drizzle, house sides and fresh cup drinks.',
+      subheadline: 'Fire-grilled chicken bowls in six styles, with a yogurt drizzle, Creole Street Corn and fresh cup drinks.',
       cta: 'See the menu',
       ctaLink: '/menu',
     },

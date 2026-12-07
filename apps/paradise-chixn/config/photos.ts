@@ -7,13 +7,12 @@
  *
  *   public/menu-photos/<id>.webp
  *
- * Daily styles:  mojo, green-chile-lemon-pepper, jerk, bbq
- * Weekends:      southern-creole, jambalaya
+ * Styles:        mojo, green-chile-lemon-pepper, jerk, bbq, southern-creole, jambalaya
  * Bowl / toss:   chixn-bowl, chixn-toss
  * Yogurt sauces: smoked-pecan-yogurt, toasted-pepita-green-chile, benne-seed-creole
  * Extras:        extra-sauce, extra-yogurt, extra-chixn
  * Sides:         creole-street-corn
- * Drinks:        house-sweet-tea, blueberry-lemonade, jamaica
+ * Drinks:        house-sweet-tea, house-lemonade, blueberry-lemonade, jamaica
  * Combos / pack: regular-combo, big-combo, family-pack
  * Section art:   lineup (home hero), sauces, drinks, yogurts
  */
@@ -37,6 +36,7 @@ export const PHOTO_ALT = {
   'extra-chixn': 'Fire-grilled chixn thigh',
   'creole-street-corn': 'Creole Street Corn with cotija and lime',
   'house-sweet-tea': 'House Sweet Tea in a 16 oz cup',
+  'house-lemonade': 'House Lemonade in a 16 oz cup',
   'blueberry-lemonade': 'Blueberry Lemonade in a 16 oz cup',
   jamaica: 'Jamaica (hibiscus) in a 16 oz cup',
   'regular-combo': 'Regular combo: chixn bowl with a 16 oz drink',

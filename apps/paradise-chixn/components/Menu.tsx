@@ -3,6 +3,7 @@ import {
   BOWL_BASE,
   BOWL_STYLES,
   COMBOS,
+  COMING_SOON_DRINKS,
   DRINKS,
   EXTRAS,
   FAMILY_PACK,
@@ -62,6 +63,7 @@ export function StyleCards({ styles = BOWL_STYLES, priorityFirst = false }: { st
           </div>
           <div className="mn-style-body">
             <h3>{s.name}</h3>
+            {s.weekend && <div className="pc-soon" style={{ margin: '0 0 8px' }}>Weekends</div>}
             <p className="pc-muted" style={{ lineHeight: 1.5 }}>{s.blurb}</p>
             <div className="mn-sauce">Sauce · {s.sauce}</div>
             <div className="mn-sauce" style={{ marginTop: 4 }}>Yogurt · {s.yogurt}</div>
@@ -138,13 +140,17 @@ export function FullMenu() {
               const p = WEEKEND_PRICES[it.id as keyof typeof WEEKEND_PRICES]
               return p ? `${usd(p.regular)} / ${usd(p.big)}` : usd(it.price)
             }}
-            note="On weekends the daily BBQ style can also take Blueberry BBQ."
+            note="These two stay on the menu with the other styles and run as weekend specials."
           />
         </div>
         <div>
           <Group title="Chixn Toss" items={[TOSS]} />
           <Group title="Extras" items={EXTRAS} note={`Signature sauces: ${SIGNATURE_SAUCES.join(' · ')}.`} />
-          <Group title="Drinks" items={DRINKS} />
+          <Group
+            title="Drinks"
+            items={DRINKS}
+            note={COMING_SOON_DRINKS.map(d => `${d.name}: ${d.detail}`).join(' ')}
+          />
           <Group title="Combos" items={[...COMBOS, FAMILY_PACK]} />
         </div>
       </div>

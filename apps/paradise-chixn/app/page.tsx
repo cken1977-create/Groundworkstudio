@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { MenuStyles, StyleCards, SizePicker, MenuImage } from '@/components/Menu'
 import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { Reveal, RevealStyles } from '@/components/Reveal'
-import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SIGNATURE_SAUCES, SIDES, TOSS, YOGURT_SAUCES, WEEKEND_STYLES, WEEKEND_PRICES, SECTION_PHOTOS, usd } from '@/config/menu'
+import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SIGNATURE_SAUCES, SIDES, TOSS, YOGURT_SAUCES, WEEKEND_PRICES, SECTION_PHOTOS, usd } from '@/config/menu'
 import { photo } from '@/config/photos'
 import { TRUCK_SCHEDULE } from '@/config/site'
 
@@ -39,7 +39,7 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={140}>
             <p style={{ fontSize: 18, maxWidth: 560, lineHeight: 1.6 }}>
-              Fire-grilled chicken bowls in four daily styles. Mojo-marinated thigh over rice and beans, with a signature sauce and a yogurt drizzle. Regular {usd(SIZES[0].price)} · Big {usd(SIZES[1].price)}.
+              Fire-grilled chicken bowls in six styles. Mojo-marinated thigh over rice and beans, with a signature sauce and a yogurt drizzle. Regular {usd(SIZES[0].price)} · Big {usd(SIZES[1].price)}.
             </p>
           </Reveal>
           <Reveal delay={260}>
@@ -54,7 +54,7 @@ export default function HomePage() {
 
       <section className="pc-sec" aria-labelledby="styles-h">
         <div className="pc-wrap">
-          <div className="pc-eyebrow">One bowl · Four daily styles</div>
+          <div className="pc-eyebrow">One bowl · Six styles</div>
           <h2 id="styles-h">Pick your style</h2>
           <p className="pc-muted" style={{ maxWidth: 680, lineHeight: 1.6 }}>{BOWL_BASE} {SAUCE_SWAP_NOTE}</p>
           <StyleCards />
@@ -111,9 +111,8 @@ export default function HomePage() {
       <section className="pc-sec" aria-labelledby="weekends-h">
         <div className="pc-wrap">
           <div className="pc-eyebrow">Weekends</div>
-          <h2 id="weekends-h">Creole and jambalaya</h2>
-          <p className="pc-muted" style={{ maxWidth: 680, lineHeight: 1.6 }}>Southern Creole {usd(WEEKEND_PRICES['southern-creole'].regular)} / {usd(WEEKEND_PRICES['southern-creole'].big)}. Chicken and andouille jambalaya {usd(WEEKEND_PRICES.jambalaya.regular)} / {usd(WEEKEND_PRICES.jambalaya.big)}. On weekends the daily BBQ style can also take Blueberry BBQ.</p>
-          <StyleCards styles={WEEKEND_STYLES} />
+          <h2 id="weekends-h">Still on the menu</h2>
+          <p className="pc-muted" style={{ maxWidth: 720, lineHeight: 1.6 }}>Southern Creole and Chicken &amp; Andouille Jambalaya stay on the board with the other four styles. They run as weekend specials so the weekday line stays fast. Southern Creole {usd(WEEKEND_PRICES['southern-creole'].regular)} / {usd(WEEKEND_PRICES['southern-creole'].big)}. Jambalaya {usd(WEEKEND_PRICES.jambalaya.regular)} / {usd(WEEKEND_PRICES.jambalaya.big)}.</p>
         </div>
       </section>
 
@@ -132,7 +131,7 @@ export default function HomePage() {
         <div className="pc-wrap">
           <div className="pc-eyebrow">Make it a combo</div>
           <h2 id="drinks-h">Cold cups</h2>
-          <p className="pc-muted">{DRINKS.map(d => d.name).join(' · ')}: {usd(DRINKS[0].price)} each, 16 oz.</p>
+          <p className="pc-muted">{DRINKS.map(d => d.name).join(' · ')}: {usd(DRINKS[0].price)} each, 16 oz cups. Canned and jarred house drinks are coming soon — they need a separate permit.</p>
           <p className="pc-muted" style={{ marginTop: 6 }}>{COMBOS.map(c => `${c.name} ${usd(c.price)}`).join(' · ')}</p>
           <div className="h-two">
             <MenuImage photo={SECTION_PHOTOS.drinks} sizes="(min-width: 900px) 540px, 100vw" />
