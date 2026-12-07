@@ -177,6 +177,24 @@ export function ParticipantsListClient({
             + Add Participant
           </button>
         )}
+        {canEdit && (
+          <Link
+            href="/admin/participants/new"
+            style={{
+              padding: '10px 18px',
+              border: '1px solid #0A2548',
+              background: '#FFFFFF',
+              color: '#0A2548',
+              borderRadius: '6px',
+              fontSize: '14px',
+              fontWeight: 600,
+              textDecoration: 'none',
+              fontFamily: 'inherit',
+            }}
+          >
+            New client intake
+          </Link>
+        )}
           <button
             onClick={exportCSV}
             style={{

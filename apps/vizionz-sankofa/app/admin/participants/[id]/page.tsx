@@ -42,6 +42,8 @@ import { formatDateValue } from '@/lib/format/datetime'
 import { CanEditProvider } from '@/components/admin/CanEdit'
 import { DeleteParticipantControl } from '../DeleteParticipantControl'
 import { ParticipantPrograms, type EnrollmentCard } from '@/components/admin/EnrollmentEnd'
+import { KamiliPromoteControl } from './KamiliPromoteControl'
+import { canPromoteToKamili } from '@/lib/participants/new-intake'
 
 export const dynamic = 'force-dynamic'
 
@@ -376,7 +378,15 @@ export default async function ParticipantDetailPage({
           {displayName}
         </h1>
         <StatusPillServer status={participant.status} />
-        {participant.legacyline_subject_id && <LegacylinePillServer />}
+        {participant.legacyline_subject_id ? (
+          <LegacylinePillServer />
+        ) : canPromoteToKamili(accessRole) && !participant.deleted_at ? (
+          <KamiliPromoteControl
+            participantId={participant.id}
+            participantName={displayName}
+            kamiliId={null}
+          />
+        ) : null}
         <DeleteParticipantControl
           participant={participant}
           canDelete={isExecOrOp(accessRole)}
