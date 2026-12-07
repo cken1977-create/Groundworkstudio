@@ -9,14 +9,14 @@ import { photo } from '@/config/photos'
 export const metadata: Metadata = {
   alternates: canonical('/menu'),
   title: 'Menu',
-  description: 'Paradise Chixn menu: fire-grilled chicken bowls in Green Chile Lemon Pepper, Jerk, BBQ and Southern Creole. Regular $10, Big $13. Chixn Toss, cup drinks and combos.',
+  description: 'Paradise Chixn menu: fire-grilled chicken bowls in Mojo, Green Chile Lemon Pepper, BBQ and Jerk, plus weekend Southern Creole and jambalaya. Every bowl includes a signature sauce and a yogurt drizzle. Sides, Chixn Toss, cup drinks and combos.',
 }
 
 export default function MenuPage() {
   return (
     <>
       <MenuStyles />
-      <PageHero eyebrow="Menu" title="One bowl. Four styles." lead="Pick a style, pick a size. Every bowl comes with its house sauce, and any sauce swaps onto any style." bg={photo('lineup').src} />
+      <PageHero eyebrow="Menu" title="One bowl. Four styles." lead="Pick a style, pick a size. Every bowl comes with a signature sauce and a 2 oz yogurt drizzle. Default yogurt is Smoked Pecan; any sauce or yogurt swaps at no charge." bg={photo('lineup').src} />
       <div className="pc-wrap" style={{ paddingTop: 36, paddingBottom: 64 }}>
         <FullMenu />
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 36 }}>

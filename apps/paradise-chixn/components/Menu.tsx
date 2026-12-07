@@ -1,5 +1,26 @@
 import Image from 'next/image'
-import { BOWL_BASE, BOWL_STYLES, COMBOS, DRINKS, EXTRAS, SECTION_PHOTOS, PRICE_NOTE, SAUCE_SWAP_NOTE, SAUCES, SIZES, TOSS, usd, type PricedItem } from '@/config/menu'
+import {
+  BOWL_BASE,
+  BOWL_STYLES,
+  COMBOS,
+  DRINKS,
+  EXTRAS,
+  FAMILY_PACK,
+  SECTION_PHOTOS,
+  PRICE_NOTE,
+  SAUCE_SWAP_NOTE,
+  SIGNATURE_SAUCES,
+  SIDES,
+  SIZES,
+  TOSS,
+  WEEKEND_ITEMS,
+  WEEKEND_PRICES,
+  WEEKEND_STYLES,
+  YOGURT_SAUCES,
+  usd,
+  type BowlStyle,
+  type PricedItem,
+} from '@/config/menu'
 import { photo, type MenuPhoto } from '@/config/photos'
 
 export function MenuStyles() {
@@ -31,10 +52,10 @@ export function MenuStyles() {
   )
 }
 
-export function StyleCards({ priorityFirst = false }: { priorityFirst?: boolean }) {
+export function StyleCards({ styles = BOWL_STYLES, priorityFirst = false }: { styles?: BowlStyle[]; priorityFirst?: boolean }) {
   return (
     <div className="mn-styles">
-      {BOWL_STYLES.map((s, i) => (
+      {styles.map((s, i) => (
         <article className="mn-style" key={s.id} id={s.id}>
           <div className="mn-style-img">
             <Image src={s.photo.src} alt={s.photo.alt} fill sizes="(min-width: 1100px) 270px, (min-width: 560px) 50vw, 100vw" priority={priorityFirst && i === 0} style={{ objectFit: 'cover' }} />
@@ -43,6 +64,7 @@ export function StyleCards({ priorityFirst = false }: { priorityFirst?: boolean 
             <h3>{s.name}</h3>
             <p className="pc-muted" style={{ lineHeight: 1.5 }}>{s.blurb}</p>
             <div className="mn-sauce">Sauce · {s.sauce}</div>
+            <div className="mn-sauce" style={{ marginTop: 4 }}>Yogurt · {s.yogurt}</div>
           </div>
         </article>
       ))}
@@ -72,7 +94,7 @@ export function MenuImage({ photo: p, sizes = '(min-width: 900px) 520px, 100vw',
   )
 }
 
-function Group({ title, items, note }: { title: string; items: PricedItem[]; note?: string }) {
+function Group({ title, items, note, priceFor }: { title: string; items: PricedItem[]; note?: string; priceFor?: (item: PricedItem) => string }) {
   return (
     <section className="mn-group" aria-label={title}>
       <h3>{title}</h3>
@@ -86,7 +108,7 @@ function Group({ title, items, note }: { title: string; items: PricedItem[]; not
             <div className="n">{it.name}</div>
             {it.detail && <div className="d">{it.detail}</div>}
           </div>
-          <div className="p">{usd(it.price)}</div>
+          <div className="p">{priceFor ? priceFor(it) : usd(it.price)}</div>
         </div>
       ))}
       {note && <p className="mn-note">{note}</p>}
@@ -107,15 +129,28 @@ export function FullMenu() {
       <StyleCards priorityFirst />
       <div className="mn-cols">
         <div>
-          <Group title="Chixn Toss" items={[TOSS]} />
-          <Group title="Sauces & extras" items={EXTRAS} note={`House sauces: ${SAUCES.join(' · ')}.`} />
+          <Group title="Yogurt sauces" items={YOGURT_SAUCES.map(y => ({ id: y.id, name: y.name, detail: y.blurb, price: 0 }))} priceFor={() => 'Included'} note="Default is Smoked Pecan. Extra 2 oz cup is $2." />
+          <Group title="Sides" items={SIDES} />
+          <Group
+            title="Weekends"
+            items={WEEKEND_ITEMS}
+            priceFor={it => {
+              const p = WEEKEND_PRICES[it.id as keyof typeof WEEKEND_PRICES]
+              return p ? `${usd(p.regular)} / ${usd(p.big)}` : usd(it.price)
+            }}
+            note="On weekends the daily BBQ style can also take Blueberry BBQ."
+          />
         </div>
         <div>
+          <Group title="Chixn Toss" items={[TOSS]} />
+          <Group title="Extras" items={EXTRAS} note={`Signature sauces: ${SIGNATURE_SAUCES.join(' · ')}.`} />
           <Group title="Drinks" items={DRINKS} />
-          <Group title="Combos" items={COMBOS} />
+          <Group title="Combos" items={[...COMBOS, FAMILY_PACK]} />
         </div>
       </div>
       <p className="mn-note" style={{ marginTop: 28 }}>{PRICE_NOTE}</p>
     </>
   )
 }
+
+export { WEEKEND_STYLES }

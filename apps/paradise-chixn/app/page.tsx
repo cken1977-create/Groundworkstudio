@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { MenuStyles, StyleCards, SizePicker, MenuImage } from '@/components/Menu'
 import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { Reveal, RevealStyles } from '@/components/Reveal'
-import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SAUCES, TOSS, SECTION_PHOTOS, usd } from '@/config/menu'
+import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SIGNATURE_SAUCES, SIDES, TOSS, YOGURT_SAUCES, WEEKEND_STYLES, WEEKEND_PRICES, SECTION_PHOTOS, usd } from '@/config/menu'
 import { photo } from '@/config/photos'
 import { TRUCK_SCHEDULE } from '@/config/site'
 
@@ -39,7 +39,7 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={140}>
             <p style={{ fontSize: 18, maxWidth: 560, lineHeight: 1.6 }}>
-              Fire-grilled chicken bowls in four styles. Mojo-marinated thigh over rice and beans, finished with a house sauce. Regular {usd(SIZES[0].price)} · Big {usd(SIZES[1].price)}.
+              Fire-grilled chicken bowls in four daily styles. Mojo-marinated thigh over rice and beans, with a signature sauce and a yogurt drizzle. Regular {usd(SIZES[0].price)} · Big {usd(SIZES[1].price)}.
             </p>
           </Reveal>
           <Reveal delay={260}>
@@ -54,7 +54,7 @@ export default function HomePage() {
 
       <section className="pc-sec" aria-labelledby="styles-h">
         <div className="pc-wrap">
-          <div className="pc-eyebrow">One bowl · Four styles</div>
+          <div className="pc-eyebrow">One bowl · Four daily styles</div>
           <h2 id="styles-h">Pick your style</h2>
           <p className="pc-muted" style={{ maxWidth: 680, lineHeight: 1.6 }}>{BOWL_BASE} {SAUCE_SWAP_NOTE}</p>
           <StyleCards />
@@ -68,17 +68,61 @@ export default function HomePage() {
       <section className="pc-sec" aria-labelledby="sauce-h">
         <div className="pc-wrap h-two" style={{ alignItems: 'center', marginTop: 0 }}>
           <div>
-            <div className="pc-eyebrow">Four house sauces</div>
+            <div className="pc-eyebrow">Signature sauces + yogurt</div>
             <h2 id="sauce-h">Sauce is the move</h2>
-            <p className="pc-muted" style={{ lineHeight: 1.6 }}>{SAUCES.join(' · ')}. Swap any sauce onto any style, or grab an extra cup for {usd(1)}.</p>
+            <p className="pc-muted" style={{ lineHeight: 1.6 }}>Signature: {SIGNATURE_SAUCES.join(' · ')}. Every bowl also gets a 2 oz yogurt drizzle. Default is Smoked Pecan; pepita or benne swap at no charge. Extra signature sauce {usd(1)}; extra yogurt {usd(2)}.</p>
           </div>
           <MenuImage photo={SECTION_PHOTOS.sauces} sizes="(min-width: 900px) 540px, 100vw" />
         </div>
-        <div className="pc-wrap h-two" style={{ alignItems: 'center' }}>
+        <div className="pc-wrap" style={{ marginTop: 28 }}>
+          <div className="mn-styles">
+            {YOGURT_SAUCES.map(y => (
+              <article className="mn-style" key={y.id}>
+                <div className="mn-style-img">
+                  <Image src={photo(y.id).src} alt={photo(y.id).alt} fill sizes="(min-width: 1100px) 270px, (min-width: 560px) 50vw, 100vw" style={{ objectFit: 'cover' }} />
+                </div>
+                <div className="mn-style-body">
+                  <h3>{y.name}</h3>
+                  <p className="pc-muted" style={{ lineHeight: 1.5 }}>{y.blurb}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pc-sec" aria-labelledby="sides-h">
+        <div className="pc-wrap">
+          <div className="pc-eyebrow">On the side</div>
+          <h2 id="sides-h">Mac and street corn</h2>
+          <p className="pc-muted" style={{ maxWidth: 680, lineHeight: 1.6 }}>Corn lives here, not in the bowl. {SIDES.map(s => `${s.name} ${usd(s.price)}`).join(' · ')}.</p>
+          <div className="h-two">
+            {SIDES.map(s => (
+              <div key={s.id}>
+                <MenuImage photo={photo(s.id)} sizes="(min-width: 900px) 540px, 100vw" />
+                <h3 style={{ fontSize: 24, textTransform: 'uppercase', marginTop: 14 }}>{s.name} · {usd(s.price)}</h3>
+                <p className="pc-muted">{s.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pc-sec" aria-labelledby="weekends-h">
+        <div className="pc-wrap">
+          <div className="pc-eyebrow">Weekends</div>
+          <h2 id="weekends-h">Creole and jambalaya</h2>
+          <p className="pc-muted" style={{ maxWidth: 680, lineHeight: 1.6 }}>Southern Creole {usd(WEEKEND_PRICES['southern-creole'].regular)} / {usd(WEEKEND_PRICES['southern-creole'].big)}. Chicken and andouille jambalaya {usd(WEEKEND_PRICES.jambalaya.regular)} / {usd(WEEKEND_PRICES.jambalaya.big)}. On weekends the daily BBQ style can also take Blueberry BBQ.</p>
+          <StyleCards styles={WEEKEND_STYLES} />
+        </div>
+      </section>
+
+      <section className="pc-sec" aria-labelledby="toss-h">
+        <div className="pc-wrap h-two" style={{ alignItems: 'center', marginTop: 0 }}>
           <MenuImage photo={photo('chixn-toss')} sizes="(min-width: 900px) 540px, 100vw" />
           <div>
             <div className="pc-eyebrow">No sides, all chixn</div>
-            <h2>{TOSS.name} · {usd(TOSS.price)}</h2>
+            <h2 id="toss-h">{TOSS.name} · {usd(TOSS.price)}</h2>
             <p className="pc-muted" style={{ lineHeight: 1.6 }}>{TOSS.detail}</p>
           </div>
         </div>
@@ -123,7 +167,7 @@ export default function HomePage() {
           <div className="pc-eyebrow">Our story</div>
           <h2 id="story-h">One truck. One bird. Done right.</h2>
           <p className="pc-muted" style={{ lineHeight: 1.7, fontSize: 17 }}>
-            Paradise Chixn keeps it simple on purpose: boneless thigh, fire-grilled to order, four house sauces and fresh cold cups. Big flavor, fair prices and a bowl worth finding the truck for.
+            Paradise Chixn keeps it simple on purpose: boneless thigh, fire-grilled to order, a signature sauce, a yogurt drizzle, and fresh cold cups. Big flavor, fair prices and a bowl worth finding the truck for.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 22 }}>
             <Link href="/about" className="pc-btn pc-btn-ghost">About us</Link>

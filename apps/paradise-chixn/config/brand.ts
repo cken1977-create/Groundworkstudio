@@ -1,5 +1,5 @@
 import type { BrandConfig } from '@yakini/config'
-import { BOWL_BASE, BOWL_STYLES, COMBOS, DRINKS, EXTRAS, PRICE_NOTE, SAUCE_SWAP_NOTE, SIZES, TOSS, usd } from './menu'
+import { BOWL_BASE, BOWL_STYLES, COMBOS, DRINKS, EXTRAS, FAMILY_PACK, PRICE_NOTE, SAUCE_SWAP_NOTE, SIDES, SIZES, TOSS, WEEKEND_ITEMS, WEEKEND_PRICES, YOGURT_SAUCES, usd } from './menu'
 import { SITE_URL } from './site'
 
 const sizePrice = SIZES.map(s => usd(s.price)).join(' / ')
@@ -13,7 +13,7 @@ export const config: BrandConfig = {
     name: 'Paradise Chixn',
     tagline: 'Chixn is what we do.',
     description:
-      'Paradise Chixn is a food truck serving fire-grilled chicken bowls in four styles: Green Chile Lemon Pepper, Jerk, BBQ and Southern Creole. Mojo-marinated thigh over rice and beans with house sauces and fresh cup drinks.',
+      'Paradise Chixn is a food truck serving fire-grilled chicken bowls in four daily styles: Mojo, Green Chile Lemon Pepper, BBQ and Jerk, plus weekend Southern Creole and jambalaya. Every bowl comes with rice, beans, toppings, a signature sauce and a yogurt drizzle.',
   },
 
   brand: {
@@ -62,7 +62,7 @@ export const config: BrandConfig = {
 
   menu: {
     headline: 'The Menu',
-    subheadline: 'One bowl. Four styles. Two sizes.',
+    subheadline: 'One bowl. Four daily styles. A yogurt drizzle on every bowl.',
     paymentNote: PRICE_NOTE,
     categories: [
       {
@@ -70,9 +70,26 @@ export const config: BrandConfig = {
         note: `${BOWL_BASE} ${SAUCE_SWAP_NOTE}`,
         items: BOWL_STYLES.map(s => ({
           name: s.name,
-          description: `${s.blurb} Sauce: ${s.sauce}.`,
+          description: `${s.blurb} Sauce: ${s.sauce}. Yogurt: ${s.yogurt}.`,
           price: sizePrice,
         })),
+      },
+      {
+        name: 'Yogurt sauces',
+        note: 'One 2 oz drizzle is included with every bowl. Default is Smoked Pecan.',
+        items: YOGURT_SAUCES.map(y => ({ name: y.name, description: y.blurb, price: 'Included' })),
+      },
+      {
+        name: 'Sides',
+        items: SIDES.map(e => ({ name: e.name, description: e.detail, price: usd(e.price) })),
+      },
+      {
+        name: 'Weekends',
+        note: 'On weekends the daily BBQ style can also take Blueberry BBQ.',
+        items: WEEKEND_ITEMS.map(w => {
+          const p = WEEKEND_PRICES[w.id as 'southern-creole' | 'jambalaya']
+          return { name: w.name, description: w.detail, price: `${usd(p.regular)} / ${usd(p.big)}` }
+        }),
       },
       {
         name: 'Chixn Toss',
@@ -88,7 +105,7 @@ export const config: BrandConfig = {
       },
       {
         name: 'Combos',
-        items: COMBOS.map(c => ({ name: c.name, description: c.detail, price: usd(c.price) })),
+        items: [...COMBOS.map(c => ({ name: c.name, description: c.detail, price: usd(c.price) })), { name: FAMILY_PACK.name, description: FAMILY_PACK.detail, price: usd(FAMILY_PACK.price) }],
       },
     ],
   },
@@ -97,7 +114,7 @@ export const config: BrandConfig = {
     headline: 'Chixn is what we do.',
     subheadline: 'One truck. One bird. Done right.',
     story:
-      'Paradise Chixn keeps it simple on purpose. Every bowl starts with boneless thigh, marinated in citrus-garlic mojo and fire-grilled to order. From there you pick a style and a size, and we build it over rice and beans with fresh, bright toppings.\n\nFour styles, four house sauces: Green Chile Lemon Pepper, Jerk Honey Butter, Blueberry BBQ and Texas Tea. Swap any sauce onto any style. No upcharge, no fuss.',
+      'Paradise Chixn keeps it simple on purpose. Every bowl starts with boneless thigh, marinated in citrus-garlic mojo and fire-grilled to order. From there you pick a style and a size, and we build it over rice and beans with fresh toppings, a signature sauce, and a yogurt drizzle.\n\nDaily styles are Mojo, Green Chile Lemon Pepper, BBQ and Jerk. Weekends add Southern Creole and chicken-and-andouille jambalaya. Three yogurt sauces — Smoked Pecan, Toasted Pepita Green Chile and Benne Seed Creole — do not overlap the cooked sauces. Swap any sauce or yogurt at no charge.',
     mission: 'Big flavor, fair prices and a bowl worth finding the truck for.',
   },
 
@@ -110,7 +127,7 @@ export const config: BrandConfig = {
   home: {
     hero: {
       headline: 'Chixn is what we do.',
-      subheadline: 'Fire-grilled chicken bowls in four styles, with house sauces and fresh cup drinks.',
+      subheadline: 'Fire-grilled chicken bowls in four daily styles, with a yogurt drizzle, house sides and fresh cup drinks.',
       cta: 'See the menu',
       ctaLink: '/menu',
     },
