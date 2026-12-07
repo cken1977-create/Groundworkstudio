@@ -54,9 +54,12 @@ test('pre-launch builds ask search engines not to index', () => {
 })
 
 test('every image path used in source exists in public/', () => {
-  const paths = new Set([...allCopy.matchAll(/['"`(](\/(?:photos|brand)\/[\w./-]+\.(?:webp|svg|jpg|png))/g)].map(m => m[1]))
+  const paths = new Set([...allCopy.matchAll(/['"`(](\/(?:menu-photos|photos|brand)\/[\w./-]+\.(?:webp|svg|jpg|png))/g)].map(m => m[1]))
   paths.add('/og.jpg')
-  assert.ok(paths.size >= 7)
+  // logo files + og image; dish photos are covered by the photo-registry tests
+  assert.ok(paths.size >= 2)
+  // Dish photos must come from the registry, never hard-coded paths.
+  assert.doesNotMatch(allCopy.replace(/^.*config\/photos.*$/gm, ''), /['"`]\/(?:menu-)?photos\/[\w-]+\.webp/)
   for (const p of paths) assert.ok(existsSync(join(root, 'public', p)), p)
 })
 

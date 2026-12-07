@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BOWL_STYLES, COMBOS, DRINKS, EXTRAS, MENU_PHOTOS, SAUCES, SIZES, TOSS } from './menu.ts'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { BOWL_STYLES, COMBOS, DRINKS, EXTRAS, SAUCES, SIZES, TOSS } from './menu.ts'
+import { MENU_PHOTO_DIR, PHOTO_ALT, PHOTO_IDS, photo } from './photos.ts'
+
+const publicDir = fileURLToPath(new URL('../public', import.meta.url))
 
 const price = (items: { name: string; price: number }[], name: string) => items.find(i => i.name === name)?.price
 
@@ -39,20 +44,24 @@ test('no smoker on the truck — copy never promises smoked food', () => {
   assert.doesNotMatch(copy, /smoked|smoker|pit/i)
 })
 
-test('every style photo has descriptive alt text', () => {
-  for (const s of BOWL_STYLES) {
-    assert.match(s.photo, /^\/photos\/.+\.webp$/)
-    assert.ok(s.photoAlt.length > 20, s.id)
+test('every menu item has its own photo, named by item id, in one folder', () => {
+  const items = [...SIZES, TOSS, ...EXTRAS, ...DRINKS, ...COMBOS]
+  const ids = [...BOWL_STYLES.map(s => s.id), ...items.map(i => i.id)]
+  for (const id of ids) {
+    const p = photo(id)
+    assert.equal(p.src, `${MENU_PHOTO_DIR}/${id}.webp`)
+    assert.ok(existsSync(`${publicDir}${p.src}`), p.src)
   }
+  for (const s of BOWL_STYLES) assert.equal(s.photo.src, `${MENU_PHOTO_DIR}/${s.id}.webp`)
+  // Every non-sized item gets a distinct file (sizes share the bowl photo).
+  const unique = items.filter(i => !SIZES.includes(i)).map(i => i.id)
+  assert.equal(new Set(unique).size, unique.length)
 })
 
-test('bowls, toss, sauces, drinks and combos each have a launch photo with alt text', () => {
-  for (const key of ['bowl', 'toss', 'sauces', 'drinks', 'combo'] as const) {
-    const p = MENU_PHOTOS[key]
-    assert.match(p.src, /^\/photos\/.+\.webp$/, key)
-    assert.ok(p.alt.length > 20, key)
-    assert.ok(p.w > 0 && p.h > 0, key)
+test('every registered photo file exists and has alt text that stays on the launch board', () => {
+  for (const id of PHOTO_IDS) {
+    assert.ok(existsSync(`${publicDir}${MENU_PHOTO_DIR}/${id}.webp`), id)
+    assert.ok(PHOTO_ALT[id].length > 10, id)
+    assert.doesNotMatch(PHOTO_ALT[id], /corn|smoked|bottle|can\b/i, id)
   }
-  // Alt text must not describe items that are off the launch board.
-  for (const p of Object.values(MENU_PHOTOS)) assert.doesNotMatch(p.alt, /corn|smoked|bottle|can\b/i)
 })

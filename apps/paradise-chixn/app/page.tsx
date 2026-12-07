@@ -5,7 +5,8 @@ import Image from 'next/image'
 import { MenuStyles, StyleCards, SizePicker, MenuImage } from '@/components/Menu'
 import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { Reveal, RevealStyles } from '@/components/Reveal'
-import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SAUCES, TOSS, MENU_PHOTOS, usd } from '@/config/menu'
+import { BOWL_BASE, SAUCE_SWAP_NOTE, DRINKS, COMBOS, SIZES, SAUCES, TOSS, SECTION_PHOTOS, usd } from '@/config/menu'
+import { photo } from '@/config/photos'
 import { TRUCK_SCHEDULE } from '@/config/site'
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function HomePage() {
       <MenuStyles />
 
       <section className="h-hero">
-        <Image src="/photos/bowl-lineup.webp" alt="Four Paradise Chixn bowls lined up: rice, beans, grilled chicken, pickled onion and lime" fill priority sizes="100vw" style={{ objectFit: 'cover' }} />
+        <Image src={SECTION_PHOTOS.lineup.src} alt={SECTION_PHOTOS.lineup.alt} fill priority sizes="100vw" style={{ objectFit: 'cover' }} />
         <div className="h-hero-shade" />
         <div className="pc-wrap" style={{ width: '100%', position: 'relative' }}>
           <Reveal>
@@ -71,10 +72,10 @@ export default function HomePage() {
             <h2 id="sauce-h">Sauce is the move</h2>
             <p className="pc-muted" style={{ lineHeight: 1.6 }}>{SAUCES.join(' · ')}. Swap any sauce onto any style, or grab an extra cup for {usd(1)}.</p>
           </div>
-          <MenuImage photo={MENU_PHOTOS.sauces} sizes="(min-width: 900px) 540px, 100vw" />
+          <MenuImage photo={SECTION_PHOTOS.sauces} sizes="(min-width: 900px) 540px, 100vw" />
         </div>
         <div className="pc-wrap h-two" style={{ alignItems: 'center' }}>
-          <MenuImage photo={MENU_PHOTOS.toss} sizes="(min-width: 900px) 540px, 100vw" />
+          <MenuImage photo={photo('chixn-toss')} sizes="(min-width: 900px) 540px, 100vw" />
           <div>
             <div className="pc-eyebrow">No sides, all chixn</div>
             <h2>{TOSS.name} · {usd(TOSS.price)}</h2>
@@ -90,8 +91,8 @@ export default function HomePage() {
           <p className="pc-muted">{DRINKS.map(d => d.name).join(' · ')}: {usd(DRINKS[0].price)} each, 16 oz.</p>
           <p className="pc-muted" style={{ marginTop: 6 }}>{COMBOS.map(c => `${c.name} ${usd(c.price)}`).join(' · ')}</p>
           <div className="h-two">
-            <MenuImage photo={MENU_PHOTOS.drinks} sizes="(min-width: 900px) 540px, 100vw" />
-            <MenuImage photo={MENU_PHOTOS.combo} sizes="(min-width: 900px) 540px, 100vw" />
+            <MenuImage photo={SECTION_PHOTOS.drinks} sizes="(min-width: 900px) 540px, 100vw" />
+            <MenuImage photo={photo('regular-combo')} sizes="(min-width: 900px) 540px, 100vw" />
           </div>
         </div>
       </section>

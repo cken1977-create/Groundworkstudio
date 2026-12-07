@@ -1,5 +1,6 @@
 import Image from 'next/image'
-import { BOWL_BASE, BOWL_STYLES, COMBOS, DRINKS, EXTRAS, MENU_PHOTOS, PRICE_NOTE, SAUCE_SWAP_NOTE, SAUCES, SIZES, TOSS, usd, type MenuPhoto, type PricedItem } from '@/config/menu'
+import { BOWL_BASE, BOWL_STYLES, COMBOS, DRINKS, EXTRAS, SECTION_PHOTOS, PRICE_NOTE, SAUCE_SWAP_NOTE, SAUCES, SIZES, TOSS, usd, type PricedItem } from '@/config/menu'
+import { photo, type MenuPhoto } from '@/config/photos'
 
 export function MenuStyles() {
   return (
@@ -21,6 +22,7 @@ export function MenuStyles() {
       .mn-row .n { font-weight: 700; font-size: 17px; }
       .mn-row .d { font-size: 14px; color: var(--brand-muted); margin-top: 4px; }
       .mn-row .p { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--brand-primary); white-space: nowrap; }
+      .mn-thumb { position: relative; flex: 0 0 76px; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: #111; }
       .mn-photo { position: relative; border-radius: 16px; overflow: hidden; background: #111; margin: 10px 0 6px; }
       .mn-intro { display: grid; gap: 24px; align-items: center; }
       @media (min-width: 900px) { .mn-intro { grid-template-columns: 1.1fr 1fr; } }
@@ -35,7 +37,7 @@ export function StyleCards({ priorityFirst = false }: { priorityFirst?: boolean 
       {BOWL_STYLES.map((s, i) => (
         <article className="mn-style" key={s.id} id={s.id}>
           <div className="mn-style-img">
-            <Image src={s.photo} alt={s.photoAlt} fill sizes="(min-width: 1100px) 270px, (min-width: 560px) 50vw, 100vw" priority={priorityFirst && i === 0} style={{ objectFit: 'cover' }} />
+            <Image src={s.photo.src} alt={s.photo.alt} fill sizes="(min-width: 1100px) 270px, (min-width: 560px) 50vw, 100vw" priority={priorityFirst && i === 0} style={{ objectFit: 'cover' }} />
           </div>
           <div className="mn-style-body">
             <h3>{s.name}</h3>
@@ -62,23 +64,25 @@ export function SizePicker() {
   )
 }
 
-export function MenuImage({ photo, sizes = '(min-width: 900px) 520px, 100vw', priority }: { photo: MenuPhoto; sizes?: string; priority?: boolean }) {
+export function MenuImage({ photo: p, sizes = '(min-width: 900px) 520px, 100vw', priority, aspect = '4 / 3' }: { photo: MenuPhoto; sizes?: string; priority?: boolean; aspect?: string }) {
   return (
-    <div className="mn-photo" style={{ aspectRatio: `${photo.w} / ${photo.h}` }}>
-      <Image src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} style={{ objectFit: 'cover' }} />
+    <div className="mn-photo" style={{ aspectRatio: aspect }}>
+      <Image src={p.src} alt={p.alt} fill sizes={sizes} priority={priority} style={{ objectFit: 'cover' }} />
     </div>
   )
 }
 
-function Group({ title, items, photo, note }: { title: string; items: PricedItem[]; photo?: MenuPhoto; note?: string }) {
+function Group({ title, items, note }: { title: string; items: PricedItem[]; note?: string }) {
   return (
     <section className="mn-group" aria-label={title}>
       <h3>{title}</h3>
       <div className="mn-bar" />
-      {photo && <MenuImage photo={photo} />}
       {items.map(it => (
         <div className="mn-row" key={it.name}>
-          <div>
+          <div className="mn-thumb">
+            <Image src={photo(it.id).src} alt={photo(it.id).alt} fill sizes="76px" style={{ objectFit: 'cover' }} />
+          </div>
+          <div style={{ flex: 1 }}>
             <div className="n">{it.name}</div>
             {it.detail && <div className="d">{it.detail}</div>}
           </div>
@@ -98,17 +102,17 @@ export function FullMenu() {
           <p className="mn-note">Every bowl: {BOWL_BASE} {SAUCE_SWAP_NOTE}</p>
           <SizePicker />
         </div>
-        <MenuImage photo={MENU_PHOTOS.bowl} priority />
+        <MenuImage photo={SECTION_PHOTOS.bowl} priority />
       </div>
       <StyleCards priorityFirst />
       <div className="mn-cols">
         <div>
-          <Group title="Chixn Toss" items={[TOSS]} photo={MENU_PHOTOS.toss} />
-          <Group title="Sauces & extras" items={EXTRAS} photo={MENU_PHOTOS.sauces} note={`House sauces: ${SAUCES.join(' · ')}.`} />
+          <Group title="Chixn Toss" items={[TOSS]} />
+          <Group title="Sauces & extras" items={EXTRAS} note={`House sauces: ${SAUCES.join(' · ')}.`} />
         </div>
         <div>
-          <Group title="Drinks" items={DRINKS} photo={MENU_PHOTOS.drinks} />
-          <Group title="Combos" items={COMBOS} photo={MENU_PHOTOS.combo} />
+          <Group title="Drinks" items={DRINKS} />
+          <Group title="Combos" items={COMBOS} />
         </div>
       </div>
       <p className="mn-note" style={{ marginTop: 28 }}>{PRICE_NOTE}</p>

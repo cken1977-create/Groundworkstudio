@@ -3,6 +3,7 @@ import { canonical } from '@/config/site'
 import Link from 'next/link'
 import Image from 'next/image'
 import { PageHero } from '@/components/PageHero'
+import { photo } from '@/config/photos'
 import { config } from '@/config/brand'
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default function AboutPage() {
           <Link href="/menu" className="pc-btn pc-btn-gold" style={{ marginTop: 24 }}>See the menu</Link>
         </div>
         <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 18, overflow: 'hidden' }}>
-          <Image src="/photos/jerk-bowl.webp" alt="Jerk chicken bowl with rice, beans, pickled onion and lime" fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover' }} />
+          <Image src={photo('jerk').src} alt={photo('jerk').alt} fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover' }} />
         </div>
       </section>
     </>

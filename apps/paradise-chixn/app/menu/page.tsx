@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { MenuStyles, FullMenu } from '@/components/Menu'
 import { OrderLink, ORDER_LABEL } from '@/components/Site'
 import { PageHero } from '@/components/PageHero'
+import { photo } from '@/config/photos'
 
 export const metadata: Metadata = {
   alternates: canonical('/menu'),
@@ -15,7 +16,7 @@ export default function MenuPage() {
   return (
     <>
       <MenuStyles />
-      <PageHero eyebrow="Menu" title="One bowl. Four styles." lead="Pick a style, pick a size. Every bowl comes with its house sauce, and any sauce swaps onto any style." bg="/photos/bowl-lineup.webp" />
+      <PageHero eyebrow="Menu" title="One bowl. Four styles." lead="Pick a style, pick a size. Every bowl comes with its house sauce, and any sauce swaps onto any style." bg={photo('lineup').src} />
       <div className="pc-wrap" style={{ paddingTop: 36, paddingBottom: 64 }}>
         <FullMenu />
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 36 }}>
