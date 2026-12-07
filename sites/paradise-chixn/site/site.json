@@ -892,7 +892,7 @@
           "id": "catering-steps",
           "type": "services",
           "variant": "list",
-          "hidden": false,
+          "hidden": true,
           "props": {
             "heading": "How catering works",
             "items": [

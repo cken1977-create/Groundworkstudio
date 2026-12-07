@@ -185,6 +185,8 @@ export function buildDoc(assetIdFor: (photoId: string) => string) {
       { q: 'What do you need from us on the day?', a: paragraphs('A level spot for the truck near your guests and a clear way in and out. We’ll go over the details with you before the event.') },
     ],
   }
+  // The kit's "How catering works" steps promise replies to a request; there is no request form yet.
+  sec('catering', 'catering-steps', 'services').hidden = true
   const cForm = sec('catering', 'catering-form', 'catering_request')
   void cForm
 
