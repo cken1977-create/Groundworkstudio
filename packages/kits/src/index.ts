@@ -225,6 +225,9 @@ export function kitRules(kit: KitDefinition) {
       'Forms keep the fields, formKey and consentText from KIT_TEMPLATE.',
       'Links to other websites: only the business’s own website and its social pages.',
       'Use [[ ]] placeholders for any fact you do not have.',
+      ...(kit.allowedSections.includes('menu') ? [
+        'Menu: give a dish with one size one price; give "prices" (label and price per size) only when it is sold in more than one size. Use "availability" for a dish that runs only some days, "comingSoon" for a dish that is listed but not sold yet (no price), and a section "choices" group for what every dish in a section comes with (pick one or pick any, with an optional default).',
+      ] : []),
     ],
   }
 }

@@ -164,18 +164,51 @@ export const ServicesProps = z.object({
 }).strict()
 
 export const MENU_TAGS = ['veg', 'spicy', 'gf'] as const
+
+/**
+ * Menu extras for trucks and restaurants whose menu is more than "dish, price" (all optional, so
+ * every stored menu stays valid and renders exactly as before).
+ *
+ * - `prices`: one dish sold in more than one size or portion ("Regular $10", "Big $13").
+ * - `availability`: a short label for when a dish runs ("Weekends", "Fridays only").
+ * - `comingSoon`: listed, not sold yet. It shows a "Coming soon" label and no price.
+ * - category `note`: a line under the section name (for example how the section is served).
+ * - category `choices`: what every item in the section comes with, as pick-one or pick-any groups
+ *   with an optional default ("Rice: pick one"; "Yogurt sauce: pick one, default Smoked Pecan").
+ */
+export const MenuPrice = z.object({ label: text(1, 30), price: text(1, 20) }).strict()
+export const MenuChoiceOption = z.object({ name: text(1, 60), description: text(1, 160).optional() }).strict()
+export const MenuChoiceGroup = z.object({
+  label: text(1, 40),
+  pick: z.enum(['one', 'any']),
+  options: z.array(MenuChoiceOption).min(1).max(12),
+  /** The option picked when the guest says nothing. Must be one of `options`; only for pick-one groups. */
+  default: text(1, 60).optional(),
+}).strict().superRefine((g, ctx) => {
+  if (g.default === undefined) return
+  if (g.pick !== 'one') ctx.addIssue({ code: 'custom', message: 'Only a pick-one group can have a default', path: ['default'] })
+  else if (!g.options.some((o) => o.name === g.default)) ctx.addIssue({ code: 'custom', message: 'The default must be one of the options', path: ['default'] })
+})
+export const MenuItem = z.object({
+  name: text(1, 80),
+  description: text(1, 240).optional(),
+  price: text(1, 20).optional(),
+  prices: z.array(MenuPrice).min(2).max(4).optional(),
+  availability: text(1, 40).optional(),
+  comingSoon: z.boolean().optional(),
+  tags: z.array(z.enum(MENU_TAGS)).max(3).optional(),
+  image: ImageRef.optional(),
+}).strict().superRefine((it, ctx) => {
+  if (it.price !== undefined && it.prices !== undefined) ctx.addIssue({ code: 'custom', message: 'Give one price or a list of sizes, not both', path: ['prices'] })
+})
 export const MenuProps = z.object({
   heading: headlineText(1, 80),
   intro: text(1, 300).optional(),
   categories: z.array(z.object({
     name: text(1, 60),
-    items: z.array(z.object({
-      name: text(1, 80),
-      description: text(1, 240).optional(),
-      price: text(1, 20).optional(),
-      tags: z.array(z.enum(MENU_TAGS)).max(3).optional(),
-      image: ImageRef.optional(),
-    }).strict()).max(40),
+    note: text(1, 300).optional(),
+    choices: z.array(MenuChoiceGroup).max(6).optional(),
+    items: z.array(MenuItem).max(40),
   }).strict()).max(12),
   note: text(1, 300).optional(),
 }).strict()

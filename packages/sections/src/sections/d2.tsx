@@ -1,6 +1,7 @@
 import { plainText, type RichText, type SectionOf, type SectionType } from '@yakini/site-schema'
 import { DraftHint, HeadTxt, Img, Link, RichTextView, Txt, showEmpty, type RenderContext } from '../context'
 import { Heading } from './heading'
+import { MenuBadges, MenuCategoryExtras, MenuPriceView, menuItemClass } from './menu-extras'
 
 /**
  * Premium section library (design D2, DESIGN_UPGRADE_PLAN.md D2). Server components only, no
@@ -136,12 +137,14 @@ export function EditorialMenu({ ctx, s, first }: P<'menu'>) {
           return (
             <div key={ci} className={`ys-ed-menu-cat${featured ? ' has-feature' : ''}`}>
               <h3 className="ys-menu-cat-name"><Txt>{cat.name}</Txt></h3>
+              <MenuCategoryExtras cat={cat} id={`${s.id}-c${ci}`} />
               {featured ? (
                 <figure className="ys-ed-feature">
                   <Img ctx={ctx} image={featured.image!} className="ys-cover" sizes="(min-width: 900px) 40vw, 100vw" />
                   <figcaption>
                     <span className="ys-label">Featured</span>
-                    <span className="ys-menu-line"><span className="ys-menu-name"><Txt>{featured.name}</Txt></span>{featured.price ? <span className="ys-price"><Txt>{featured.price}</Txt></span> : null}</span>
+                    <span className="ys-menu-line"><span className="ys-menu-name"><Txt>{featured.name}</Txt></span><MenuPriceView it={featured} /></span>
+                    <MenuBadges it={featured} />
                     {featured.description ? <span className="ys-menu-desc"><Txt>{featured.description}</Txt></span> : null}
                   </figcaption>
                 </figure>
@@ -149,12 +152,13 @@ export function EditorialMenu({ ctx, s, first }: P<'menu'>) {
               {rest.length ? (
                 <ul className="ys-ed-menu-items">
                   {rest.map((it, ii) => (
-                    <li key={ii} className="ys-ed-menu-item">
+                    <li key={ii} className={`ys-ed-menu-item${menuItemClass(it)}`}>
                       <p className="ys-ed-line">
                         <span className="ys-menu-name"><Txt>{it.name}</Txt></span>
                         <span className="ys-ed-leader" aria-hidden="true" />
-                        {it.price ? <span className="ys-price"><Txt>{it.price}</Txt></span> : null}
+                        <MenuPriceView it={it} />
                       </p>
+                      <MenuBadges it={it} />
                       {it.description ? <p className="ys-menu-desc"><Txt>{it.description}</Txt></p> : null}
                       {it.tags?.length ? <ul className="ys-ed-tags" aria-label="Dietary notes">{it.tags.map((t) => <li key={t}>{TAGS[t]}</li>)}</ul> : null}
                     </li>

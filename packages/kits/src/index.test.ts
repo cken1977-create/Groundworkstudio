@@ -126,6 +126,14 @@ describe.each(kits.map((k) => [k.id, k] as const))('%s template', (_id, kit) => 
     expect(r.pageTemplates).toHaveLength(kit.pageTemplates.length)
     expect(r.allowedSections).toContain('today')
   })
+  it('tells the prompt about menu sizes, labels, coming-soon items and choice groups, only for kits with a menu', () => {
+    const rules = JSON.stringify(kitRules(BUILDER_KITS['food-truck']!))
+    expect(rules).toMatch(/prices/)
+    expect(rules).toMatch(/comingSoon/)
+    expect(rules).toMatch(/choices/)
+    const noMenu = Object.values(BUILDER_KITS).find((k) => !k.allowedSections.includes('menu'))
+    if (noMenu) expect(JSON.stringify(kitRules(noMenu))).not.toMatch(/comingSoon/)
+  })
 })
 
 describe('Today kinds (spec 11.5)', () => {

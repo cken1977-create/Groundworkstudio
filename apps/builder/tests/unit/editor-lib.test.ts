@@ -44,8 +44,9 @@ describe('inspector layout and limits', () => {
     const menu = inspectorLayout('menu')
     const cats = menu.find((f) => f.rel === '/categories')!
     expect(cats.kind).toBe('list')
-    expect(cats.children.map((c) => c.rel)).toEqual(['/name', '/items'])
-    expect(cats.children[1].children.map((c) => c.rel)).toEqual(['/name', '/description', '/price', '/image'])
+    expect(cats.children.map((c) => c.rel)).toEqual(['/name', '/note', '/choices', '/items'])
+    expect(cats.children[3].children.map((c) => c.rel)).toEqual(['/name', '/description', '/price', '/prices', '/availability', '/comingSoon', '/image'])
+    expect(cats.children[2].children.map((c) => c.rel)).toEqual(['/label', '/pick', '/options', '/default'])
     // Every field in the field list shows up exactly once somewhere in the tree.
     const { INSPECTORS } = await import('@yakini/sections/inspectors')
     const all = (nodes: { pattern: string; children: unknown[] }[]): string[] => nodes.flatMap((n) => [n.pattern, ...all(n.children as never)])

@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from 'react'
-import { siteMotion, type RenderContext } from '../context'
+import { HeadTxt, siteMotion, type RenderContext } from '../context'
 
 /**
  * The page's first content section carries the page's only h1; every other section uses h2.
@@ -26,6 +26,8 @@ export function splitWords(children: ReactNode): ReactNode {
     if (Array.isArray(node)) return node.map((n, k) => <Frag key={k}>{walk(n)}</Frag>)
     if (isValidElement(node)) {
       const el = node as ReactElement<{ children?: ReactNode }>
+      // An accented headline (*phrase*) is parsed before it is split, so the accent survives the word reveal.
+      if (el.type === HeadTxt) return walk(HeadTxt(el.props as { children: string }))
       if (el.props.children === undefined) return el
       return cloneElement(el, undefined, Children.map(el.props.children, (c) => walk(c)))
     }
