@@ -1,0 +1,1131 @@
+{
+  "limitYear": 2026,
+  "fmrEffective": "2025-10-01",
+  "passbookRate": 0.004,
+  "assetThreshold": 50000,
+  "source": "Housing New Mexico 2026 ESG, HOME-ARP, and Linkages income limits and fair market rents. 50 percent of area median income applies to HOME-ARP funding only.",
+  "areas": [
+    {
+      "key": "bernalillo",
+      "label": "Bernalillo County (Albuquerque MSA)",
+      "median": 100400,
+      "ami30": [
+        21100,
+        24100,
+        27100,
+        30100,
+        32550,
+        34950,
+        37350,
+        39750
+      ],
+      "ami50": [
+        35150,
+        40200,
+        45200,
+        50200,
+        54250,
+        58250,
+        62250,
+        66300
+      ],
+      "fmr": [
+        1009,
+        1185,
+        1464,
+        2036,
+        2399
+      ],
+      "staffEditable": false,
+      "note": "Albuquerque MSA also includes Sandoval, Torrance, and Valencia Counties. Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "sandoval",
+      "label": "Sandoval County (Albuquerque MSA)",
+      "median": 100400,
+      "ami30": [
+        21100,
+        24100,
+        27100,
+        30100,
+        32550,
+        34950,
+        37350,
+        39750
+      ],
+      "ami50": [
+        35150,
+        40200,
+        45200,
+        50200,
+        54250,
+        58250,
+        62250,
+        66300
+      ],
+      "fmr": [
+        1009,
+        1185,
+        1464,
+        2036,
+        2399
+      ],
+      "staffEditable": false,
+      "note": "Uses the Albuquerque MSA row, which includes Sandoval County. Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "torrance",
+      "label": "Torrance County (Albuquerque MSA)",
+      "median": 100400,
+      "ami30": [
+        21100,
+        24100,
+        27100,
+        30100,
+        32550,
+        34950,
+        37350,
+        39750
+      ],
+      "ami50": [
+        35150,
+        40200,
+        45200,
+        50200,
+        54250,
+        58250,
+        62250,
+        66300
+      ],
+      "fmr": [
+        1009,
+        1185,
+        1464,
+        2036,
+        2399
+      ],
+      "staffEditable": false,
+      "note": "Uses the Albuquerque MSA row, which includes Torrance County. Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "valencia",
+      "label": "Valencia County (Albuquerque MSA)",
+      "median": 100400,
+      "ami30": [
+        21100,
+        24100,
+        27100,
+        30100,
+        32550,
+        34950,
+        37350,
+        39750
+      ],
+      "ami50": [
+        35150,
+        40200,
+        45200,
+        50200,
+        54250,
+        58250,
+        62250,
+        66300
+      ],
+      "fmr": [
+        1009,
+        1185,
+        1464,
+        2036,
+        2399
+      ],
+      "staffEditable": false,
+      "note": "Uses the Albuquerque MSA row, which includes Valencia County. Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "san_juan",
+      "label": "San Juan County (Farmington MSA)",
+      "median": 80300,
+      "ami30": [
+        16900,
+        19300,
+        21700,
+        24100,
+        26050,
+        28000,
+        29900,
+        31850
+      ],
+      "ami50": [
+        28150,
+        32150,
+        36150,
+        40150,
+        43400,
+        46600,
+        49800,
+        53000
+      ],
+      "fmr": [
+        882,
+        885,
+        1085,
+        1509,
+        1630
+      ],
+      "staffEditable": false,
+      "note": "Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "dona_ana",
+      "label": "Dona Ana County (Las Cruces MSA)",
+      "median": 79900,
+      "ami30": [
+        16350,
+        18650,
+        21000,
+        23300,
+        25200,
+        27050,
+        28900,
+        30800
+      ],
+      "ami50": [
+        27200,
+        31100,
+        35000,
+        38850,
+        42000,
+        45100,
+        48200,
+        51300
+      ],
+      "fmr": [
+        744,
+        951,
+        1042,
+        1449,
+        1580
+      ],
+      "staffEditable": false,
+      "note": "Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "santa_fe",
+      "label": "Santa Fe County (Santa Fe MSA)",
+      "median": 118600,
+      "ami30": [
+        23000,
+        26250,
+        29550,
+        32800,
+        35450,
+        38050,
+        40700,
+        43300
+      ],
+      "ami50": [
+        38300,
+        43750,
+        49250,
+        54700,
+        59100,
+        63500,
+        67850,
+        72250
+      ],
+      "fmr": [
+        1259,
+        1390,
+        1685,
+        2122,
+        2231
+      ],
+      "staffEditable": false,
+      "note": "Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "catron",
+      "label": "Catron County",
+      "median": 70200,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        773,
+        853,
+        1040,
+        1424,
+        1677
+      ],
+      "staffEditable": false,
+      "note": "Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "chaves",
+      "label": "Chaves County",
+      "median": 65600,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        738,
+        887,
+        1071,
+        1421,
+        1562
+      ],
+      "staffEditable": false,
+      "note": "Income limits on this page of the source sheet are dated effective 6/1/2026. 2026 fair market rents are effective 10/1/2025."
+    },
+    {
+      "key": "cibola",
+      "label": "Cibola County",
+      "median": 62600,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        738,
+        823,
+        993,
+        1223,
+        1315
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "colfax",
+      "label": "Colfax County",
+      "median": 64700,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        730,
+        888,
+        973,
+        1302,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "curry",
+      "label": "Curry County",
+      "median": 79000,
+      "ami30": [
+        16600,
+        19000,
+        21350,
+        23700,
+        25600,
+        27500,
+        29400,
+        31300
+      ],
+      "ami50": [
+        27650,
+        31600,
+        35550,
+        39500,
+        42700,
+        45850,
+        49000,
+        52150
+      ],
+      "fmr": [
+        757,
+        892,
+        1098,
+        1425,
+        1842
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "debaca",
+      "label": "DeBaca County",
+      "median": 89500,
+      "ami30": [
+        18800,
+        21500,
+        24200,
+        26850,
+        29000,
+        31150,
+        33300,
+        35450
+      ],
+      "ami50": [
+        31350,
+        35800,
+        40300,
+        44750,
+        48350,
+        51950,
+        55500,
+        59100
+      ],
+      "fmr": [
+        723,
+        798,
+        973,
+        1167,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "eddy",
+      "label": "Eddy County",
+      "median": 100100,
+      "ami30": [
+        21050,
+        24050,
+        27050,
+        30050,
+        32500,
+        34900,
+        37300,
+        39700
+      ],
+      "ami50": [
+        35050,
+        40050,
+        45050,
+        50050,
+        54100,
+        58100,
+        62100,
+        66100
+      ],
+      "fmr": [
+        1035,
+        1084,
+        1188,
+        1619,
+        1625
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "grant",
+      "label": "Grant County",
+      "median": 68400,
+      "ami30": [
+        15650,
+        17850,
+        20100,
+        22300,
+        24100,
+        25900,
+        27700,
+        29450
+      ],
+      "ami50": [
+        26050,
+        29800,
+        33500,
+        37200,
+        40200,
+        43200,
+        46150,
+        49150
+      ],
+      "fmr": [
+        795,
+        801,
+        1048,
+        1304,
+        1388
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "guadalupe",
+      "label": "Guadalupe County",
+      "median": 60500,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        723,
+        791,
+        973,
+        1332,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "harding",
+      "label": "Harding County",
+      "median": 95500,
+      "ami30": [
+        17900,
+        20450,
+        23000,
+        25550,
+        27600,
+        29650,
+        31700,
+        33750
+      ],
+      "ami50": [
+        29800,
+        34100,
+        38300,
+        42600,
+        46000,
+        49400,
+        52820,
+        56250
+      ],
+      "fmr": [
+        773,
+        853,
+        1040,
+        1424,
+        1677
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "hidalgo",
+      "label": "Hidalgo County",
+      "median": 71200,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        723,
+        798,
+        973,
+        1353,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "lea",
+      "label": "Lea County",
+      "median": 92200,
+      "ami30": [
+        18450,
+        21100,
+        23750,
+        26350,
+        28500,
+        30600,
+        32700,
+        34800
+      ],
+      "ami50": [
+        30750,
+        35150,
+        39550,
+        43900,
+        47450,
+        50950,
+        54450,
+        57950
+      ],
+      "fmr": [
+        1062,
+        1068,
+        1324,
+        1641,
+        1829
+      ],
+      "staffEditable": false,
+      "note": "Lea County is in the 2026 Housing New Mexico limits sheet (median income $92,200), so these figures are the published limits, not a blank to fill in. Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "lincoln",
+      "label": "Lincoln County",
+      "median": 73800,
+      "ami30": [
+        15550,
+        17750,
+        19950,
+        22150,
+        23950,
+        25700,
+        27500,
+        29250
+      ],
+      "ami50": [
+        25850,
+        29550,
+        33250,
+        36900,
+        39900,
+        42850,
+        45800,
+        48750
+      ],
+      "fmr": [
+        815,
+        820,
+        999,
+        1305,
+        1611
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "los_alamos",
+      "label": "Los Alamos County",
+      "median": 182500,
+      "ami30": [
+        35900,
+        41000,
+        46150,
+        51250,
+        55350,
+        59450,
+        63550,
+        67650
+      ],
+      "ami50": [
+        59850,
+        68400,
+        76950,
+        85450,
+        92300,
+        99150,
+        106000,
+        112800
+      ],
+      "fmr": [
+        1200,
+        1326,
+        1740,
+        2086,
+        2843
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "luna",
+      "label": "Luna County",
+      "median": 48300,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        671,
+        783,
+        973,
+        1280,
+        1528
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "mckinley",
+      "label": "McKinley County",
+      "median": 56400,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        752,
+        894,
+        1090,
+        1307,
+        1443
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "mora",
+      "label": "Mora County",
+      "median": 57700,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        723,
+        798,
+        973,
+        1332,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "otero",
+      "label": "Otero County",
+      "median": 71000,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        671,
+        792,
+        973,
+        1353,
+        1632
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "quay",
+      "label": "Quay County",
+      "median": 60400,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        723,
+        742,
+        973,
+        1227,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "rio_arriba",
+      "label": "Rio Arriba County",
+      "median": 73700,
+      "ami30": [
+        15500,
+        17770,
+        19900,
+        22100,
+        23900,
+        25650,
+        27450,
+        29200
+      ],
+      "ami50": [
+        25800,
+        29500,
+        33200,
+        36850,
+        39800,
+        42750,
+        45700,
+        48650
+      ],
+      "fmr": [
+        737,
+        742,
+        973,
+        1199,
+        1437
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "roosevelt",
+      "label": "Roosevelt County",
+      "median": 69700,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        725,
+        772,
+        975,
+        1356,
+        1636
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "san_miguel",
+      "label": "San Miguel County",
+      "median": 74300,
+      "ami30": [
+        15650,
+        17850,
+        20100,
+        22300,
+        24100,
+        25900,
+        27700,
+        29450
+      ],
+      "ami50": [
+        26050,
+        29750,
+        33450,
+        37150,
+        40150,
+        43100,
+        46100,
+        49050
+      ],
+      "fmr": [
+        783,
+        920,
+        1008,
+        1402,
+        1626
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "sierra",
+      "label": "Sierra County",
+      "median": 71300,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        692,
+        765,
+        1004,
+        1396,
+        1619
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "socorro",
+      "label": "Socorro County",
+      "median": 50000,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        723,
+        888,
+        973,
+        1353,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "taos",
+      "label": "Taos County",
+      "median": 80500,
+      "ami30": [
+        16950,
+        19350,
+        21750,
+        24150,
+        26100,
+        28050,
+        29950,
+        31900
+      ],
+      "ami50": [
+        28200,
+        32200,
+        36250,
+        40250,
+        43500,
+        46700,
+        49950,
+        53150
+      ],
+      "fmr": [
+        908,
+        1072,
+        1279,
+        1593,
+        2146
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    },
+    {
+      "key": "union",
+      "label": "Union County",
+      "median": 66700,
+      "ami30": [
+        15300,
+        17500,
+        19700,
+        21850,
+        23600,
+        25350,
+        27100,
+        28850
+      ],
+      "ami50": [
+        25550,
+        29200,
+        32850,
+        36450,
+        39400,
+        42300,
+        45200,
+        48150
+      ],
+      "fmr": [
+        723,
+        770,
+        973,
+        1332,
+        1569
+      ],
+      "staffEditable": false,
+      "note": "Later pages of the same source sheet date income limits effective 6/1/2025. 2026 fair market rents are effective 10/1/2025. Figures are copied from that sheet."
+    }
+  ]
+}

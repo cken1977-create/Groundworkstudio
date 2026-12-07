@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { applyArrival, previousFrom } from '../stack'
@@ -54,6 +55,9 @@ test('labels for back control and breadcrumbs', () => {
 test('section nav is role-aware and marks the active section', () => {
   const cm = sectionsForRole('case_manager').map((s) => s.href)
   assert.ok(cm.includes('/admin/participants'))
+  assert.ok(cm.includes('/admin/forms'))
+  assert.ok(sectionsForRole('leadership_readonly').some((s) => s.href === '/admin/forms'))
+  assert.equal(labelForAdminPath('/admin/forms'), 'Forms')
   assert.ok(!cm.includes('/admin/donors'))
   assert.ok(!cm.includes('/admin/obr'), 'case managers do not see OBR')
   assert.ok(sectionsForRole('leadership_readonly').some((s) => s.href === '/admin/obr'))
@@ -61,4 +65,12 @@ test('section nav is role-aware and marks the active section', () => {
   assert.equal(sectionsForRole(null).every((s) => s.roles === 'all'), true)
   assert.equal(isActiveSection('/admin', '/admin/participants'), false)
   assert.equal(isActiveSection('/admin/participants', '/admin/participants/1'), true)
+})
+
+test('the dashboard home does not show the staff photo', () => {
+  const page = readFileSync(new URL('../../../app/admin/page.tsx', import.meta.url), 'utf8')
+  assert.equal(page.includes('StaffBanner'), false)
+  assert.equal(page.includes('STAFF_BANNER'), false)
+  assert.equal(page.includes('food-tables'), false)
+  assert.equal(page.includes('OperationsHome'), true)
 })

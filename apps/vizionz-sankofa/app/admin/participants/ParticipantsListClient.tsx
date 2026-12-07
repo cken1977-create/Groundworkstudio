@@ -59,6 +59,7 @@ export function ParticipantsListClient({
   const [editing, setEditing] = useState<ParticipantRecord | null>(null)
   const [adding, setAdding] = useState(false)
   const [removedView, setRemovedView] = useUrlState<'0' | '1'>('removed', '0', ['0', '1'])
+  const [county, setCounty] = useUrlState<'all' | 'bernalillo' | 'lea' | 'other'>('county', 'all', ['all', 'bernalillo', 'lea', 'other'])
   const [banner, setBanner] = useState<string | null>(null)
   const onRoster = useMemo(() => participants.filter((p) => !p.deleted_at), [participants])
   const removed = useMemo(() => participants.filter((p) => !!p.deleted_at), [participants])
@@ -68,6 +69,7 @@ export function ParticipantsListClient({
     const source = removedView === '1' ? removed : onRoster
     return source.filter((p) => {
       if (removedView !== '1' && tab !== 'all' && p.status !== tab) return false
+      if (county !== 'all' && p.service_county !== county) return false
       if (!q) return true
       const haystack = [
         p.first_name,
@@ -81,7 +83,7 @@ export function ParticipantsListClient({
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [onRoster, removed, removedView, search, tab])
+  }, [county, onRoster, removed, removedView, search, tab])
 
   function exportCSV() {
     // Pilot protection: exports are audited (fire-and-forget; the export
@@ -133,6 +135,15 @@ export function ParticipantsListClient({
           marginBottom: '20px',
         }}
       >
+        <label style={{ fontSize: '13px' }}>
+          County
+          <select aria-label="County" value={county} onChange={(event) => setCounty(event.target.value as typeof county)} style={{ marginLeft: '8px', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(10,10,10,0.16)' }}>
+            <option value="all">All counties</option>
+            <option value="bernalillo">Bernalillo</option>
+            <option value="lea">Lea</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
         <input
           type="text"
           placeholder="Search by name, email, phone, city…"
