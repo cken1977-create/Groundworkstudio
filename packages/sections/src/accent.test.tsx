@@ -67,3 +67,15 @@ describe('short words stay with the next word in accented headlines (no hanging 
     expect(glueShortWords('[[Add a headline]]')).toBe('[[Add a headline]]')
   })
 })
+
+describe('accent phrase under the word reveal (full motion)', () => {
+  it('a section headline keeps its accent phrase as an emphasised run of words, never literal asterisks', async () => {
+    const { Heading } = await import('./sections/heading')
+    const { HeadTxt } = await import('./context')
+    const ctx = { doc: { style: { motion: 'full' } } } as never
+    const html = renderToStaticMarkup(<Heading ctx={ctx} first={false} id="h"><HeadTxt>{'One bowl. *Six styles.*'}</HeadTxt></Heading>)
+    expect(html).not.toContain('*')
+    expect(html).toContain('<em class="ys-accent">')
+    expect(html).toMatch(/<em class="ys-accent"><span class="ys-w" style="--i:2">Six<\/span> <span class="ys-w" style="--i:3">styles\.<\/span><\/em>/)
+  })
+})

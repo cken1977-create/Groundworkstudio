@@ -95,3 +95,34 @@ export function renderFixturePage(i: { doc: SiteDoc; pageId: string; mode: 'live
   }
   return publishedPageHtml({ doc: i.doc, page, ctx, canonicalHost: 'localhost', indexable: false, thanks: false, headline: i.headline, nonce: i.nonce })
 }
+
+/**
+ * A site served as plain files from its own static host (lib/tenant): the published look (mode
+ * 'live', so the "Site by Yakini" credit stays) with forms switched off and no Report link, since
+ * there is no studio behind these pages. Photos come only from `images` (asset id -> served file).
+ * `indexable: false` writes noindex on every page and leaves out canonical and og:url tags (a
+ * pre-launch preview never carries an address of its own). Pure: data in, an HTML string out.
+ */
+export type StaticImage = { src: string; width: number; height: number }
+const UNPUBLISHED_HOST = 'unpublished.invalid'
+export function renderStatic(i: {
+  doc: SiteDoc; pageId: string; canonicalHost: string | null; indexable: boolean
+  images: Readonly<Record<string, StaticImage>>; headline?: HeadlineFont | null
+}): string {
+  const page = i.doc.pages.find((p) => p.id === i.pageId)
+  if (!page) throw new Error('page not found')
+  const ctx: RenderContext = {
+    doc: i.doc, page, mode: 'live',
+    hrefForPage: (p) => (p.slug ? `/${p.slug}` : '/'),
+    image: (id) => i.images[id] ?? null,
+    formAction: () => null,
+    formStamp: null,
+    reportUrl: null,
+    today: null,
+  }
+  const indexable = i.indexable && i.canonicalHost !== null
+  const html = publishedPageHtml({ doc: i.doc, page, ctx, canonicalHost: i.canonicalHost ?? UNPUBLISHED_HOST, indexable, thanks: false, headline: i.headline })
+  if (i.canonicalHost !== null) return html
+  const own = new RegExp(`<(link rel="canonical" href|meta property="og:(?:url|image)" content)="https://${UNPUBLISHED_HOST.replace('.', '\\.')}[^"]*"/?>`, 'g')
+  return html.replace(own, '')
+}

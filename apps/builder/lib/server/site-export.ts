@@ -1,15 +1,13 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import * as Sentry from '@sentry/nextjs'
 import { sampleImageById } from '@yakini/kits'
 import { loadSiteDoc, type SiteDoc } from '@yakini/site-schema'
 import { assetIdsIn } from '@/lib/draft/preview'
-import { buildSiteExport, type ExportPhoto, type SiteAssetFiles } from '@/lib/export/bundle'
+import { buildSiteExport, type ExportPhoto } from '@/lib/export/bundle'
+import { siteAssetFiles } from '@/lib/site/asset-files'
 import { exportFolderName, exportObjectPath, exportTier, signedLinkSeconds, type ExportTier } from '@/lib/exports'
 import { headlineFor } from '@/lib/site/headline-cache'
-import FONT_FILES from '@/lib/site/font-files.json'
 import { siteRenderer } from '@/lib/site/renderer'
 import { ExportError, type ExportRow } from './export-store'
 import { canPublish, type Manager } from './publish'
@@ -49,16 +47,6 @@ export async function exportView(rt: Runtime, m: Manager, now = new Date()): Pro
 }
 
 const actor = (m: Manager): 'owner' | 'operator' => (m.role === 'operator' ? 'operator' : 'owner')
-
-/** The site stylesheet and the font files of this site's font pair (all of their scripts). */
-const SUBSETS = '(latin|latin-ext|cyrillic|cyrillic-ext|greek|greek-ext|vietnamese|math|symbols)'
-export function siteAssetFiles(fontPair: string, dir = process.env.SITE_ASSETS_DIR ?? join(process.cwd(), 'public', '_site-assets')): SiteAssetFiles {
-  const css = readFileSync(join(dir, 'site.css'), 'utf8')
-  const keys = (FONT_FILES as Record<string, string[]>)[fontPair] ?? []
-  const pats = keys.map((k) => { const [, family, style] = k.match(/^(.+)-(normal|italic)$/)!; return new RegExp(`^${family}-${SUBSETS}-(wght|\\d{3})-${style}\\.woff2$`) })
-  const names = readdirSync(join(dir, 'fonts')).filter((n) => pats.some((p) => p.test(n))).sort()
-  return { css, fonts: names.map((name) => ({ name, bytes: readFileSync(join(dir, 'fonts', name)) })) }
-}
 
 async function exportDoc(rt: Runtime, m: Manager): Promise<{ doc: SiteDoc; versionId: string | null; version: { kind: 'published'; number: number } | { kind: 'draft' } }> {
   if (m.info.publishedVersionId) {

@@ -1,0 +1,21 @@
+/* ---------------------------------------------------------------- menu extras (sizes, availability, coming soon, pick-one groups)
+ * Every selector starts with ys-mx-, so classic menus without these fields are untouched. Colors come
+ * from the same tokens as the rest of the menu, so each look (and its dark or light surface) applies. */
+.ys-mx-prices { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
+.ys-mx-size { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.ys-mx-size-label { font-size: 0.8125rem; font-weight: 600; color: var(--ys-muted); }
+.ys-mx-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ys-mx-badge { font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--ys-tint-strong); color: var(--ys-ink); }
+.ys-mx-badge.is-soon { background: transparent; border: 1px dashed var(--ys-ink); }
+.ys-mx-cat { margin: 4px 0 10px; display: grid; gap: 14px; }
+.ys-mx-cat-note { color: var(--ys-muted); font-size: 0.975rem; max-width: 62ch; }
+.ys-mx-groups { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.ys-mx-group { padding: 14px 16px; border: 1px solid var(--ys-line); border-radius: var(--ys-radius); }
+.ys-mx-group-label { font-size: 1rem; margin-bottom: 8px; }
+.ys-mx-pick { font-size: 0.75rem; font-weight: 600; color: var(--ys-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-left: 6px; }
+.ys-mx-options { display: grid; gap: 6px; }
+.ys-mx-option { display: grid; gap: 1px; }
+.ys-mx-option-name { font-weight: 600; }
+.ys-mx-default { font-weight: 600; color: var(--ys-muted); }
+.ys-mx-option-desc { color: var(--ys-muted); font-size: 0.9rem; }
+.ys-mx-soon .ys-menu-name { font-style: italic; }

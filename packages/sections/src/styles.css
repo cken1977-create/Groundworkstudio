@@ -25,6 +25,7 @@
 @import './responsive.css';
 @import './variants/hero-cinematic.css';
 @import './variants/d2.css';
+@import './variants/menu-options.css';
 @import './presets/classic.css';
 @import './presets/signature.css';
 @import './presets/editorial.css';

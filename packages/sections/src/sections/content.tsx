@@ -3,6 +3,7 @@ import { DAY_NAMES, DAY_ORDER, DraftHint, Img, Link, RichTextView, HeadTxt, Txt,
 import { BigQuoteTestimonials, ChaptersAbout, CollageHero, EditorialMenu, EditorialSplitHero, FilmstripGallery, ImageCtaBand, MosaicGallery } from './d2'
 import { Heading } from './heading'
 import { Icon } from './icons'
+import { MenuBadges, MenuCategoryExtras, MenuPriceView, menuItemClass } from './menu-extras'
 
 type P<T extends SectionType> = { ctx: RenderContext; s: SectionOf<T>; first: boolean }
 
@@ -161,18 +162,20 @@ export function MenuSection({ ctx, s, first }: P<'menu'>) {
         {cats.length ? cats.map((cat, ci) => (
           <div key={ci} className="ys-menu-cat">
             <h3 className="ys-menu-cat-name"><Txt>{cat.name}</Txt></h3>
+            <MenuCategoryExtras cat={cat} id={`${s.id}-c${ci}`} />
             {cat.items.length ? (
               <ul className="ys-menu-items">
                 {cat.items.map((it, ii) => {
                   const img = s.variant === 'cards' && it.image && ctx.image(it.image.assetId) ? it.image : undefined
                   return (
-                    <li key={ii} className={`ys-menu-item${img ? ' has-img' : ''}`}>
+                    <li key={ii} className={`ys-menu-item${img ? ' has-img' : ''}${menuItemClass(it)}`}>
                       {img ? <Img ctx={ctx} image={img} className="ys-menu-img" sizes="(min-width: 900px) 30vw, 100vw" /> : null}
                       <div className="ys-menu-body">
                         <p className="ys-menu-line">
                           <span className="ys-menu-name"><Txt>{it.name}</Txt></span>
-                          {it.price ? <span className="ys-price"><Txt>{it.price}</Txt></span> : null}
+                          <MenuPriceView it={it} />
                         </p>
+                        <MenuBadges it={it} />
                         {it.description ? <p className="ys-menu-desc"><Txt>{it.description}</Txt></p> : null}
                         {it.tags?.length ? (
                           <ul className="ys-tags" aria-label="Dietary notes">

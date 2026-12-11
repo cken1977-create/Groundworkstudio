@@ -1,0 +1,1089 @@
+{
+  "schemaVersion": 2,
+  "kitId": "food-truck",
+  "locale": "en-US",
+  "business": {
+    "name": "Paradise Chixn",
+    "tagline": "Chixn is what we do."
+  },
+  "brand": {
+    "logo": {
+      "assetId": "1cfc4a7e-058e-5fa3-ad39-62d553b4de47",
+      "alt": "Paradise Chixn"
+    },
+    "colors": {
+      "primary": "#E4AA48",
+      "secondary": "#1E1E1E",
+      "accent": "#E4AA48"
+    },
+    "colorsSource": "owner",
+    "fontPair": "friendly"
+  },
+  "nav": {
+    "items": [
+      {
+        "label": "Home",
+        "pageId": "home"
+      },
+      {
+        "label": "Menu",
+        "pageId": "menu"
+      },
+      {
+        "label": "About",
+        "pageId": "about"
+      },
+      {
+        "label": "Catering",
+        "pageId": "catering"
+      },
+      {
+        "label": "Contact",
+        "pageId": "contact"
+      }
+    ],
+    "cta": {
+      "label": "Book catering",
+      "target": {
+        "kind": "page",
+        "pageId": "catering"
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "title": "Home",
+      "sections": [
+        {
+          "id": "header",
+          "type": "header",
+          "variant": "bar",
+          "hidden": false,
+          "props": {
+            "showPhone": false,
+            "ctaLabel": "Catering"
+          }
+        },
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "cinematic",
+          "hidden": false,
+          "props": {
+            "eyebrow": "Food truck",
+            "headline": "Chixn is *what we do.*",
+            "subhead": "Fire-grilled chicken bowls in six styles, with a yogurt drizzle on every bowl. Regular $10 · Big $13.",
+            "image": {
+              "assetId": "b6bd9619-b3d5-51bc-b7e3-94e2c0675e4d",
+              "alt": "Paradise Chixn bowls lined up on the counter"
+            },
+            "primaryCta": {
+              "label": "See the menu",
+              "target": {
+                "kind": "page",
+                "pageId": "menu"
+              }
+            },
+            "secondaryCta": {
+              "label": "Find the truck",
+              "target": {
+                "kind": "section",
+                "pageId": "home",
+                "sectionId": "today"
+              }
+            }
+          }
+        },
+        {
+          "id": "today",
+          "type": "today",
+          "variant": "banner",
+          "hidden": false,
+          "props": {
+            "heading": "Find the truck",
+            "emptyBehavior": "show-text",
+            "emptyText": "Our schedule and spots are being set now. Check back for where we’ll be parked."
+          }
+        },
+        {
+          "id": "ticker",
+          "type": "ticker",
+          "variant": "marquee",
+          "hidden": false,
+          "props": {
+            "label": "Six styles",
+            "items": [
+              "Mojo",
+              "Green Chile Lemon Pepper",
+              "BBQ",
+              "Jerk",
+              "Southern Creole",
+              "Chicken & Andouille Jambalaya"
+            ]
+          }
+        },
+        {
+          "id": "features",
+          "type": "feature_rows",
+          "variant": "alternating",
+          "hidden": false,
+          "props": {
+            "heading": "One bowl. *Six styles.*",
+            "items": [
+              {
+                "title": "Fire-grilled to order",
+                "body": "Boneless thigh, marinated in citrus-garlic mojo, over cilantro-lime or Rojo rice with pinto or black beans and fresh toppings. Regular $10, Big $13.",
+                "label": "Bowls",
+                "image": {
+                  "assetId": "59af6a04-125d-55c2-9ede-0203a0b9f698",
+                  "alt": "Fire-grilled mojo chixn bowl over rice"
+                }
+              },
+              {
+                "title": "Sauce is the move",
+                "body": "Four signature sauces (Texas Tea, Green Chile Lemon Pepper, Blueberry BBQ, Jerk Honey Butter) and three yogurt sauces. Every bowl gets one of each. Default yogurt is Smoked Pecan.",
+                "label": "Sauces",
+                "image": {
+                  "assetId": "19070498-1879-5769-8d9b-70d74480fc4b",
+                  "alt": "House sauces in cups next to grilled chixn"
+                }
+              },
+              {
+                "title": "Creole Street Corn",
+                "body": "Corn lives on the side, not in the bowl. Charred corn, Creole butter, pecan yogurt, cotija and lime. $6.",
+                "label": "Side",
+                "image": {
+                  "assetId": "4198fb8a-037c-5c99-978c-6d6b5f587f08",
+                  "alt": "Creole Street Corn with cotija and lime"
+                }
+              },
+              {
+                "title": "Cold cups",
+                "body": "House Sweet Tea, House Lemonade, Blueberry Lemonade and Jamaica, $4 each in 16 oz cups. Canned and jarred house drinks are coming soon.",
+                "label": "Drinks",
+                "image": {
+                  "assetId": "6c6f5f73-d6f8-53e6-bf04-33238282c4b9",
+                  "alt": "House drinks in 16 oz cups on the truck counter"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "schedule",
+          "type": "schedule",
+          "variant": "week",
+          "hidden": false,
+          "props": {
+            "heading": "Where to find us",
+            "intro": "[[Add your regular weekly stops so people know where to find you.]]",
+            "stops": []
+          }
+        },
+        {
+          "id": "stats",
+          "type": "stats",
+          "variant": "band",
+          "hidden": false,
+          "props": {
+            "heading": "By the *numbers*",
+            "items": []
+          }
+        },
+        {
+          "id": "reviews",
+          "type": "testimonials",
+          "variant": "big-quote",
+          "hidden": false,
+          "props": {
+            "heading": "Why people come back",
+            "items": []
+          }
+        },
+        {
+          "id": "home-photos",
+          "type": "gallery",
+          "variant": "mosaic",
+          "hidden": true,
+          "props": {
+            "heading": "A closer look",
+            "images": []
+          }
+        },
+        {
+          "id": "menu-cta",
+          "type": "cta_band",
+          "variant": "image",
+          "hidden": false,
+          "props": {
+            "headline": "Order ahead is coming soon",
+            "body": "Online ordering for pickup and delivery is on the way. For now, order at the window.",
+            "cta": {
+              "label": "See the menu",
+              "target": {
+                "kind": "page",
+                "pageId": "menu"
+              }
+            },
+            "image": {
+              "assetId": "769092e9-1044-5c43-956c-fca05cb251ed",
+              "alt": "Regular combo: chixn bowl with a 16 oz drink"
+            }
+          }
+        },
+        {
+          "id": "footer",
+          "type": "footer",
+          "variant": "statement",
+          "hidden": false,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "slug": "menu",
+      "title": "Menu",
+      "sections": [
+        {
+          "id": "header",
+          "type": "header",
+          "variant": "bar",
+          "hidden": false,
+          "props": {
+            "showPhone": false,
+            "ctaLabel": "Catering"
+          }
+        },
+        {
+          "id": "menu",
+          "type": "menu",
+          "variant": "cards",
+          "hidden": false,
+          "props": {
+            "heading": "The Menu",
+            "intro": "One bowl. Six styles. A yogurt drizzle on every bowl.",
+            "categories": [
+              {
+                "name": "Chixn Bowls",
+                "note": "Boneless thigh, marinated in citrus-garlic mojo and fire-grilled to order. Any sauce or yogurt swaps at no charge. Southern Creole and jambalaya run as weekend specials and stay on the menu.",
+                "choices": [
+                  {
+                    "label": "Rice",
+                    "pick": "one",
+                    "options": [
+                      {
+                        "name": "Cilantro-lime rice"
+                      },
+                      {
+                        "name": "Rojo rice"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Beans",
+                    "pick": "one",
+                    "options": [
+                      {
+                        "name": "Pinto beans"
+                      },
+                      {
+                        "name": "Black beans"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Toppings",
+                    "pick": "any",
+                    "options": [
+                      {
+                        "name": "Limes"
+                      },
+                      {
+                        "name": "Tomato"
+                      },
+                      {
+                        "name": "Onion"
+                      },
+                      {
+                        "name": "Pickled onions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Signature sauce",
+                    "pick": "one",
+                    "options": [
+                      {
+                        "name": "Texas Tea"
+                      },
+                      {
+                        "name": "Green Chile Lemon Pepper"
+                      },
+                      {
+                        "name": "Blueberry BBQ"
+                      },
+                      {
+                        "name": "Jerk Honey Butter"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Yogurt sauce, 2 oz",
+                    "pick": "one",
+                    "options": [
+                      {
+                        "name": "Smoked Pecan Yogurt",
+                        "description": "Toasted pecans, yogurt, lemon, garlic and honey. The default drizzle."
+                      },
+                      {
+                        "name": "Toasted Pepita Green Chile",
+                        "description": "Roasted pumpkin seeds, Hatch, lime and yogurt. Best on mojo or BBQ, not on Green Chile Lemon Pepper."
+                      },
+                      {
+                        "name": "Benne Seed Creole",
+                        "description": "Toasted benne (sesame), yogurt, Creole spice and lemon. Default on Southern Creole and jambalaya."
+                      }
+                    ],
+                    "default": "Smoked Pecan Yogurt"
+                  }
+                ],
+                "items": [
+                  {
+                    "name": "Mojo",
+                    "description": "Citrus-garlic grilled thigh with a mojo finish. Yogurt: Smoked Pecan, or pepita if you want chile.",
+                    "prices": [
+                      {
+                        "label": "Regular · 5 oz",
+                        "price": "$10"
+                      },
+                      {
+                        "label": "Big · 6 oz",
+                        "price": "$13"
+                      }
+                    ],
+                    "image": {
+                      "assetId": "6f544a6a-e8cb-5951-b90e-54c36743388c",
+                      "alt": "Mojo chixn bowl"
+                    }
+                  },
+                  {
+                    "name": "Green Chile Lemon Pepper",
+                    "description": "Lemon-pepper grilled thigh with a green chile butter finish. Sauce: Green Chile Lemon Pepper. Yogurt: Smoked Pecan.",
+                    "prices": [
+                      {
+                        "label": "Regular · 5 oz",
+                        "price": "$10"
+                      },
+                      {
+                        "label": "Big · 6 oz",
+                        "price": "$13"
+                      }
+                    ],
+                    "image": {
+                      "assetId": "eb6f7ebd-154a-5cd2-99ab-3e8e653f94c3",
+                      "alt": "Green Chile Lemon Pepper chixn bowl"
+                    }
+                  },
+                  {
+                    "name": "BBQ",
+                    "description": "Grilled thigh glazed right off the flat top, finished with Blueberry BBQ. Texas Tea swaps on at no charge. Yogurt: Toasted Pepita, or pecan.",
+                    "prices": [
+                      {
+                        "label": "Regular · 5 oz",
+                        "price": "$10"
+                      },
+                      {
+                        "label": "Big · 6 oz",
+                        "price": "$13"
+                      }
+                    ],
+                    "image": {
+                      "assetId": "f9d7dc4b-e7ae-53a5-982a-5cd07e11b6f4",
+                      "alt": "BBQ chixn bowl"
+                    }
+                  },
+                  {
+                    "name": "Jerk",
+                    "description": "Island-spiced grilled thigh with sweet heat. Sauce: Jerk Honey Butter. Yogurt: Smoked Pecan.",
+                    "prices": [
+                      {
+                        "label": "Regular · 5 oz",
+                        "price": "$10"
+                      },
+                      {
+                        "label": "Big · 6 oz",
+                        "price": "$13"
+                      }
+                    ],
+                    "image": {
+                      "assetId": "6ee5bca7-70a7-5e50-a8b2-104f9ddc99a7",
+                      "alt": "Jerk chixn bowl"
+                    }
+                  },
+                  {
+                    "name": "Southern Creole",
+                    "description": "Creole-rubbed grilled thigh with a tangy tomato Creole sauce. Best over cilantro-lime rice. Yogurt: Benne Seed Creole.",
+                    "prices": [
+                      {
+                        "label": "Regular · 5 oz",
+                        "price": "$10"
+                      },
+                      {
+                        "label": "Big · 6 oz",
+                        "price": "$13"
+                      }
+                    ],
+                    "availability": "Weekends",
+                    "image": {
+                      "assetId": "7b05ab8c-03de-5a92-ae29-cc4745354631",
+                      "alt": "Southern Creole chixn bowl"
+                    }
+                  },
+                  {
+                    "name": "Chicken & Andouille Jambalaya",
+                    "description": "Grilled thigh and andouille in its own jambalaya rice. Beans, toppings and benne yogurt still come on the bowl. Regular is 5 oz chixn plus 2 oz andouille; Big is 6 oz plus 2.5 oz.",
+                    "prices": [
+                      {
+                        "label": "Regular · 5 oz",
+                        "price": "$13"
+                      },
+                      {
+                        "label": "Big · 6 oz",
+                        "price": "$16"
+                      }
+                    ],
+                    "availability": "Weekends",
+                    "image": {
+                      "assetId": "f1fa9839-4e38-597d-9c3f-fe39705a0e6b",
+                      "alt": "Chicken and andouille jambalaya"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Signature sauces",
+                "note": "One signature sauce comes with every bowl. Extra signature sauce is $1.",
+                "items": [
+                  {
+                    "name": "Texas Tea",
+                    "price": "Included"
+                  },
+                  {
+                    "name": "Green Chile Lemon Pepper",
+                    "price": "Included"
+                  },
+                  {
+                    "name": "Blueberry BBQ",
+                    "price": "Included"
+                  },
+                  {
+                    "name": "Jerk Honey Butter",
+                    "price": "Included"
+                  }
+                ]
+              },
+              {
+                "name": "Yogurt sauces",
+                "note": "One 2 oz drizzle is included with every bowl. Default is Smoked Pecan.",
+                "items": [
+                  {
+                    "name": "Smoked Pecan Yogurt",
+                    "description": "Toasted pecans, yogurt, lemon, garlic and honey. The default drizzle.",
+                    "price": "Included",
+                    "image": {
+                      "assetId": "a88ea978-207b-5f6f-9194-716f2fd493fc",
+                      "alt": "Smoked Pecan Yogurt sauce"
+                    }
+                  },
+                  {
+                    "name": "Toasted Pepita Green Chile",
+                    "description": "Roasted pumpkin seeds, Hatch, lime and yogurt. Best on mojo or BBQ, not on Green Chile Lemon Pepper.",
+                    "price": "Included",
+                    "image": {
+                      "assetId": "e0c73497-88cb-530c-887e-1bd4f6fae205",
+                      "alt": "Toasted Pepita Green Chile yogurt sauce"
+                    }
+                  },
+                  {
+                    "name": "Benne Seed Creole",
+                    "description": "Toasted benne (sesame), yogurt, Creole spice and lemon. Default on Southern Creole and jambalaya.",
+                    "price": "Included",
+                    "image": {
+                      "assetId": "98a400d5-14e7-54c3-92ea-b8e0f7f5003d",
+                      "alt": "Benne Seed Creole yogurt sauce"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Sides",
+                "note": "Corn lives here, not in the bowl.",
+                "items": [
+                  {
+                    "name": "Creole Street Corn",
+                    "description": "Charred corn, Creole butter, pecan yogurt, cotija, lime.",
+                    "price": "$6",
+                    "image": {
+                      "assetId": "4198fb8a-037c-5c99-978c-6d6b5f587f08",
+                      "alt": "Creole Street Corn with cotija and lime"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Chixn Toss",
+                "items": [
+                  {
+                    "name": "Chixn Toss",
+                    "description": "6 oz grilled chixn tossed in 2 oz of any signature sauce. No sides or yogurt.",
+                    "price": "$10",
+                    "image": {
+                      "assetId": "01337d95-446b-59f4-861e-089a1ed92bc7",
+                      "alt": "Chixn Toss: grilled chixn tossed in sauce with a sauce cup"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Extras",
+                "items": [
+                  {
+                    "name": "Extra signature sauce",
+                    "description": "2 oz",
+                    "price": "$1",
+                    "image": {
+                      "assetId": "3e40ea04-d6f1-58c9-9ea3-c458fa8dbd5f",
+                      "alt": "House sauces in cups"
+                    }
+                  },
+                  {
+                    "name": "Extra yogurt sauce",
+                    "description": "2 oz",
+                    "price": "$2",
+                    "image": {
+                      "assetId": "05a30fdc-d9da-5266-b508-6cd3c39d0fba",
+                      "alt": "Yogurt sauces in cups"
+                    }
+                  },
+                  {
+                    "name": "Extra chixn",
+                    "description": "2 oz",
+                    "price": "$3",
+                    "image": {
+                      "assetId": "052884b2-280a-5004-b9ca-a6010ec1844e",
+                      "alt": "Fire-grilled chixn thigh"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Cold cups",
+                "note": "Fresh house drinks in 16 oz cups.",
+                "items": [
+                  {
+                    "name": "House Sweet Tea",
+                    "description": "16 oz cup",
+                    "price": "$4",
+                    "image": {
+                      "assetId": "11bb3f9a-bf3b-50e5-8b8d-975758e8372f",
+                      "alt": "House Sweet Tea in a 16 oz cup"
+                    }
+                  },
+                  {
+                    "name": "House Lemonade",
+                    "description": "16 oz cup",
+                    "price": "$4",
+                    "image": {
+                      "assetId": "004b1615-7391-5617-90ec-0fafed977b37",
+                      "alt": "House Lemonade in a 16 oz cup"
+                    }
+                  },
+                  {
+                    "name": "Blueberry Lemonade",
+                    "description": "16 oz cup",
+                    "price": "$4",
+                    "image": {
+                      "assetId": "ae96c0ec-b723-55cd-89e1-c94c4eaf897e",
+                      "alt": "Blueberry Lemonade in a 16 oz cup"
+                    }
+                  },
+                  {
+                    "name": "Jamaica (hibiscus)",
+                    "description": "16 oz cup",
+                    "price": "$4",
+                    "image": {
+                      "assetId": "71b2e1c9-82ae-5011-b709-462f85883339",
+                      "alt": "Jamaica (hibiscus) in a 16 oz cup"
+                    }
+                  },
+                  {
+                    "name": "Canned or jarred house drinks",
+                    "description": "These need a separate processing permit.",
+                    "comingSoon": true
+                  }
+                ]
+              },
+              {
+                "name": "Combos",
+                "items": [
+                  {
+                    "name": "Regular combo",
+                    "description": "Regular bowl + any 16 oz drink",
+                    "price": "$13",
+                    "image": {
+                      "assetId": "769092e9-1044-5c43-956c-fca05cb251ed",
+                      "alt": "Regular combo: chixn bowl with a 16 oz drink"
+                    }
+                  },
+                  {
+                    "name": "Big combo",
+                    "description": "Big bowl + any 16 oz drink",
+                    "price": "$16",
+                    "image": {
+                      "assetId": "53874d13-28c0-58c3-b332-74baff2b8f16",
+                      "alt": "Big combo: chixn bowl with a 16 oz drink"
+                    }
+                  },
+                  {
+                    "name": "Family pack",
+                    "description": "Feeds about 4. Yogurt and sides are add-ons.",
+                    "price": "$40",
+                    "image": {
+                      "assetId": "b7790c10-a1f6-55b7-b144-b6ac6706d6a7",
+                      "alt": "Family pack of chixn bowls"
+                    }
+                  }
+                ]
+              }
+            ],
+            "note": "Prices subject to change."
+          }
+        },
+        {
+          "id": "catering-cta",
+          "type": "cta_band",
+          "variant": "outline",
+          "hidden": false,
+          "props": {
+            "headline": "Order ahead is coming soon",
+            "body": "Online ordering for pickup and delivery is on the way. Feeding a crowd? The family pack feeds about 4, and catering booking opens soon.",
+            "cta": {
+              "label": "Catering",
+              "target": {
+                "kind": "page",
+                "pageId": "catering"
+              }
+            }
+          }
+        },
+        {
+          "id": "footer",
+          "type": "footer",
+          "variant": "statement",
+          "hidden": false,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "title": "About",
+      "sections": [
+        {
+          "id": "header",
+          "type": "header",
+          "variant": "bar",
+          "hidden": false,
+          "props": {
+            "showPhone": false,
+            "ctaLabel": "Catering"
+          }
+        },
+        {
+          "id": "story",
+          "type": "about",
+          "variant": "left-image",
+          "hidden": false,
+          "props": {
+            "heading": "Chixn is *what we do.*",
+            "body": [
+              {
+                "type": "p",
+                "children": [
+                  {
+                    "text": "Paradise Chixn keeps it simple on purpose. Every bowl starts with boneless thigh, marinated in citrus-garlic mojo and fire-grilled to order. From there you pick a style and a size, and we build it over cilantro-lime or Rojo rice, pinto or black beans, fresh toppings, a signature sauce, and a yogurt drizzle."
+                  }
+                ]
+              },
+              {
+                "type": "p",
+                "children": [
+                  {
+                    "text": "All six styles are on the menu: Mojo, Green Chile Lemon Pepper, BBQ, Jerk, Southern Creole and Chicken & Andouille Jambalaya. Creole and jambalaya run as weekend specials. Three yogurt sauces (Smoked Pecan, Toasted Pepita Green Chile and Benne Seed Creole) never overlap the cooked sauces. Swap any sauce or yogurt at no charge."
+                  }
+                ]
+              },
+              {
+                "type": "p",
+                "children": [
+                  {
+                    "text": "Big flavor, fair prices and a bowl worth finding the truck for."
+                  }
+                ]
+              }
+            ],
+            "image": {
+              "assetId": "59af6a04-125d-55c2-9ede-0203a0b9f698",
+              "alt": "Fire-grilled mojo chixn bowl over rice"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "hidden": true,
+          "props": {
+            "heading": "From the truck",
+            "images": []
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "hidden": false,
+          "props": {
+            "heading": "Good to know",
+            "items": [
+              {
+                "q": "How do I find the truck?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Our weekly schedule and spots are being set now. Check the home page; it will list where we’ll be parked."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "Are Southern Creole and jambalaya always on?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "They stay on the menu and run as weekend specials, so the weekday line stays fast."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "Can I swap sauces?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Yes. Any signature sauce or yogurt sauce swaps at no charge."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "Is online ordering open?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Not yet. Order ahead for pickup and delivery is coming soon."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "footer",
+          "type": "footer",
+          "variant": "statement",
+          "hidden": false,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "catering",
+      "slug": "catering",
+      "title": "Catering and events",
+      "sections": [
+        {
+          "id": "header",
+          "type": "header",
+          "variant": "bar",
+          "hidden": false,
+          "props": {
+            "showPhone": false,
+            "ctaLabel": "Catering"
+          }
+        },
+        {
+          "id": "catering-hero",
+          "type": "hero",
+          "variant": "split",
+          "hidden": false,
+          "props": {
+            "eyebrow": "Catering and events",
+            "headline": "Bowls for the *crowd*",
+            "subhead": "The full bowl menu, cooked on site. Booking opens soon.",
+            "image": {
+              "assetId": "b7790c10-a1f6-55b7-b144-b6ac6706d6a7",
+              "alt": "Family pack of chixn bowls"
+            },
+            "primaryCta": {
+              "label": "See the menu",
+              "target": {
+                "kind": "page",
+                "pageId": "menu"
+              }
+            }
+          }
+        },
+        {
+          "id": "packages",
+          "type": "services",
+          "variant": "cards",
+          "hidden": false,
+          "props": {
+            "heading": "Ways we can help",
+            "items": [
+              {
+                "title": "Truck at your event",
+                "body": "The full bowl menu, cooked on site.",
+                "icon": "truck"
+              },
+              {
+                "title": "Family pack",
+                "body": "Feeds about 4. Yogurt and sides are add-ons.",
+                "price": "$40",
+                "icon": "utensils"
+              },
+              {
+                "title": "Custom menu",
+                "body": "Pick the styles your guests will love.",
+                "icon": "star"
+              }
+            ]
+          }
+        },
+        {
+          "id": "catering-steps",
+          "type": "services",
+          "variant": "list",
+          "hidden": true,
+          "props": {
+            "heading": "How catering works",
+            "items": [
+              {
+                "title": "1. Tell us about your event",
+                "body": "Send the date, the place and about how many guests."
+              },
+              {
+                "title": "2. Plan the menu together",
+                "body": "We’ll reply to talk through dishes and timing."
+              },
+              {
+                "title": "3. We cook and serve",
+                "body": "The truck arrives, sets up and serves your guests."
+              }
+            ]
+          }
+        },
+        {
+          "id": "catering-form",
+          "type": "catering_request",
+          "variant": "simple",
+          "hidden": true,
+          "props": {
+            "heading": "Tell us about your event",
+            "intro": "We will reply with availability and a quote.",
+            "formKey": "catering",
+            "fields": [
+              "name",
+              "email",
+              "phone",
+              "event_date",
+              "guest_count",
+              "message"
+            ],
+            "submitLabel": "Send request",
+            "consentText": "By sending this form you agree that Paradise Chixn may contact you about your request. Your details are never sold."
+          }
+        },
+        {
+          "id": "catering-faq",
+          "type": "faq",
+          "variant": "accordion",
+          "hidden": false,
+          "props": {
+            "heading": "Catering questions",
+            "items": [
+              {
+                "q": "Is catering booking open?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "Not yet. Booking opens soon; check back here."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "What can you serve?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "The full bowl menu: six styles, a yogurt drizzle on every bowl, Creole Street Corn and cold cups."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "q": "What do you need from us on the day?",
+                "a": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "A level spot for the truck near your guests and a clear way in and out. We’ll go over the details with you before the event."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "footer",
+          "type": "footer",
+          "variant": "statement",
+          "hidden": false,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "title": "Contact",
+      "sections": [
+        {
+          "id": "header",
+          "type": "header",
+          "variant": "bar",
+          "hidden": false,
+          "props": {
+            "showPhone": false,
+            "ctaLabel": "Catering"
+          }
+        },
+        {
+          "id": "find-soon",
+          "type": "cta_band",
+          "variant": "image",
+          "hidden": false,
+          "props": {
+            "headline": "Find the truck",
+            "body": "Our schedule and spots are being set now. Contact details and online ordering are coming soon.",
+            "cta": {
+              "label": "See the menu",
+              "target": {
+                "kind": "page",
+                "pageId": "menu"
+              }
+            },
+            "image": {
+              "assetId": "769092e9-1044-5c43-956c-fca05cb251ed",
+              "alt": "Regular combo: chixn bowl with a 16 oz drink"
+            }
+          }
+        },
+        {
+          "id": "hours",
+          "type": "hours_location",
+          "variant": "split",
+          "hidden": false,
+          "props": {
+            "heading": "Hours and where we park",
+            "note": "Our spot changes during the week. The schedule on the home page is always up to date."
+          }
+        },
+        {
+          "id": "contact-form",
+          "type": "contact_form",
+          "variant": "with-details",
+          "hidden": true,
+          "props": {
+            "heading": "Send us a message",
+            "intro": "Questions, feedback or special requests. We read every message.",
+            "formKey": "contact",
+            "fields": [
+              "name",
+              "email",
+              "phone",
+              "message"
+            ],
+            "submitLabel": "Send message",
+            "consentText": "By sending this form you agree that Paradise Chixn may contact you about your request. Your details are never sold."
+          }
+        },
+        {
+          "id": "footer",
+          "type": "footer",
+          "variant": "statement",
+          "hidden": false,
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "showHours": true,
+    "showAddress": false,
+    "showSiteByYakini": true
+  },
+  "seo": {
+    "siteTitle": "Paradise Chixn",
+    "description": "Paradise Chixn: fire-grilled chicken bowls in six styles, a yogurt drizzle on every bowl, Creole Street Corn and cold cup drinks."
+  },
+  "integrations": {
+    "bookingEnabled": false,
+    "formsEnabled": false
+  },
+  "style": {
+    "preset": "signature",
+    "surface": "dark",
+    "fontPair": "signature",
+    "radius": "round",
+    "motion": "full"
+  }
+}

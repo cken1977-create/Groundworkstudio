@@ -31,6 +31,7 @@ type Renderer = {
   neutralHtml: (title: string, note: string) => string
   renderExport: (i: { doc: SiteDoc; pageId: string; canonicalHost: string; headline?: HeadlineFont | null; images: Readonly<Record<string, { file: string; width: number; height: number }>>; links: 'files' | 'paths' }) => string
   exportPageFile: (slug: string) => string
+  renderStatic: (i: { doc: SiteDoc; pageId: string; canonicalHost: string | null; indexable: boolean; images: Readonly<Record<string, { src: string; width: number; height: number }>>; headline?: HeadlineFont | null }) => string
   renderFixturePage: (i: { doc: SiteDoc; pageId: string; mode: 'live' | 'draft'; base: string; headline?: HeadlineFont | null; nonce?: string | null }) => string
 }
 

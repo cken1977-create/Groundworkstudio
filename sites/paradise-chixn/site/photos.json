@@ -1,0 +1,194 @@
+{
+  "note": "Every photo is served from public/assets/<name>. To use a real photo, overwrite the file in apps/builder/tenants/<slug>/photos/ with the same name and run `npm run tenant:build -w builder -- <slug>`.",
+  "photos": [
+    {
+      "id": "bbq",
+      "file": "bbq.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "benne-seed-creole",
+      "file": "benne-seed-creole.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "big-combo",
+      "file": "big-combo.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "blueberry-lemonade",
+      "file": "blueberry-lemonade.webp",
+      "width": 360,
+      "height": 480,
+      "placeholder": true
+    },
+    {
+      "id": "chixn-bowl",
+      "file": "chixn-bowl.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "chixn-toss",
+      "file": "chixn-toss.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "creole-street-corn",
+      "file": "creole-street-corn.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "drinks",
+      "file": "drinks.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "extra-chixn",
+      "file": "extra-chixn.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "extra-sauce",
+      "file": "extra-sauce.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "extra-yogurt",
+      "file": "extra-yogurt.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "family-pack",
+      "file": "family-pack.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "green-chile-lemon-pepper",
+      "file": "green-chile-lemon-pepper.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "house-lemonade",
+      "file": "house-lemonade.webp",
+      "width": 360,
+      "height": 480,
+      "placeholder": true
+    },
+    {
+      "id": "house-sweet-tea",
+      "file": "house-sweet-tea.webp",
+      "width": 360,
+      "height": 480,
+      "placeholder": true
+    },
+    {
+      "id": "jamaica",
+      "file": "jamaica.webp",
+      "width": 360,
+      "height": 480,
+      "placeholder": true
+    },
+    {
+      "id": "jambalaya",
+      "file": "jambalaya.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "jerk",
+      "file": "jerk.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "lineup",
+      "file": "lineup.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "logo",
+      "file": "logo.svg",
+      "width": 2930,
+      "height": 1700,
+      "placeholder": false
+    },
+    {
+      "id": "mojo",
+      "file": "mojo.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "regular-combo",
+      "file": "regular-combo.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "sauces",
+      "file": "sauces.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "smoked-pecan-yogurt",
+      "file": "smoked-pecan-yogurt.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "southern-creole",
+      "file": "southern-creole.webp",
+      "width": 1152,
+      "height": 864,
+      "placeholder": true
+    },
+    {
+      "id": "toasted-pepita-green-chile",
+      "file": "toasted-pepita-green-chile.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    },
+    {
+      "id": "yogurts",
+      "file": "yogurts.webp",
+      "width": 1280,
+      "height": 720,
+      "placeholder": true
+    }
+  ]
+}

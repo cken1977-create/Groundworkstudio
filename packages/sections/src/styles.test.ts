@@ -42,6 +42,8 @@ describe('stylesheet parts', () => {
       'variants/hero-cinematic.css': /ys-v-cinematic|ys-cine-/,
       // D2: editorial-split, collage, chapters, editorial menu, mosaic, filmstrip, big-quote, image band, statement footer, ticker, stats, feature rows, alternating depth (never on classic pages).
       'variants/d2.css': /ys-v-(editorial-split|collage|chapters|editorial|mosaic|filmstrip|big-quote|image|statement)\b|ys-(ed|collage|chapter|pullquote|mosaic|film|bigquote|cta-(media|scrim|image-inner|headline)|footer-wordmark|ticker|stat|feature)|data-depth='raised'/,
+      // Menu extras: sizes, availability labels, coming-soon items, section notes and pick-one groups (new menu fields, never on a classic page that doesn't use them).
+      'variants/menu-options.css': /ys-mx-/,
     }
     for (const [file, re] of Object.entries(NEW)) {
       expect(imports, file).toContain(file)
