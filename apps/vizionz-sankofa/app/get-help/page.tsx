@@ -96,7 +96,6 @@ export default async function GetHelpPage({
             }}
           >
             Tell us about your situation and what you&apos;re looking for.
-            Someone from Vizionz Sankofa will reach out within 48 hours.
             What you share stays between us and the people working on your
             request.
           </p>

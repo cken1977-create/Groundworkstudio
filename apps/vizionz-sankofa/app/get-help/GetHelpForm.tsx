@@ -525,9 +525,8 @@ function SuccessCard({
           marginBottom: '20px',
         }}
       >
-        We&apos;ve received your request{programName ? ` for ${programName}` : ''}. Reference {reference}. Someone from Vizionz Sankofa will
-        reach out within 48 hours by phone or email.
-        {fileSaved ? ' Your file was stored with the request.' : ' No file was stored with this request.'}
+        We&apos;ve received your request{programName ? ` for ${programName}` : ''}. Reference {reference}.{' '}
+        {fileSaved ? 'Your file was stored with the request.' : 'No file was stored with this request.'}
       </p>
 
       <button
