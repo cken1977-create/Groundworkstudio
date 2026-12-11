@@ -35,7 +35,7 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "turbo": "2.9.18",
-    "typescript": "^5"
+    "typescript": "^7"
   },
   "overrides": {
     "@babel/core": "7.29.13",
