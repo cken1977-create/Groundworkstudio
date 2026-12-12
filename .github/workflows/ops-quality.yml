@@ -32,7 +32,7 @@ jobs:
           [[ "$REVIEW_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "bad review id"; exit 1; }
           [[ "$NONCE" =~ ^[0-9a-f]{64}$ ]] || { echo "bad nonce"; exit 1; }
           [[ "$PREVIEW_URL" =~ ^${STUDIO_ORIGIN}/p/[0-9a-f-]{36}\?s=[A-Za-z0-9_-]{43}$ ]] || { echo "not a studio preview"; exit 1; }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
